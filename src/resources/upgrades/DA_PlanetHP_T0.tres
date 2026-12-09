@@ -7,11 +7,11 @@
 script = ExtResource("2_w2h0q")
 upgrade_id = "DA_PlanetHP_T0"
 upgrade_name = "Planet HP"
-description = "Planet gains + 5 Health points
-"
+description = "Adds 5 maximum planet HP per rank."
 icon = ExtResource("1_4x3v6")
 category = "PlanetHealth"
-base_cost = 5.0
+base_cost = 70.0
+rank_costs = PackedFloat32Array(70, 110, 170)
+max_level = 3
 value_increment = 5.0
-default_unlocked = true
-unlocks = Array[String](["DA_ClickDamage_T0", "DA_UnlockDebrie_T0", "DA_GarbageAmmount_T0", "DA_PlanetHP_T1"])
+unlocks = Array[String](["DA_ClickDamage_T0", "DA_PlanetHP_T1"])

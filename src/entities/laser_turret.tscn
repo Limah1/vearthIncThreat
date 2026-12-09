@@ -6,7 +6,7 @@
 [sub_resource type="StandardMaterial3D" id="LaserBeamMaterial"]
 shading_mode = 0
 transparency = 1
-albedo_color = Color(0.2, 0.8, 1, 0.8)
+albedo_color = Color(1, 0.16, 0.12, 0.9)
 no_depth_test = true
 emission_enabled = false
 

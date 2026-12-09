@@ -4,6 +4,7 @@ class_name AsteroidInstance
 
 const AvoidanceMathUtil = preload("res://src/core/avoidance_math.gd")
 const DamageSystemScript = preload("res://src/core/damage_system.gd")
+const AVOIDANCE_STALL_LIMIT := 4.0
 
 @export var base_speed: float = 85.0 # --- VELOCIDADE DE MOVIMENTO (MAIS ALTO = MAIS RAPIDO)
 @export var base_value: float = 1.0 # --- CRÉDITOS CONCEDIDOS NA DESTRUIÇÃO
@@ -43,6 +44,8 @@ var _avoidance_obstacle: Node = null
 var _avoidance_side: float = 0.0
 var _avoidance_query_timer: float = 0.0
 var _barrier_contact: Node = null
+var _closest_planet_distance := INF
+var _seconds_without_progress := 0.0
 
 func _ready() -> void:
 	add_to_group("enemy")
@@ -67,6 +70,8 @@ func on_pool_activate(spawn_pos_3d: Vector3, dir_3d: Vector3) -> void:
 		float(get_instance_id() % 17) / 17.0
 	) * avoidance_query_interval
 	_barrier_contact = null
+	_closest_planet_distance = spawn_pos_3d.length()
+	_seconds_without_progress = 0.0
 	active = true
 	visible = true
 	GameManager.register_movement(self)
@@ -90,12 +95,15 @@ func on_pool_deactivate() -> void:
 	_avoidance_query_timer = 0.0
 	_barrier_contact = null
 
-func set_asteroid_type(type: String) -> void:
+func set_asteroid_type(type: String, hp_range: Vector2i = Vector2i.ZERO) -> void:
 	asteroid_type = type
 	_ensure_visual_for_type(type)
 	var zone_scale = 1.0 + (GameManager.current_zone - 1) * 0.1
 	var health_minimum: int = mini(minimum_spawn_hp, maximum_spawn_hp)
 	var health_maximum: int = maxi(minimum_spawn_hp, maximum_spawn_hp)
+	if hp_range != Vector2i.ZERO:
+		health_minimum = maxi(1, mini(hp_range.x, hp_range.y))
+		health_maximum = maxi(health_minimum, maxi(hp_range.x, hp_range.y))
 	max_hp = float(randi_range(health_minimum, health_maximum))
 	
 	match type:
@@ -216,7 +224,8 @@ func _manager_move(delta: float) -> void:
 				DamageSystemScript.Team.ENEMY
 			)
 		_barrier_contact = collided_barrier
-		_recover_avoidance_from_collision(collided_barrier)
+		if _seconds_without_progress < AVOIDANCE_STALL_LIMIT:
+			_recover_avoidance_from_collision(collided_barrier)
 	else:
 		_barrier_contact = null
 
@@ -230,6 +239,17 @@ func _manager_move(delta: float) -> void:
 
 func _update_avoidance(delta: float) -> void:
 	if not avoidance_enabled:
+		return
+	# Overlapping avoidance circles can trap a threat in orbit around the planet.
+	if _seconds_without_progress < AVOIDANCE_STALL_LIMIT:
+		var distance := global_position.length()
+		if distance < _closest_planet_distance - 4.0:
+			_closest_planet_distance = distance
+			_seconds_without_progress = 0.0
+		else:
+			_seconds_without_progress += delta
+	if _seconds_without_progress >= AVOIDANCE_STALL_LIMIT:
+		movement_direction = Vector3(-global_position.x, 0.0, -global_position.z).normalized()
 		return
 	_avoidance_query_timer -= delta
 

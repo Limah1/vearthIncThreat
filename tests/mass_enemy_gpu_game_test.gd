@@ -63,6 +63,8 @@ func _start(total: int) -> void:
 			UpgradeManager.purchased_levels[entry] = 3 if entry == "DebrisPiercing" else 1
 		GameManager.debris_chance = 0.8 + UpgradeManager.get_total_bonus("DebrisChance")
 	var config := load("res://src/resources/levels/FirstLevelConfig.tres").duplicate() as LevelConfig
+	config.starting_ally_ships = 4
+	config.minimum_ally_ships_to_start = 1
 	var roster := load("res://src/prototypes/mass_enemies/MassEnemyTestConfig.tres") as LevelConfig
 	config.enemy_roster = roster.enemy_roster
 	config.use_mass_enemies = true

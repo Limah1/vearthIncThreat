@@ -25,7 +25,7 @@ func _run() -> void:
 	var controller := level.get_node("GridCombatController") as GridCombatController
 	var spawner := level.get_node("Spawner") as Spawner
 	controller.begin_ally_ship_placement()
-	controller._commit_preview(Vector2i(7, 2))
+	controller._commit_preview(Vector2i(2, 2))
 	controller.start_button.pressed.emit()
 	await get_tree().process_frame
 	_expect(GameManager.current_state == GameManager.GameState.PLAYING, "Production preparation must start mass gameplay.")
@@ -68,22 +68,26 @@ func _run() -> void:
 	add_child(laser)
 	laser.set_process(false)
 	laser.effective_damage = 100
+	var blocker := runtime.world.request_spawn(data, Vector3(0, 0, 110))
 	laser._fire_mass(Vector3(0, 0, 100))
-	_expect(not runtime.world.is_handle_valid(first) and not runtime.world.is_handle_valid(second), "Real laser must pierce both mass enemies.")
+	_expect(not runtime.world.is_handle_valid(blocker) and runtime.world.is_handle_valid(second), "The first mass enemy must block the laser.")
+	laser._update_active_beam(0.21)
+	_expect(not runtime.world.is_handle_valid(second), "The laser must reach the next mass enemy once the blocker is destroyed.")
 	var mine_target := runtime.world.request_spawn(data, Vector3(100, 0, 100))
 	var miner := load("res://src/entities/turret_miner.tscn").instantiate() as TurretMiner
 	add_child(miner)
 	miner.set_process(false)
 	miner.effective_damage = 100
 	miner.mine_end_positions[0] = Vector3(100, 0, 100)
-	miner._explode_mine(0)
+	miner.mine_states[0] = TurretMiner.MineState.FLYING
+	miner._update_mines(3.01)
 	_expect(not runtime.world.is_handle_valid(mine_target), "Real mine must damage mass enemies by area.")
 	var credits_before := GameManager.run_credits
 	runtime.combat.flush_combat_events()
-	_expect(GameManager.eliminated_threats == 3, "Aggregated kills must enter production progress exactly once.")
-	_expect(is_equal_approx(GameManager.run_credits - credits_before, data.credit_value * 3), "Production credits must match killed archetypes.")
+	_expect(GameManager.eliminated_threats == 4, "Aggregated kills must enter production progress exactly once.")
+	_expect(is_equal_approx(GameManager.run_credits - credits_before, data.credit_value * 4), "Production credits must match killed archetypes.")
 	runtime.combat.flush_combat_events()
-	_expect(GameManager.eliminated_threats == 3, "Repeated flush must not duplicate progress.")
+	_expect(GameManager.eliminated_threats == 4, "Repeated flush must not duplicate progress.")
 	runtime._sync_obstacles()
 	_expect(not runtime.combat._obstacles.is_empty(), "Placed allied ship must be exposed as a combat obstacle.")
 	if not runtime.combat._obstacles.is_empty():
@@ -116,7 +120,7 @@ func _run() -> void:
 	runtime.combat.apply_damage(final_enemy, 100)
 	runtime._physics_process(0.016)
 	_expect(GameManager.current_state == GameManager.GameState.END_SESSION, "Last kill must finish the actual wave.")
-	_expect(is_equal_approx(GameManager.lifetime_credits - bank_before, data.credit_value), "Last-frame reward must be banked before end/reset.")
+	_expect(is_equal_approx(GameManager.lifetime_credits - bank_before, data.credit_value + roundf(data.credit_value * config.victory_bonus_rate)), "Last-frame reward must be banked before end/reset.")
 	for node in [blaster, laser, miner, level]:
 		node.queue_free()
 	await get_tree().process_frame

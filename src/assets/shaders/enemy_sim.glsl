@@ -192,7 +192,7 @@ void move_enemy(uint i) {
         } else enemies[i].vitals.y=0u;
         enemies[i].pose.xz=destination;
         if((data.meta.y&4u)!=0u) {
-            vec2 facing=p.planet.xz-destination;
+            vec2 facing=destination-origin;
             if(dot(facing,facing)>0.000001)enemies[i].pose.w=atan(facing.x,facing.y);
         } else enemies[i].pose.w+=data.attack.w*p.delta;
         enemies[i].motion.yz=direction*speed;

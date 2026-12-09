@@ -20,7 +20,6 @@ show_in_level_select = false
 use_mass_enemies = true
 use_mass_legacy_rules = true
 use_mass_enemy_feedback = true
-mass_planet_invulnerable = false
 mass_spawn_spread_radius = 250.0
 mass_gpu_separation = true
 total_enemies = 10000

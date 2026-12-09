@@ -1,0 +1,13 @@
+[gd_resource type="BoxMesh" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://src/assets/shaders/common_projectile.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+shader = ExtResource("shader")
+
+[resource]
+material = SubResource("material")
+size = Vector3(2, 2, 2)
+subdivide_width = 1
+subdivide_height = 1
+subdivide_depth = 1

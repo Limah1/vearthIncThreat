@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 enemy_id = &"asteroid_small"
-display_name = "Small Asteroid"
-description = "Fast, light asteroid that travels toward the planet."
+display_name = "Larva Esmeralda"
+description = "Parasita espacial de carapaça verde que nada em direção ao planeta usando três flagelos."
 face_planet = true
 visual_asset = ExtResource("2_visual")
 max_hp = 1.0

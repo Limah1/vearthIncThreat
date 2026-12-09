@@ -1,9 +1,13 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://src/main/main.tscn" id="1_main"]
 [ext_resource type="Script" path="res://src/prototypes/grid_combat/grid_combat_controller.gd" id="2_controller"]
 [ext_resource type="Script" path="res://src/prototypes/grid_combat/grid_board.gd" id="3_board"]
 [ext_resource type="Resource" path="res://src/prototypes/grid_combat/resources/GridPrototypeConfig.tres" id="4_config"]
+
+[ext_resource type="Texture2D" path="res://src/assets/UI/PreparationIcons/barrier.svg" id="5_barrier"]
+[ext_resource type="Texture2D" path="res://src/assets/UI/PreparationIcons/turret.svg" id="6_turret"]
+[ext_resource type="Texture2D" path="res://src/assets/UI/PreparationIcons/escort.svg" id="7_ship"]
 
 [sub_resource type="StyleBoxFlat" id="Style_top"]
 bg_color = Color(0.025, 0.045, 0.09, 0.94)
@@ -71,7 +75,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="TopPanel" type="PanelContainer" parent="CanvasLayer/GridPrototypeUI"]
+[node name="TopPanel" type="PanelContainer" parent="CanvasLayer/GridPrototypeUI" groups=["placement_panels"]]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -97,7 +101,7 @@ theme_override_constants/separation = 5
 [node name="Title" type="Label" parent="CanvasLayer/GridPrototypeUI/TopPanel/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = "GRID COMBAT — LIVE GAMEPLAY"
+text = "MISSION PREPARATION"
 
 [node name="InventoryLabel" type="Label" parent="CanvasLayer/GridPrototypeUI/TopPanel/Margin/VBox"]
 layout_mode = 2
@@ -107,17 +111,14 @@ text = "ALLY SHIPS: 4    BARRIERS: 3"
 
 [node name="StatusLabel" type="Label" parent="CanvasLayer/GridPrototypeUI/TopPanel/Margin/VBox"]
 layout_mode = 2
+autowrap_mode = 3
 text = "Select an Ally Ship or Barrier, then place it on the grid."
 
-[node name="Footer" type="PanelContainer" parent="CanvasLayer/GridPrototypeUI"]
+[node name="Footer" type="PanelContainer" parent="CanvasLayer/GridPrototypeUI" groups=["placement_panels"]]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -176.0
-grow_horizontal = 2
-grow_vertical = 0
+offset_left = 24.0
+offset_top = 94.0
+offset_right = 265.0
 theme_override_styles/panel = SubResource("Style_footer")
 
 [node name="Margin" type="MarginContainer" parent="CanvasLayer/GridPrototypeUI/Footer"]
@@ -129,69 +130,95 @@ theme_override_constants/margin_bottom = 18
 
 [node name="Buttons" type="GridContainer" parent="CanvasLayer/GridPrototypeUI/Footer/Margin"]
 layout_mode = 2
-columns = 4
-theme_override_constants/separation = 12
+columns = 1
+theme_override_constants/v_separation = 6
 
 [node name="AllyShipButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons"]
-custom_minimum_size = Vector2(250, 62)
+icon = ExtResource("7_ship")
+theme_override_constants/icon_max_width = 36
+alignment = 0
+custom_minimum_size = Vector2(218, 54)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "ALLY SHIP (2 CELLS)  x4"
 
 [node name="DefenseBlockButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons"]
-custom_minimum_size = Vector2(230, 62)
+icon = ExtResource("5_barrier")
+theme_override_constants/icon_max_width = 36
+alignment = 0
+custom_minimum_size = Vector2(218, 54)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "BARRIER (1 CELL)  x3"
-
-[node name="ResetButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons"]
-custom_minimum_size = Vector2(130, 62)
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "RESET"
-
-[node name="StartButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons"]
-custom_minimum_size = Vector2(160, 62)
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "START WAVE"
-
-[node name="ReturnButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons"]
-custom_minimum_size = Vector2(170, 62)
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "RETURN LEVEL 1"
+text = "BARRIER (3 CELLS)  x4"
 
 [node name="DefenseTurretButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons"]
-custom_minimum_size = Vector2(250, 62)
+icon = ExtResource("6_turret")
+theme_override_constants/icon_max_width = 36
+alignment = 0
+custom_minimum_size = Vector2(218, 54)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "DEFENSE BLASTER  x0"
 
 [node name="LaserTurretButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons"]
-custom_minimum_size = Vector2(230, 62)
+icon = ExtResource("6_turret")
+theme_override_constants/icon_max_width = 36
+alignment = 0
+custom_minimum_size = Vector2(218, 54)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "LASER TURRET  x0"
 
 [node name="TurretMinerButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons"]
-custom_minimum_size = Vector2(230, 62)
+icon = ExtResource("6_turret")
+theme_override_constants/icon_max_width = 36
+alignment = 0
+custom_minimum_size = Vector2(218, 54)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "TURRET MINER  x0"
 
-[node name="RotationHints" type="Control" parent="CanvasLayer/GridPrototypeUI"]
+[node name="Commands" type="HBoxContainer" parent="CanvasLayer/GridPrototypeUI" groups=["placement_panels"]]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_left = 24.0
+offset_top = 24.0
+theme_override_constants/separation = 8
+
+[node name="ResetButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Commands"]
+custom_minimum_size = Vector2(130, 62)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "RESET"
+
+[node name="StartButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Commands"]
+custom_minimum_size = Vector2(160, 62)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "START WAVE"
+
+[node name="ReturnButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Commands"]
+custom_minimum_size = Vector2(170, 62)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "RETURN LEVEL 1"
+
+[node name="RotationHints" type="Control" parent="CanvasLayer/GridPrototypeUI"]
+layout_mode = 0
+visible = false
+mouse_filter = 2
+
+[node name="Arrows" type="Control" parent="CanvasLayer/GridPrototypeUI/RotationHints"]
+layout_mode = 0
+offset_left = 72.0
+offset_top = 28.0
+offset_right = 72.0
+offset_bottom = 28.0
 mouse_filter = 2
 
 [node name="LeftHint" type="PanelContainer" parent="CanvasLayer/GridPrototypeUI/RotationHints"]
 custom_minimum_size = Vector2(48, 56)
 layout_mode = 0
+mouse_filter = 2
 theme_override_styles/panel = SubResource("Style_key")
 
 [node name="Label" type="Label" parent="CanvasLayer/GridPrototypeUI/RotationHints/LeftHint"]
@@ -204,6 +231,9 @@ vertical_alignment = 1
 [node name="RightHint" type="PanelContainer" parent="CanvasLayer/GridPrototypeUI/RotationHints"]
 custom_minimum_size = Vector2(48, 56)
 layout_mode = 0
+offset_left = 96.0
+offset_right = 144.0
+mouse_filter = 2
 theme_override_styles/panel = SubResource("Style_key")
 
 [node name="Label" type="Label" parent="CanvasLayer/GridPrototypeUI/RotationHints/RightHint"]

@@ -6,4 +6,3 @@
 [resource]
 script = ExtResource("1_script")
 scene = ExtResource("2_scene")
-rotation_degrees = Vector3(0, -90, 0)

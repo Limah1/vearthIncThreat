@@ -7,9 +7,9 @@
 script = ExtResource("2_script")
 upgrade_id = "DA_LaserDamage"
 upgrade_name = "Laser Damage"
-description = "Increases Laser Turret damage from 5 to 10 damage per second."
+description = "Increases Laser Turret damage from 10 to 15 damage per second."
 icon = ExtResource("1_icon")
 category = "LaserDamage"
-base_cost = 28.0
+base_cost = 150.0
 value_increment = 5.0
 unlocks = Array[String]([])

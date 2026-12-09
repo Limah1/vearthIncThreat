@@ -1,7 +1,8 @@
 extends Node
 
 const PrototypeScene: PackedScene = preload("res://src/prototypes/grid_combat/GridCombatPrototype.tscn")
-const ProductionGridScene: PackedScene = preload("res://src/levels/GridCombatLevel.tscn")
+const FirstLevelScene: PackedScene = preload("res://src/levels/Level01.tscn")
+const SecondLevelScene: PackedScene = preload("res://src/levels/Level02.tscn")
 const DamageSystemScript = preload("res://src/core/damage_system.gd")
 
 var failures: int = 0
@@ -22,14 +23,15 @@ func _ready() -> void:
 		return
 	var first_level_config := first_level_resource as LevelConfig
 	_expect(first_level_config.grid_combat_enabled, "Level 1 must enable production grid combat.")
-	_expect(first_level_config.level_scene == ProductionGridScene, "Level 1 must load the production grid-combat scene.")
-	_expect(first_level_config.starting_ally_ships == 4, "Level 1 must configure four Ally Ships.")
+	_expect(first_level_config.level_scene == FirstLevelScene, "Level 1 must load its own grid-combat scene.")
+	_expect(first_level_config.starting_ally_ships == 4, "Level 1 must offer four Ally Ships.")
 	var second_level_resource: Resource = load("res://src/resources/levels/SecondtLevelConfig.tres")
 	_expect(second_level_resource is LevelConfig, "Level 2 must use a valid LevelConfig.")
 	if second_level_resource is LevelConfig:
 		var second_level_config := second_level_resource as LevelConfig
 		_expect(second_level_config.grid_combat_enabled, "Level 2 must enable production grid combat.")
-		_expect(second_level_config.starting_ally_ships == 5, "Level 2 must configure its own grid inventory.")
+		_expect(second_level_config.level_scene == SecondLevelScene, "Level 2 must load its own grid-combat scene.")
+		_expect(second_level_config.starting_ally_ships == 4, "Level 2 must offer four Ally Ships.")
 	GameManager.selected_level_config = first_level_config
 	GameManager.selected_level_config_path = first_level_config.resource_path
 	GameManager.current_zone = first_level_config.level_number
@@ -52,55 +54,30 @@ func _ready() -> void:
 	_expect(not damage_cursor.mouse_circle_visual.visible, "Preparation must use the normal mouse cursor without the damage circle.")
 	_expect(damage_cursor.preparation_cursor_active, "Preparation must use the white triangular placement cursor.")
 	_expect(not prototype_scene_root.get_node("CanvasLayer/PreparationFooter").visible, "The production preparation footer must stay hidden in the grid prototype.")
-	_expect(prototype.get_ships_remaining() == 4, "Prototype must begin with four Ally Ships.")
-	_expect(prototype.get_defense_blocks_remaining() == 3, "Prototype must begin with three Barriers.")
+	_expect(prototype.get_ships_remaining() == 4, "Preparation must offer four Ally Ships.")
+	_expect(prototype.get_defense_blocks_remaining() == 4, "Level 1 must begin with four Barriers.")
 	_expect(not is_instance_valid(prototype.preview_actor), "The player must select which object to place first.")
-	_expect(prototype.start_button.disabled, "Start Wave must remain disabled until the required Ally Ship is placed.")
-	_expect(not prototype.board.is_cell_available(Vector2i(4, 2)), "Planet cells must reject placement.")
+	_expect(prototype.ally_ship_button.visible, "Preparation must show the Ally Ship button.")
+	_expect(not prototype.start_button.disabled, "Start Wave must be available without Ally Ships.")
+	_expect(not prototype.board.is_cell_available(prototype.board.world_to_cell(Vector3.ZERO)), "Planet cells must reject placement.")
 	var spawner := prototype_scene_root.get_node("Spawner") as Spawner
 	_expect(spawner.start_blocked, "The prototype spawner must be explicitly blocked during preparation.")
 	spawner.start_level(GameManager.get_selected_level_config())
 	await get_tree().create_timer(1.1).timeout
 	_expect(spawner.get_spawned_actor_count() == 0, "Preparation must never spawn enemies, even if the spawner receives a start request.")
 
-	prototype.ally_ship_button.pressed.emit()
-	var ship_click := InputEventMouseButton.new()
-	ship_click.button_index = MOUSE_BUTTON_LEFT
-	ship_click.pressed = true
-	ship_click.position = prototype.camera.unproject_position(prototype.board.cell_to_world(Vector2i(2, 2)))
-	prototype._input(ship_click)
-	await get_tree().process_frame
-	_expect(prototype.get_placed_ship_count() == 1, "A valid click must place one Ally Ship.")
-	_expect(prototype.get_ships_remaining() == 3, "Placing a ship must consume one inventory unit.")
-	var placed_ship: Barrier = prototype.placed_ally_ships[0]
-	var occupied_ship_cells: Array[Vector2i] = prototype.board.get_occupant_cells(placed_ship)
-	_expect(occupied_ship_cells.size() == 2, "A grid Ally Ship must occupy exactly two cells.")
-	_expect(not prototype.board.is_cell_available(Vector2i(2, 2)), "The Ally Ship anchor cell must be occupied.")
-	_expect(not prototype.board.is_cell_available(Vector2i(2, 3)), "The Ally Ship second cell must be occupied.")
-
-	prototype._select_ship(null)
-	var select_ship_click := InputEventMouseButton.new()
-	select_ship_click.button_index = MOUSE_BUTTON_LEFT
-	select_ship_click.pressed = true
-	select_ship_click.position = prototype.camera.unproject_position(placed_ship.get_world_position())
-	prototype._input(select_ship_click)
-	_expect(prototype.selected_ship == placed_ship, "Clicking a placed Ally Ship must select it for rotation.")
-	var original_yaw: float = placed_ship.world_yaw
-	prototype.rotate_selected_left()
-	_expect(not is_equal_approx(placed_ship.world_yaw, original_yaw), "A must rotate the selected Ally Ship.")
-	_expect(prototype.rotation_hints.visible, "Selecting an Ally Ship must show the A/D hints.")
-	_expect(prototype.board.is_cell_available(Vector2i(2, 3)), "Rotation must release the old second cell.")
-	_expect(not prototype.board.is_cell_available(Vector2i(1, 2)), "Rotation must occupy the new second cell.")
+	var ship := prototype._restore_actor_entry({"type": "ally_ship", "anchor": {"x": 2, "y": 2}}) as Barrier
+	_expect(is_instance_valid(ship), "Ally Ships must be placeable in campaign missions.")
 
 	prototype.defense_block_button.pressed.emit()
 	var barrier_click := InputEventMouseButton.new()
 	barrier_click.button_index = MOUSE_BUTTON_LEFT
 	barrier_click.pressed = true
-	barrier_click.position = prototype.camera.unproject_position(prototype.board.cell_to_world(Vector2i(0, 0)))
+	barrier_click.position = prototype.camera.unproject_position(prototype.board.cell_to_world(Vector2i(1, 3)))
 	prototype._input(barrier_click)
 	await get_tree().process_frame
-	_expect(prototype.get_placed_defense_block_count() == 1, "A brown Barrier must occupy one cell.")
-	_expect(prototype.get_defense_blocks_remaining() == 2, "Placing a Barrier must consume one inventory unit.")
+	_expect(prototype.get_placed_defense_block_count() == 1, "A three-cell Barrier must consume a single placement.")
+	_expect(prototype.get_defense_blocks_remaining() == 3, "Placing a Barrier must consume one inventory unit.")
 	var defense_block: GridDefenseBlock = null
 	for actor in prototype.placed_actors:
 		if actor is GridDefenseBlock:
@@ -108,19 +85,35 @@ func _ready() -> void:
 			break
 	_expect(is_instance_valid(defense_block), "The placed Barrier must use the destructible grid actor.")
 	if is_instance_valid(defense_block):
-		_expect(defense_block.maximum_hp == 200.0 and defense_block.hp == 200.0, "Every placed grid Barrier must start with 200 HP.")
+		_expect(defense_block.max_hp == 200.0 and defense_block.hp == 200.0, "Every placed grid Barrier must start with 200 HP.")
 		_expect(
-			GameManager.get_barrier_collision(defense_block.global_position, 0.0) == defense_block,
+			GameManager.get_barrier_collision(defense_block.get_world_position(), 0.0) == defense_block,
 			"Production asteroid collision queries must find the brown Barrier."
 		)
+		for row in range(2, 5):
+			_expect(prototype.board.occupied_cells.get(Vector2i(1, row)) == defense_block, "All three cells must belong to the Barrier.")
+		var preparation := prototype.standard_preparation_controller
+		_expect(preparation.is_defense_blaster_unlocked() and preparation.get_available_turrets() == 4, "Four Defense Blasters must be ready without an upgrade.")
+		var end_cell := prototype.board.cell_to_world(Vector2i(1, 4))
+		_expect(defense_block.get_available_mount_world_position_near(Vector2(end_cell.x, end_cell.z)) == null, "End cells must reject turrets.")
+		_click_blaster_mount(prototype, defense_block, Vector3.ZERO)
+		_expect(defense_block.turrets.size() == 1, "A Barrier center mount must accept a Defense Blaster anywhere on the board.")
+	if is_instance_valid(defense_block) and defense_block.turrets.size() == 1:
+		_expect(defense_block.get_available_mount_world_position_near(defense_block.global_position) == null, "The occupied center must reject a second turret.")
 		defense_block.receive_damage(200.0, DamageSystemScript.Team.ENEMY)
-	await get_tree().process_frame
-	_expect(prototype.board.is_cell_available(Vector2i(0, 0)), "A destroyed Barrier must release its cell.")
+		var turret := defense_block.turrets[0] as DefenseBlaster
+		_expect(not defense_block.active and defense_block.visual_3d.visible and not turret.active and turret.visible, "Destroyed defenses and their turrets must stay visible and disabled.")
+		_expect(not prototype.board.is_cell_available(Vector2i(1, 3)), "A wreck must retain its grid cells.")
+		defense_block.restore_defense()
+		_expect(defense_block.hp == defense_block.max_hp and turret.active, "Restoring a wreck must reactivate its turret.")
+
+	if is_instance_valid(ship):
+		_click_blaster_mount(prototype, ship, Vector3(15.0, 0.0, 0.0))
+		_expect(ship.turrets.size() == 1, "A click on the visible rim of a ship mount must attach a Defense Blaster.")
+		_expect(ship.has_available_mount(), "The second ship mount must remain available.")
 
 	prototype.reset_prototype()
-	prototype.begin_ally_ship_placement()
-	prototype._commit_preview(Vector2i(7, 2))
-	_expect(not prototype.start_button.disabled, "Start Wave must be enabled after placing an Ally Ship.")
+	_expect(not prototype.start_button.disabled, "Start Wave must remain available after resetting preparation.")
 	var start_click := InputEventMouseButton.new()
 	start_click.button_index = MOUSE_BUTTON_LEFT
 	start_click.pressed = true
@@ -135,18 +128,50 @@ func _ready() -> void:
 
 	var lifetime_before_completion: float = GameManager.lifetime_credits
 	GameManager.run_credits = 7.0
-	for _enemy_index in range(GameManager.get_current_level_total_enemies()):
-		GameManager.register_eliminated_threat()
+	GameManager.register_eliminated_threat()
+	GameManager.end_round(true)
 	await get_tree().process_frame
 	_expect(GameManager.current_state == GameManager.GameState.END_SESSION, "Clearing the wave must open the balance summary state.")
-	_expect(prototype_scene_root.get_node("CanvasLayer/PauseOverlay").visible, "The balance summary must be visible after clearing the wave.")
-	_expect(GameManager.lifetime_credits == lifetime_before_completion + 7.0, "Wave credits must be banked before the balance summary opens.")
+	var result_overlay := prototype_scene_root.get_node("CanvasLayer/PauseOverlay") as PauseOverlay
+	_expect(result_overlay.visible, "The balance summary must be visible after clearing the wave.")
+	_expect(result_overlay.title_label.text == "MISSION VICTORY", "The result must identify a victory.")
+	_expect(result_overlay.stats_label.text.contains("Mission bonus"), "The victory summary must show the mission bonus.")
+	_expect(GameManager.lifetime_credits == lifetime_before_completion + 8.0, "Combat credits and the mission bonus must be banked before the victory summary opens.")
+	result_overlay.skill_tree_button.pressed.emit()
+	_expect(GameManager.current_state == GameManager.GameState.UPGRADE_SCREEN, "Continuing from victory must open the skill tree.")
+
+	for attempt in range(2):
+		GameManager.select_level(first_level_config)
+		GameManager.change_state(GameManager.GameState.PLAYING, false)
+		GameManager.register_eliminated_threat()
+		GameManager.end_round()
+		_expect(result_overlay.visible, "Defeat %d must keep the result open." % (attempt + 1))
+		_expect(result_overlay.title_label.text == "MISSION DEFEAT", "The result must identify a defeat.")
+		_expect(result_overlay.stats_label.text.contains("Threats eliminated   1 /"), "The defeat summary must show the eliminated threat count.")
+		result_overlay.skill_tree_button.pressed.emit()
+		_expect(GameManager.current_state == GameManager.GameState.UPGRADE_SCREEN, "Continuing from defeat must open the skill tree.")
 
 	if failures == 0:
 		print("Grid combat prototype tests passed.")
 	else:
 		push_error("Grid combat prototype tests failed: %d" % failures)
 	get_tree().quit(0 if failures == 0 else 1)
+
+func _click_blaster_mount(prototype: GridCombatController, actor: Barrier, offset: Vector3) -> void:
+	_expect(not actor.mount_spot_visuals.is_empty(), "The placed defense must show its mount.")
+	if actor.mount_spot_visuals.is_empty():
+		return
+	var spot := actor.mount_spot_visuals[0]
+	_expect(spot.visible, "The empty mount must be visible in preparation.")
+	prototype.defense_turret_button.pressed.emit()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = prototype.camera.unproject_position(spot.global_position + offset)
+	var preparation := prototype.standard_preparation_controller
+	preparation._handle_mouse_event(click)
+	_expect(preparation.placement_mode == PreparationController.PlacementMode.AIMING, "A mount click must open aiming.")
+	preparation.commit_pending_layout_changes()
 
 func _expect(condition: bool, message: String) -> void:
 	if condition:

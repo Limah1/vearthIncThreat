@@ -12,6 +12,7 @@ var highlight_cell: Vector2i = Vector2i(-1, -1)
 var _highlight_meshes: Array[MeshInstance3D] = []
 var _highlight_material: StandardMaterial3D = null
 var _blocked_root: Node3D = null
+var _grid_lines: MeshInstance3D = null
 
 func _ready() -> void:
 	_build_grid_visual()
@@ -121,6 +122,12 @@ func clear_highlight() -> void:
 		if is_instance_valid(highlight_mesh):
 			highlight_mesh.visible = false
 
+func hide_placement_guides() -> void:
+	if is_instance_valid(_grid_lines):
+		_grid_lines.hide()
+	if is_instance_valid(_blocked_root):
+		_blocked_root.hide()
+
 func _build_grid_visual() -> void:
 	if not is_instance_valid(config):
 		return
@@ -147,11 +154,11 @@ func _build_grid_visual() -> void:
 		immediate_mesh.surface_add_vertex(Vector3(maximum_x, 0.15, z))
 	immediate_mesh.surface_end()
 
-	var grid_mesh := MeshInstance3D.new()
-	grid_mesh.name = "GridLines"
-	grid_mesh.mesh = immediate_mesh
-	grid_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(grid_mesh)
+	_grid_lines = MeshInstance3D.new()
+	_grid_lines.name = "GridLines"
+	_grid_lines.mesh = immediate_mesh
+	_grid_lines.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_grid_lines)
 
 func _build_blocked_visuals() -> void:
 	if not is_instance_valid(config):

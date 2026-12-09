@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://src/entities/defense_blaster.tscn" id="4_turret"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_barrier"]
+resource_local_to_scene = true
 size = Vector2(50, 80)
 
 [node name="BasicAllyShip" type="Area2D"]

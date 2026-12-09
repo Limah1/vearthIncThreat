@@ -174,7 +174,7 @@ func _move_asteroid(slot: int, data: EnemyData, delta: float) -> void:
 	enemy_world.velocities[slot] = direction * speed
 	enemy_world.positions[slot] = destination
 	if data.face_planet:
-		var facing := planet_position - destination
+		var facing := destination - origin
 		if facing.length_squared() > 0.000001:
 			enemy_world.headings[slot] = atan2(facing.x, facing.z)
 	else:

@@ -113,7 +113,7 @@ func register_catalog(catalog: Array[EnemyData]) -> PackedStringArray:
 
 
 ## Hot path: archetypes must be registered once before spawning.
-func request_spawn(enemy: EnemyData, world_position: Vector3) -> int:
+func request_spawn(enemy: EnemyData, world_position: Vector3, hp_range: Vector2i = Vector2i.ZERO) -> int:
 	if not initialize() or not world_position.is_finite() or not _archetype_by_resource.has(enemy):
 		_pending_rejected += 1
 		return INVALID_HANDLE
@@ -128,7 +128,12 @@ func request_spawn(enemy: EnemyData, world_position: Vector3) -> int:
 	_next_generation += 1
 	positions[slot] = world_position
 	velocities[slot] = Vector3.ZERO
-	health[slot] = float(randi_range(definition.spawn_hp_min, definition.spawn_hp_max)) if definition.spawn_hp_min > 0 else definition.max_hp
+	if hp_range != Vector2i.ZERO:
+		var minimum := maxi(1, mini(hp_range.x, hp_range.y))
+		var maximum := maxi(minimum, maxi(hp_range.x, hp_range.y))
+		health[slot] = float(randi_range(minimum, maximum))
+	else:
+		health[slot] = float(randi_range(definition.spawn_hp_min, definition.spawn_hp_max)) if definition.spawn_hp_min > 0 else definition.max_hp
 	hit_times[slot] = -100.0
 	states[slot] = State.APPROACH_BARRIER if definition.behavior == EnemyData.BehaviorType.BARRIER_ATTACKER else State.MOVING
 	archetype_indices[slot] = archetype

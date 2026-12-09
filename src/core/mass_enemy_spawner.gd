@@ -24,6 +24,7 @@ const SPAWN_POINT_GROUP: StringName = &"spawn_point"
 var spawn_points: Array[Node2D] = []
 var spawned_enemy_count: int = 0
 var _spread_radius: float = 0.0
+var _enemy_hp_range: Vector2i = Vector2i.ZERO
 var completed_cycle_count: int = 0
 
 var _elapsed_seconds: float = 0.0
@@ -117,6 +118,7 @@ func start_spawning(config: LevelConfig = null) -> bool:
 	_per_point = level_config.enemies_per_spawn_point
 	_interval = level_config.spawn_interval_seconds
 	_spread_radius = level_config.mass_spawn_spread_radius
+	_enemy_hp_range = level_config.enemy_hp_range
 	_cycle_size = spawn_points.size() * _per_point
 	if random_seed == 0:
 		_rng.randomize()
@@ -212,7 +214,7 @@ func _advance(delta: float) -> void:
 		if _pending_enemy == null:
 			_pending_enemy = _choose_weighted_enemy()
 		if _requires_world:
-			var handle := _bound_world.request_spawn(_pending_enemy, position_3d)
+			var handle := _bound_world.request_spawn(_pending_enemy, position_3d, _enemy_hp_range)
 			if handle == EnemyWorld.INVALID_HANDLE:
 				_reject(PackedStringArray(["EnemyWorld rejected a spawn with available capacity."]))
 				return

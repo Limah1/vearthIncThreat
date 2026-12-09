@@ -29,7 +29,13 @@ void main() {
     mat3 basis=rotation*local;vec3 origin=position+rotation*vec3(p.r0.w,p.r1.w,p.r2.w);
     if(p.projectile==1u) {
         if((shots[i].meta.w&255u)==1u)basis*=3.2;
-        else if(shots[i].meta.y==1u)basis*=3.0;
+        else if(shots[i].meta.y==1u) {
+            vec2 dir=shots[i].pose.zw;
+            if(dot(dir,dir)>0.000001) {
+                dir=normalize(dir);
+                basis=mat3(vec3(dir.x,0,dir.y),vec3(0,1,0),vec3(-dir.y,0,dir.x));
+            }
+        }
     }
     output_data[offset]=basis[0].x;output_data[offset+1u]=basis[1].x;output_data[offset+2u]=basis[2].x;output_data[offset+3u]=origin.x;
     output_data[offset+4u]=basis[0].y;output_data[offset+5u]=basis[1].y;output_data[offset+6u]=basis[2].y;output_data[offset+7u]=origin.y;

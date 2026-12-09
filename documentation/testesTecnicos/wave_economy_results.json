@@ -1,0 +1,1679 @@
+{
+  "engine": "Godot 4.7.2 headless",
+  "fixed_fps": 60,
+  "automatic_click_interval_seconds": 1.5,
+  "setup": {
+    "barriers": 4,
+    "defense_blasters": 4,
+    "upgrades": 0,
+    "aim": "Nearest active enemy to the planet"
+  },
+  "overall": {
+    "count": 200,
+    "wins": 100,
+    "combat_mean": 238.93,
+    "bonus_mean": 19.305,
+    "banked_mean": 258.235,
+    "banked_min": 192,
+    "banked_median": 240,
+    "banked_max": 379
+  },
+  "groups": [
+    {
+      "level": 1,
+      "manual_clicks_per_second": 1,
+      "count": 50,
+      "wins": 50,
+      "combat_mean": 185.92,
+      "bonus_mean": 37.22,
+      "banked_mean": 223.14,
+      "banked_min": 209,
+      "banked_median": 223,
+      "banked_max": 235,
+      "runs": [
+        {
+          "banked": 220,
+          "bonus": 37,
+          "combat": 183,
+          "kills": 183,
+          "seed": 1000,
+          "won": true
+        },
+        {
+          "banked": 224,
+          "bonus": 37,
+          "combat": 187,
+          "kills": 187,
+          "seed": 1001,
+          "won": true
+        },
+        {
+          "banked": 229,
+          "bonus": 38,
+          "combat": 191,
+          "kills": 191,
+          "seed": 1002,
+          "won": true
+        },
+        {
+          "banked": 228,
+          "bonus": 38,
+          "combat": 190,
+          "kills": 190,
+          "seed": 1003,
+          "won": true
+        },
+        {
+          "banked": 223,
+          "bonus": 37,
+          "combat": 186,
+          "kills": 186,
+          "seed": 1004,
+          "won": true
+        },
+        {
+          "banked": 222,
+          "bonus": 37,
+          "combat": 185,
+          "kills": 185,
+          "seed": 1005,
+          "won": true
+        },
+        {
+          "banked": 215,
+          "bonus": 36,
+          "combat": 179,
+          "kills": 179,
+          "seed": 1006,
+          "won": true
+        },
+        {
+          "banked": 217,
+          "bonus": 36,
+          "combat": 181,
+          "kills": 181,
+          "seed": 1007,
+          "won": true
+        },
+        {
+          "banked": 224,
+          "bonus": 37,
+          "combat": 187,
+          "kills": 187,
+          "seed": 1008,
+          "won": true
+        },
+        {
+          "banked": 215,
+          "bonus": 36,
+          "combat": 179,
+          "kills": 179,
+          "seed": 1009,
+          "won": true
+        },
+        {
+          "banked": 228,
+          "bonus": 38,
+          "combat": 190,
+          "kills": 190,
+          "seed": 1010,
+          "won": true
+        },
+        {
+          "banked": 216,
+          "bonus": 36,
+          "combat": 180,
+          "kills": 180,
+          "seed": 1011,
+          "won": true
+        },
+        {
+          "banked": 232,
+          "bonus": 39,
+          "combat": 193,
+          "kills": 193,
+          "seed": 1012,
+          "won": true
+        },
+        {
+          "banked": 222,
+          "bonus": 37,
+          "combat": 185,
+          "kills": 185,
+          "seed": 1013,
+          "won": true
+        },
+        {
+          "banked": 229,
+          "bonus": 38,
+          "combat": 191,
+          "kills": 191,
+          "seed": 1014,
+          "won": true
+        },
+        {
+          "banked": 229,
+          "bonus": 38,
+          "combat": 191,
+          "kills": 191,
+          "seed": 1015,
+          "won": true
+        },
+        {
+          "banked": 220,
+          "bonus": 37,
+          "combat": 183,
+          "kills": 183,
+          "seed": 1016,
+          "won": true
+        },
+        {
+          "banked": 209,
+          "bonus": 35,
+          "combat": 174,
+          "kills": 174,
+          "seed": 1017,
+          "won": true
+        },
+        {
+          "banked": 226,
+          "bonus": 38,
+          "combat": 188,
+          "kills": 188,
+          "seed": 1018,
+          "won": true
+        },
+        {
+          "banked": 221,
+          "bonus": 37,
+          "combat": 184,
+          "kills": 184,
+          "seed": 1019,
+          "won": true
+        },
+        {
+          "banked": 214,
+          "bonus": 36,
+          "combat": 178,
+          "kills": 178,
+          "seed": 1020,
+          "won": true
+        },
+        {
+          "banked": 216,
+          "bonus": 36,
+          "combat": 180,
+          "kills": 180,
+          "seed": 1021,
+          "won": true
+        },
+        {
+          "banked": 221,
+          "bonus": 37,
+          "combat": 184,
+          "kills": 184,
+          "seed": 1022,
+          "won": true
+        },
+        {
+          "banked": 228,
+          "bonus": 38,
+          "combat": 190,
+          "kills": 190,
+          "seed": 1023,
+          "won": true
+        },
+        {
+          "banked": 235,
+          "bonus": 39,
+          "combat": 196,
+          "kills": 196,
+          "seed": 1024,
+          "won": true
+        },
+        {
+          "banked": 229,
+          "bonus": 38,
+          "combat": 191,
+          "kills": 191,
+          "seed": 1025,
+          "won": true
+        },
+        {
+          "banked": 222,
+          "bonus": 37,
+          "combat": 185,
+          "kills": 185,
+          "seed": 1026,
+          "won": true
+        },
+        {
+          "banked": 224,
+          "bonus": 37,
+          "combat": 187,
+          "kills": 187,
+          "seed": 1027,
+          "won": true
+        },
+        {
+          "banked": 227,
+          "bonus": 38,
+          "combat": 189,
+          "kills": 189,
+          "seed": 1028,
+          "won": true
+        },
+        {
+          "banked": 221,
+          "bonus": 37,
+          "combat": 184,
+          "kills": 184,
+          "seed": 1029,
+          "won": true
+        },
+        {
+          "banked": 227,
+          "bonus": 38,
+          "combat": 189,
+          "kills": 189,
+          "seed": 1030,
+          "won": true
+        },
+        {
+          "banked": 222,
+          "bonus": 37,
+          "combat": 185,
+          "kills": 185,
+          "seed": 1031,
+          "won": true
+        },
+        {
+          "banked": 226,
+          "bonus": 38,
+          "combat": 188,
+          "kills": 188,
+          "seed": 1032,
+          "won": true
+        },
+        {
+          "banked": 230,
+          "bonus": 38,
+          "combat": 192,
+          "kills": 192,
+          "seed": 1033,
+          "won": true
+        },
+        {
+          "banked": 220,
+          "bonus": 37,
+          "combat": 183,
+          "kills": 183,
+          "seed": 1034,
+          "won": true
+        },
+        {
+          "banked": 227,
+          "bonus": 38,
+          "combat": 189,
+          "kills": 189,
+          "seed": 1035,
+          "won": true
+        },
+        {
+          "banked": 227,
+          "bonus": 38,
+          "combat": 189,
+          "kills": 189,
+          "seed": 1036,
+          "won": true
+        },
+        {
+          "banked": 218,
+          "bonus": 36,
+          "combat": 182,
+          "kills": 182,
+          "seed": 1037,
+          "won": true
+        },
+        {
+          "banked": 220,
+          "bonus": 37,
+          "combat": 183,
+          "kills": 183,
+          "seed": 1038,
+          "won": true
+        },
+        {
+          "banked": 221,
+          "bonus": 37,
+          "combat": 184,
+          "kills": 184,
+          "seed": 1039,
+          "won": true
+        },
+        {
+          "banked": 223,
+          "bonus": 37,
+          "combat": 186,
+          "kills": 186,
+          "seed": 1040,
+          "won": true
+        },
+        {
+          "banked": 214,
+          "bonus": 36,
+          "combat": 178,
+          "kills": 178,
+          "seed": 1041,
+          "won": true
+        },
+        {
+          "banked": 218,
+          "bonus": 36,
+          "combat": 182,
+          "kills": 182,
+          "seed": 1042,
+          "won": true
+        },
+        {
+          "banked": 228,
+          "bonus": 38,
+          "combat": 190,
+          "kills": 190,
+          "seed": 1043,
+          "won": true
+        },
+        {
+          "banked": 228,
+          "bonus": 38,
+          "combat": 190,
+          "kills": 190,
+          "seed": 1044,
+          "won": true
+        },
+        {
+          "banked": 221,
+          "bonus": 37,
+          "combat": 184,
+          "kills": 184,
+          "seed": 1045,
+          "won": true
+        },
+        {
+          "banked": 223,
+          "bonus": 37,
+          "combat": 186,
+          "kills": 186,
+          "seed": 1046,
+          "won": true
+        },
+        {
+          "banked": 235,
+          "bonus": 39,
+          "combat": 196,
+          "kills": 196,
+          "seed": 1047,
+          "won": true
+        },
+        {
+          "banked": 223,
+          "bonus": 37,
+          "combat": 186,
+          "kills": 186,
+          "seed": 1048,
+          "won": true
+        },
+        {
+          "banked": 220,
+          "bonus": 37,
+          "combat": 183,
+          "kills": 183,
+          "seed": 1049,
+          "won": true
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "manual_clicks_per_second": 3,
+      "count": 50,
+      "wins": 50,
+      "combat_mean": 200,
+      "bonus_mean": 40,
+      "banked_mean": 240,
+      "banked_min": 240,
+      "banked_median": 240,
+      "banked_max": 240,
+      "runs": [
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1000,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1001,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1002,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1003,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1004,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1005,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1006,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1007,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1008,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1009,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1010,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1011,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1012,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1013,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1014,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1015,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1016,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1017,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1018,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1019,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1020,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1021,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1022,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1023,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1024,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1025,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1026,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1027,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1028,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1029,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1030,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1031,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1032,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1033,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1034,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1035,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1036,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1037,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1038,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1039,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1040,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1041,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1042,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1043,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1044,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1045,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1046,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1047,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1048,
+          "won": true
+        },
+        {
+          "banked": 240,
+          "bonus": 40,
+          "combat": 200,
+          "kills": 200,
+          "seed": 1049,
+          "won": true
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "manual_clicks_per_second": 1,
+      "count": 50,
+      "wins": 0,
+      "combat_mean": 219.68,
+      "bonus_mean": 0,
+      "banked_mean": 219.68,
+      "banked_min": 192,
+      "banked_median": 219.5,
+      "banked_max": 258,
+      "runs": [
+        {
+          "banked": 215,
+          "bonus": 0,
+          "combat": 215,
+          "kills": 214,
+          "seed": 2000,
+          "won": false
+        },
+        {
+          "banked": 217,
+          "bonus": 0,
+          "combat": 217,
+          "kills": 215,
+          "seed": 2001,
+          "won": false
+        },
+        {
+          "banked": 217,
+          "bonus": 0,
+          "combat": 217,
+          "kills": 216,
+          "seed": 2002,
+          "won": false
+        },
+        {
+          "banked": 220,
+          "bonus": 0,
+          "combat": 220,
+          "kills": 219,
+          "seed": 2003,
+          "won": false
+        },
+        {
+          "banked": 227,
+          "bonus": 0,
+          "combat": 227,
+          "kills": 227,
+          "seed": 2004,
+          "won": false
+        },
+        {
+          "banked": 199,
+          "bonus": 0,
+          "combat": 199,
+          "kills": 198,
+          "seed": 2005,
+          "won": false
+        },
+        {
+          "banked": 240,
+          "bonus": 0,
+          "combat": 240,
+          "kills": 238,
+          "seed": 2006,
+          "won": false
+        },
+        {
+          "banked": 233,
+          "bonus": 0,
+          "combat": 233,
+          "kills": 233,
+          "seed": 2007,
+          "won": false
+        },
+        {
+          "banked": 229,
+          "bonus": 0,
+          "combat": 229,
+          "kills": 228,
+          "seed": 2008,
+          "won": false
+        },
+        {
+          "banked": 217,
+          "bonus": 0,
+          "combat": 217,
+          "kills": 217,
+          "seed": 2009,
+          "won": false
+        },
+        {
+          "banked": 210,
+          "bonus": 0,
+          "combat": 210,
+          "kills": 210,
+          "seed": 2010,
+          "won": false
+        },
+        {
+          "banked": 258,
+          "bonus": 0,
+          "combat": 258,
+          "kills": 257,
+          "seed": 2011,
+          "won": false
+        },
+        {
+          "banked": 209,
+          "bonus": 0,
+          "combat": 209,
+          "kills": 209,
+          "seed": 2012,
+          "won": false
+        },
+        {
+          "banked": 206,
+          "bonus": 0,
+          "combat": 206,
+          "kills": 206,
+          "seed": 2013,
+          "won": false
+        },
+        {
+          "banked": 199,
+          "bonus": 0,
+          "combat": 199,
+          "kills": 199,
+          "seed": 2014,
+          "won": false
+        },
+        {
+          "banked": 213,
+          "bonus": 0,
+          "combat": 213,
+          "kills": 211,
+          "seed": 2015,
+          "won": false
+        },
+        {
+          "banked": 227,
+          "bonus": 0,
+          "combat": 227,
+          "kills": 227,
+          "seed": 2016,
+          "won": false
+        },
+        {
+          "banked": 205,
+          "bonus": 0,
+          "combat": 205,
+          "kills": 205,
+          "seed": 2017,
+          "won": false
+        },
+        {
+          "banked": 225,
+          "bonus": 0,
+          "combat": 225,
+          "kills": 224,
+          "seed": 2018,
+          "won": false
+        },
+        {
+          "banked": 226,
+          "bonus": 0,
+          "combat": 226,
+          "kills": 225,
+          "seed": 2019,
+          "won": false
+        },
+        {
+          "banked": 202,
+          "bonus": 0,
+          "combat": 202,
+          "kills": 202,
+          "seed": 2020,
+          "won": false
+        },
+        {
+          "banked": 220,
+          "bonus": 0,
+          "combat": 220,
+          "kills": 218,
+          "seed": 2021,
+          "won": false
+        },
+        {
+          "banked": 208,
+          "bonus": 0,
+          "combat": 208,
+          "kills": 208,
+          "seed": 2022,
+          "won": false
+        },
+        {
+          "banked": 224,
+          "bonus": 0,
+          "combat": 224,
+          "kills": 222,
+          "seed": 2023,
+          "won": false
+        },
+        {
+          "banked": 227,
+          "bonus": 0,
+          "combat": 227,
+          "kills": 226,
+          "seed": 2024,
+          "won": false
+        },
+        {
+          "banked": 227,
+          "bonus": 0,
+          "combat": 227,
+          "kills": 226,
+          "seed": 2025,
+          "won": false
+        },
+        {
+          "banked": 216,
+          "bonus": 0,
+          "combat": 216,
+          "kills": 215,
+          "seed": 2026,
+          "won": false
+        },
+        {
+          "banked": 238,
+          "bonus": 0,
+          "combat": 238,
+          "kills": 238,
+          "seed": 2027,
+          "won": false
+        },
+        {
+          "banked": 218,
+          "bonus": 0,
+          "combat": 218,
+          "kills": 218,
+          "seed": 2028,
+          "won": false
+        },
+        {
+          "banked": 213,
+          "bonus": 0,
+          "combat": 213,
+          "kills": 212,
+          "seed": 2029,
+          "won": false
+        },
+        {
+          "banked": 211,
+          "bonus": 0,
+          "combat": 211,
+          "kills": 210,
+          "seed": 2030,
+          "won": false
+        },
+        {
+          "banked": 222,
+          "bonus": 0,
+          "combat": 222,
+          "kills": 221,
+          "seed": 2031,
+          "won": false
+        },
+        {
+          "banked": 213,
+          "bonus": 0,
+          "combat": 213,
+          "kills": 212,
+          "seed": 2032,
+          "won": false
+        },
+        {
+          "banked": 219,
+          "bonus": 0,
+          "combat": 219,
+          "kills": 218,
+          "seed": 2033,
+          "won": false
+        },
+        {
+          "banked": 231,
+          "bonus": 0,
+          "combat": 231,
+          "kills": 231,
+          "seed": 2034,
+          "won": false
+        },
+        {
+          "banked": 219,
+          "bonus": 0,
+          "combat": 219,
+          "kills": 217,
+          "seed": 2035,
+          "won": false
+        },
+        {
+          "banked": 228,
+          "bonus": 0,
+          "combat": 228,
+          "kills": 225,
+          "seed": 2036,
+          "won": false
+        },
+        {
+          "banked": 223,
+          "bonus": 0,
+          "combat": 223,
+          "kills": 221,
+          "seed": 2037,
+          "won": false
+        },
+        {
+          "banked": 234,
+          "bonus": 0,
+          "combat": 234,
+          "kills": 234,
+          "seed": 2038,
+          "won": false
+        },
+        {
+          "banked": 213,
+          "bonus": 0,
+          "combat": 213,
+          "kills": 212,
+          "seed": 2039,
+          "won": false
+        },
+        {
+          "banked": 225,
+          "bonus": 0,
+          "combat": 225,
+          "kills": 225,
+          "seed": 2040,
+          "won": false
+        },
+        {
+          "banked": 222,
+          "bonus": 0,
+          "combat": 222,
+          "kills": 221,
+          "seed": 2041,
+          "won": false
+        },
+        {
+          "banked": 192,
+          "bonus": 0,
+          "combat": 192,
+          "kills": 191,
+          "seed": 2042,
+          "won": false
+        },
+        {
+          "banked": 236,
+          "bonus": 0,
+          "combat": 236,
+          "kills": 235,
+          "seed": 2043,
+          "won": false
+        },
+        {
+          "banked": 204,
+          "bonus": 0,
+          "combat": 204,
+          "kills": 203,
+          "seed": 2044,
+          "won": false
+        },
+        {
+          "banked": 226,
+          "bonus": 0,
+          "combat": 226,
+          "kills": 225,
+          "seed": 2045,
+          "won": false
+        },
+        {
+          "banked": 230,
+          "bonus": 0,
+          "combat": 230,
+          "kills": 230,
+          "seed": 2046,
+          "won": false
+        },
+        {
+          "banked": 208,
+          "bonus": 0,
+          "combat": 208,
+          "kills": 206,
+          "seed": 2047,
+          "won": false
+        },
+        {
+          "banked": 226,
+          "bonus": 0,
+          "combat": 226,
+          "kills": 226,
+          "seed": 2048,
+          "won": false
+        },
+        {
+          "banked": 217,
+          "bonus": 0,
+          "combat": 217,
+          "kills": 216,
+          "seed": 2049,
+          "won": false
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "manual_clicks_per_second": 3,
+      "count": 50,
+      "wins": 0,
+      "combat_mean": 350.12,
+      "bonus_mean": 0,
+      "banked_mean": 350.12,
+      "banked_min": 317,
+      "banked_median": 351,
+      "banked_max": 379,
+      "runs": [
+        {
+          "banked": 361,
+          "bonus": 0,
+          "combat": 361,
+          "kills": 360,
+          "seed": 2000,
+          "won": false
+        },
+        {
+          "banked": 362,
+          "bonus": 0,
+          "combat": 362,
+          "kills": 362,
+          "seed": 2001,
+          "won": false
+        },
+        {
+          "banked": 328,
+          "bonus": 0,
+          "combat": 328,
+          "kills": 328,
+          "seed": 2002,
+          "won": false
+        },
+        {
+          "banked": 367,
+          "bonus": 0,
+          "combat": 367,
+          "kills": 367,
+          "seed": 2003,
+          "won": false
+        },
+        {
+          "banked": 337,
+          "bonus": 0,
+          "combat": 337,
+          "kills": 337,
+          "seed": 2004,
+          "won": false
+        },
+        {
+          "banked": 379,
+          "bonus": 0,
+          "combat": 379,
+          "kills": 379,
+          "seed": 2005,
+          "won": false
+        },
+        {
+          "banked": 349,
+          "bonus": 0,
+          "combat": 349,
+          "kills": 349,
+          "seed": 2006,
+          "won": false
+        },
+        {
+          "banked": 350,
+          "bonus": 0,
+          "combat": 350,
+          "kills": 350,
+          "seed": 2007,
+          "won": false
+        },
+        {
+          "banked": 349,
+          "bonus": 0,
+          "combat": 349,
+          "kills": 349,
+          "seed": 2008,
+          "won": false
+        },
+        {
+          "banked": 345,
+          "bonus": 0,
+          "combat": 345,
+          "kills": 345,
+          "seed": 2009,
+          "won": false
+        },
+        {
+          "banked": 350,
+          "bonus": 0,
+          "combat": 350,
+          "kills": 350,
+          "seed": 2010,
+          "won": false
+        },
+        {
+          "banked": 350,
+          "bonus": 0,
+          "combat": 350,
+          "kills": 350,
+          "seed": 2011,
+          "won": false
+        },
+        {
+          "banked": 353,
+          "bonus": 0,
+          "combat": 353,
+          "kills": 353,
+          "seed": 2012,
+          "won": false
+        },
+        {
+          "banked": 321,
+          "bonus": 0,
+          "combat": 321,
+          "kills": 321,
+          "seed": 2013,
+          "won": false
+        },
+        {
+          "banked": 344,
+          "bonus": 0,
+          "combat": 344,
+          "kills": 344,
+          "seed": 2014,
+          "won": false
+        },
+        {
+          "banked": 376,
+          "bonus": 0,
+          "combat": 376,
+          "kills": 376,
+          "seed": 2015,
+          "won": false
+        },
+        {
+          "banked": 361,
+          "bonus": 0,
+          "combat": 361,
+          "kills": 361,
+          "seed": 2016,
+          "won": false
+        },
+        {
+          "banked": 330,
+          "bonus": 0,
+          "combat": 330,
+          "kills": 330,
+          "seed": 2017,
+          "won": false
+        },
+        {
+          "banked": 352,
+          "bonus": 0,
+          "combat": 352,
+          "kills": 352,
+          "seed": 2018,
+          "won": false
+        },
+        {
+          "banked": 362,
+          "bonus": 0,
+          "combat": 362,
+          "kills": 362,
+          "seed": 2019,
+          "won": false
+        },
+        {
+          "banked": 338,
+          "bonus": 0,
+          "combat": 338,
+          "kills": 338,
+          "seed": 2020,
+          "won": false
+        },
+        {
+          "banked": 351,
+          "bonus": 0,
+          "combat": 351,
+          "kills": 351,
+          "seed": 2021,
+          "won": false
+        },
+        {
+          "banked": 354,
+          "bonus": 0,
+          "combat": 354,
+          "kills": 354,
+          "seed": 2022,
+          "won": false
+        },
+        {
+          "banked": 363,
+          "bonus": 0,
+          "combat": 363,
+          "kills": 363,
+          "seed": 2023,
+          "won": false
+        },
+        {
+          "banked": 343,
+          "bonus": 0,
+          "combat": 343,
+          "kills": 343,
+          "seed": 2024,
+          "won": false
+        },
+        {
+          "banked": 354,
+          "bonus": 0,
+          "combat": 354,
+          "kills": 354,
+          "seed": 2025,
+          "won": false
+        },
+        {
+          "banked": 332,
+          "bonus": 0,
+          "combat": 332,
+          "kills": 332,
+          "seed": 2026,
+          "won": false
+        },
+        {
+          "banked": 354,
+          "bonus": 0,
+          "combat": 354,
+          "kills": 354,
+          "seed": 2027,
+          "won": false
+        },
+        {
+          "banked": 351,
+          "bonus": 0,
+          "combat": 351,
+          "kills": 351,
+          "seed": 2028,
+          "won": false
+        },
+        {
+          "banked": 342,
+          "bonus": 0,
+          "combat": 342,
+          "kills": 342,
+          "seed": 2029,
+          "won": false
+        },
+        {
+          "banked": 355,
+          "bonus": 0,
+          "combat": 355,
+          "kills": 355,
+          "seed": 2030,
+          "won": false
+        },
+        {
+          "banked": 356,
+          "bonus": 0,
+          "combat": 356,
+          "kills": 356,
+          "seed": 2031,
+          "won": false
+        },
+        {
+          "banked": 334,
+          "bonus": 0,
+          "combat": 334,
+          "kills": 334,
+          "seed": 2032,
+          "won": false
+        },
+        {
+          "banked": 357,
+          "bonus": 0,
+          "combat": 357,
+          "kills": 357,
+          "seed": 2033,
+          "won": false
+        },
+        {
+          "banked": 351,
+          "bonus": 0,
+          "combat": 351,
+          "kills": 351,
+          "seed": 2034,
+          "won": false
+        },
+        {
+          "banked": 374,
+          "bonus": 0,
+          "combat": 374,
+          "kills": 374,
+          "seed": 2035,
+          "won": false
+        },
+        {
+          "banked": 339,
+          "bonus": 0,
+          "combat": 339,
+          "kills": 339,
+          "seed": 2036,
+          "won": false
+        },
+        {
+          "banked": 364,
+          "bonus": 0,
+          "combat": 364,
+          "kills": 364,
+          "seed": 2037,
+          "won": false
+        },
+        {
+          "banked": 353,
+          "bonus": 0,
+          "combat": 353,
+          "kills": 353,
+          "seed": 2038,
+          "won": false
+        },
+        {
+          "banked": 337,
+          "bonus": 0,
+          "combat": 337,
+          "kills": 337,
+          "seed": 2039,
+          "won": false
+        },
+        {
+          "banked": 363,
+          "bonus": 0,
+          "combat": 363,
+          "kills": 363,
+          "seed": 2040,
+          "won": false
+        },
+        {
+          "banked": 348,
+          "bonus": 0,
+          "combat": 348,
+          "kills": 348,
+          "seed": 2041,
+          "won": false
+        },
+        {
+          "banked": 345,
+          "bonus": 0,
+          "combat": 345,
+          "kills": 345,
+          "seed": 2042,
+          "won": false
+        },
+        {
+          "banked": 317,
+          "bonus": 0,
+          "combat": 317,
+          "kills": 317,
+          "seed": 2043,
+          "won": false
+        },
+        {
+          "banked": 351,
+          "bonus": 0,
+          "combat": 351,
+          "kills": 351,
+          "seed": 2044,
+          "won": false
+        },
+        {
+          "banked": 348,
+          "bonus": 0,
+          "combat": 348,
+          "kills": 348,
+          "seed": 2045,
+          "won": false
+        },
+        {
+          "banked": 356,
+          "bonus": 0,
+          "combat": 356,
+          "kills": 356,
+          "seed": 2046,
+          "won": false
+        },
+        {
+          "banked": 353,
+          "bonus": 0,
+          "combat": 353,
+          "kills": 353,
+          "seed": 2047,
+          "won": false
+        },
+        {
+          "banked": 345,
+          "bonus": 0,
+          "combat": 345,
+          "kills": 345,
+          "seed": 2048,
+          "won": false
+        },
+        {
+          "banked": 352,
+          "bonus": 0,
+          "combat": 352,
+          "kills": 352,
+          "seed": 2049,
+          "won": false
+        }
+      ]
+    }
+  ]
+}

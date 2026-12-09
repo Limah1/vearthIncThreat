@@ -4,10 +4,8 @@ class_name PauseOverlay
 
 @onready var title_label: Label = $PanelContainer/MarginContainer/VBoxContainer/TitleLabel
 @onready var stats_label: Label = $PanelContainer/MarginContainer/VBoxContainer/StatsLabel
-@onready var button_container: HBoxContainer = $PanelContainer/MarginContainer/VBoxContainer/ButtonContainer
 
 @onready var skill_tree_button: Button = $PanelContainer/MarginContainer/VBoxContainer/ButtonContainer/SkillTreeButton
-@onready var continue_button: Button = $PanelContainer/MarginContainer/VBoxContainer/ButtonContainer/ContinueButton
 
 func _ready() -> void:
 	# Hide by default
@@ -18,8 +16,7 @@ func _ready() -> void:
 	game_mgr.state_changed.connect(_on_state_changed)
 	
 	# Button signals
-	skill_tree_button.pressed.connect(_on_skill_tree_pressed)
-	continue_button.pressed.connect(_on_continue_pressed)
+	skill_tree_button.pressed.connect(GameManager.continue_from_result)
 	
 	_on_state_changed(game_mgr.current_state)
 
@@ -27,20 +24,16 @@ func _on_state_changed(state: int) -> void:
 	var game_mgr = get_node("/root/GameManager")
 	if state == game_mgr.GameState.END_SESSION:
 		visible = true
-		title_label.text = "Session Finished"
-		continue_button.text = "Continue"
-		stats_label.text = "Credits on this session: $%d\nTotal Credits: $%d\nEliminated Threats: %d" % [int(game_mgr.run_credits), int(game_mgr.lifetime_credits), game_mgr.eliminated_threats]
-		skill_tree_button.visible = true
-		continue_button.visible = true
+		var won := GameManager.is_current_level_complete()
+		title_label.text = "MISSION VICTORY" if won else "MISSION DEFEAT"
+		var lines := PackedStringArray([
+			"Threats eliminated   %d / %d" % [GameManager.eliminated_threats, GameManager.get_current_level_total_enemies()],
+			"Combat credits   $%d" % int(GameManager.run_credits)
+		])
+		if won:
+			lines.append("Mission bonus   $%d" % GameManager.earned_victory_bonus)
+		lines.append("Bank balance   $%d" % int(GameManager.lifetime_credits))
+		stats_label.text = "\n".join(lines)
+		skill_tree_button.grab_focus()
 	else:
 		visible = false
-
-func _on_skill_tree_pressed() -> void:
-	var game_mgr = get_node("/root/GameManager")
-	game_mgr.change_state(game_mgr.GameState.UPGRADE_SCREEN)
-
-func _on_continue_pressed() -> void:
-	var game_mgr = get_node("/root/GameManager")
-	if game_mgr.current_state == game_mgr.GameState.END_SESSION:
-		game_mgr.reset_game()
-		get_tree().reload_current_scene()

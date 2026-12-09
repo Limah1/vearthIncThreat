@@ -5,10 +5,12 @@ const DamageSystemScript = preload("res://src/core/damage_system.gd")
 
 enum MineState { AVAILABLE, FLYING, ARMED }
 
-const MINE_POOL_SIZE: int = 3
+const MINE_POOL_SIZE: int = 4
+const CONTACT_RADIUS: float = 2.2
 
 @export_range(0.1, 10.0, 0.1) var launch_duration: float = 0.45
-@export_range(0.1, 10.0, 0.1) var fuse_duration: float = 1.5
+@export_range(0.1, 10.0, 0.1) var arming_time: float = 3.0
+@export_range(0.1, 30.0, 0.1) var armed_lifetime: float = 9.0
 @export_range(0.1, 100.0, 0.5) var base_explosion_radius: float = 10.0
 @export_range(0.0, 100.0, 0.5) var launch_arc_height: float = 10.0
 
@@ -18,6 +20,7 @@ var mine_states: Array[int] = []
 var mine_timers: Array[float] = []
 var mine_start_positions: Array[Vector3] = []
 var mine_end_positions: Array[Vector3] = []
+var gpu_destinations: Dictionary = {}
 
 func _ready() -> void:
 	super._ready()
@@ -65,7 +68,7 @@ func _create_mine_pool() -> void:
 		var visual := MeshInstance3D.new()
 		visual.name = "Mine%d" % mine_index
 		var mine_mesh := SphereMesh.new()
-		mine_mesh.radius = 2.2
+		mine_mesh.radius = CONTACT_RADIUS
 		mine_mesh.height = 4.4
 		mine_mesh.radial_segments = 8
 		mine_mesh.rings = 4
@@ -103,6 +106,11 @@ func _launch_mine_at_random_cone_position() -> void:
 		global_position.y + 0.5,
 		global_position.z + direction.y * distance
 	)
+	if GameManager.mass_combat is EnemyGPUCombat:
+		# GPU target queries retain their keys for the wave. Reuse each pool slot’s landing point.
+		if not gpu_destinations.has(mine_index):
+			gpu_destinations[mine_index] = destination
+		destination = gpu_destinations[mine_index]
 	mine_states[mine_index] = MineState.FLYING
 	mine_timers[mine_index] = 0.0
 	mine_start_positions[mine_index] = start
@@ -112,36 +120,54 @@ func _launch_mine_at_random_cone_position() -> void:
 
 func _update_mines(delta: float) -> void:
 	for mine_index in range(mine_states.size()):
-		match mine_states[mine_index]:
-			MineState.FLYING:
-				mine_timers[mine_index] += delta
-				var progress: float = clampf(mine_timers[mine_index] / maxf(launch_duration, 0.001), 0.0, 1.0)
-				var position: Vector3 = mine_start_positions[mine_index].lerp(mine_end_positions[mine_index], progress)
-				position.y += sin(progress * PI) * launch_arc_height
-				mine_visuals[mine_index].global_position = position
-				if progress >= 1.0:
-					mine_states[mine_index] = MineState.ARMED
-					mine_timers[mine_index] = fuse_duration
-					mine_visuals[mine_index].global_position = mine_end_positions[mine_index]
-			MineState.ARMED:
-				if GameManager.current_state != GameManager.GameState.PLAYING:
-					continue
-				mine_timers[mine_index] -= delta
-				var pulse: float = 1.0 + 0.12 * sin(mine_timers[mine_index] * TAU * 4.0)
-				mine_visuals[mine_index].scale = Vector3.ONE * pulse
-				if mine_timers[mine_index] <= 0.0:
-					_explode_mine(mine_index)
+		if mine_states[mine_index] == MineState.AVAILABLE:
+			continue
+		mine_timers[mine_index] += delta
+		var age := mine_timers[mine_index]
+		var destination := mine_end_positions[mine_index]
+		var progress := clampf(age / launch_duration, 0.0, 1.0)
+		var position := mine_start_positions[mine_index].lerp(destination, progress)
+		position.y += sin(progress * PI) * launch_arc_height
+		mine_visuals[mine_index].global_position = position
+		if age < arming_time:
+			continue
+		mine_states[mine_index] = MineState.ARMED
+		var pulse := 1.0 + 0.12 * sin(age * TAU * 4.0)
+		mine_visuals[mine_index].scale = Vector3.ONE * pulse
+		if _is_touching_enemy(position):
+			_explode_mine(mine_index)
+		elif age >= arming_time + armed_lifetime:
+			_recycle_mine(mine_index)
+
+func _is_touching_enemy(position: Vector3) -> bool:
+	var combat := GameManager.mass_combat as EnemyCombat
+	var extent := CONTACT_RADIUS + GameManager.MAX_DAMAGEABLE_RADIUS
+	if is_instance_valid(combat):
+		var handle := combat.find_target(position, extent, Vector2.RIGHT, 360.0)
+		if handle < 0:
+			return false
+		var slot := handle & EnemyWorld.SLOT_MASK
+		var radius := combat.enemy_world.get_archetype(combat.enemy_world.archetype_indices[slot]).radius
+		var offset := combat.enemy_world.positions[slot] - position
+		return Vector2(offset.x, offset.z).length() <= radius + CONTACT_RADIUS
+	for candidate: Node in GameManager.get_nearby_entities(position, extent):
+		if not _is_hostile_candidate(candidate) or not bool(candidate.get("active")):
+			continue
+		var radius := float(candidate.get("radius")) if "radius" in candidate else 0.0
+		var offset: Vector3 = candidate.global_position - position
+		if Vector2(offset.x, offset.z).length() <= radius + CONTACT_RADIUS:
+			return true
+	return false
 
 func _explode_mine(mine_index: int) -> void:
 	if mine_index < 0 or mine_index >= mine_visuals.size():
 		return
-	var explosion_position: Vector3 = mine_end_positions[mine_index]
+	var explosion_position: Vector3 = mine_visuals[mine_index].global_position
 	if is_instance_valid(GameManager.mass_combat):
 		GameManager.mass_combat.damage_circle(explosion_position, effective_explosion_radius, effective_damage)
 		_recycle_mine(mine_index)
 		return
-	var candidates: Array = GameManager.get_nearby_entities(explosion_position, effective_explosion_radius)
-	var radius_squared: float = effective_explosion_radius * effective_explosion_radius
+	var candidates: Array = GameManager.get_nearby_entities(explosion_position, effective_explosion_radius + GameManager.MAX_DAMAGEABLE_RADIUS)
 	for candidate in candidates:
 		if not _is_hostile_candidate(candidate) or not bool(candidate.get("active")):
 			continue
@@ -150,7 +176,8 @@ func _explode_mine(mine_index: int) -> void:
 			candidate_position.x - explosion_position.x,
 			candidate_position.z - explosion_position.z
 		)
-		if planar_offset.length_squared() <= radius_squared:
+		var radius := float(candidate.get("radius")) if "radius" in candidate else 0.0
+		if planar_offset.length() <= effective_explosion_radius + radius:
 			DamageSystemScript.apply(candidate, effective_damage, DamageSystemScript.Team.ALLY)
 	_recycle_mine(mine_index)
 

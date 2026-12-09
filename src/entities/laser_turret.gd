@@ -5,7 +5,7 @@ const DamageSystemScript = preload("res://src/core/damage_system.gd")
 
 const DAMAGE_TICK_INTERVAL: float = 0.2
 
-@export_range(0.1, 30.0, 0.1) var beam_duration: float = 3.0
+@export_range(0.1, 30.0, 0.1) var beam_duration: float = 5.0
 @export_range(0.5, 60.0, 0.5) var base_beam_cooldown: float = 10.0
 @export_range(0.5, 30.0, 0.5) var beam_half_width: float = 4.0
 
@@ -23,7 +23,7 @@ func _ready() -> void:
 
 func _refresh_upgrade_stats() -> void:
 	if not turret_config:
-		effective_damage = 5.0
+		effective_damage = 10.0
 		effective_beam_cooldown = base_beam_cooldown
 		return
 	effective_damage = turret_config.damage + UpgradeManager.get_total_bonus("LaserDamage")
@@ -123,39 +123,45 @@ func _damage_beam_tick() -> void:
 	if beam_direction.is_zero_approx() or not turret_config:
 		return
 	var origin := get_shot_origin()
+	var length := turret_config.attack_range
+	var end := origin + Vector3(beam_direction.x, 0, beam_direction.y) * length
+	var tick_damage := effective_damage * DAMAGE_TICK_INTERVAL
 	if is_instance_valid(GameManager.mass_combat):
-		var end := origin + Vector3(beam_direction.x, 0, beam_direction.y) * turret_config.attack_range
-		GameManager.mass_combat.damage_line(origin, end, beam_half_width, effective_damage * DAMAGE_TICK_INTERVAL)
+		GameManager.mass_combat.damage_line(origin, end, beam_half_width, tick_damage, true)
 		return
-	var candidates: Array = GameManager.get_nearby_entities(global_position, turret_config.attack_range)
-	var tick_damage: float = effective_damage * DAMAGE_TICK_INTERVAL
-	for candidate in candidates:
+	var candidates := GameManager.get_nearby_entities(
+		origin, length + GameManager.MAX_DAMAGEABLE_RADIUS + beam_half_width
+	)
+	var first_target: Node = null
+	var first_fraction := INF
+	for candidate: Node in candidates:
 		if not _is_hostile_candidate(candidate) or not bool(candidate.get("active")):
 			continue
-		var candidate_position: Vector3 = candidate.get("global_position")
-		var offset := Vector2(
-			candidate_position.x - origin.x,
-			candidate_position.z - origin.z
+		var radius := float(candidate.get("radius")) if "radius" in candidate else 0.0
+		var fraction := EnemyCombat.segment_circle_fraction(
+			origin, end, candidate.global_position, beam_half_width + radius
 		)
-		var along_beam: float = offset.dot(beam_direction)
-		if along_beam < 0.0 or along_beam > turret_config.attack_range:
-			continue
-		var perpendicular_distance: float = absf(offset.cross(beam_direction))
-		var target_radius: float = 0.0
-		var radius_value: Variant = candidate.get("radius")
-		if radius_value != null:
-			target_radius = maxf(float(radius_value), 0.0)
-		if perpendicular_distance <= beam_half_width + target_radius:
-			DamageSystemScript.apply(candidate, tick_damage, DamageSystemScript.Team.ALLY)
+		if fraction >= 0.0 and fraction < first_fraction:
+			first_target = candidate
+			first_fraction = fraction
+	if is_instance_valid(first_target):
+		_set_beam_length(maxf(0.01, length * first_fraction))
+		DamageSystemScript.apply(first_target, tick_damage, DamageSystemScript.Team.ALLY)
+	else:
+		_set_beam_length(length)
 
 func _set_beam_visible(value: bool) -> void:
 	if not beam_visual or not turret_config:
 		return
 	beam_visual.visible = value
-	var origin := get_shot_origin()
+	_set_beam_length(turret_config.attack_range)
+
+func _set_beam_length(length: float) -> void:
+	if not beam_visual:
+		return
 	beam_visual.global_rotation = Vector3(0, current_aim_yaw, 0)
-	beam_visual.global_position = origin + Vector3(beam_direction.x, 0, beam_direction.y) * turret_config.attack_range * 0.5
-	beam_visual.scale = Vector3(1.0, 1.0, turret_config.attack_range)
+	beam_visual.global_position = get_shot_origin() + Vector3(beam_direction.x, 0, beam_direction.y) * length * 0.5
+	beam_visual.scale = Vector3(1.0, 1.0, length)
 
 func _sync_turret_mesh_rotation() -> void:
 	_sync_aim_visual()

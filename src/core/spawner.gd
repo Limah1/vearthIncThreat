@@ -42,7 +42,12 @@ func _ready() -> void:
 	_cache_masters()
 
 func _process(delta: float) -> void:
-	if not _spawning_batches or GameManager.current_state != GameManager.GameState.PLAYING:
+	if GameManager.current_state != GameManager.GameState.PLAYING:
+		return
+	if not _spawning_batches and _level_started and not level_config.use_mass_enemies:
+		if is_level_spawn_complete() and not _has_active_threats():
+			GameManager.end_round(true)
+	if not _spawning_batches:
 		return
 
 	_spawn_timer += delta
@@ -51,6 +56,17 @@ func _process(delta: float) -> void:
 
 	_spawn_timer = 0.0
 	_spawn_batch()
+
+func _has_active_threats() -> bool:
+	var master: BaseMasterPool
+	match level_config.actor_type:
+		"enemy":
+			master = _enemy_master as BaseMasterPool
+		"garbage":
+			master = _garbage_master
+		_:
+			master = _asteroid_master
+	return is_instance_valid(master) and master.active_count > 0
 
 func _cache_masters() -> void:
 	if not _garbage_master:
@@ -248,7 +264,7 @@ func _spawn_asteroid(spawn_point: Node2D, asteroid_type: String) -> bool:
 	var dir_2d: Vector2 = (Vector2.ZERO - spawn_point.global_position).normalized()
 	var dir_3d: Vector3 = Vector3(dir_2d.x, 0.0, dir_2d.y)
 	var spawn_pos_3d: Vector3 = Vector3(spawn_point.global_position.x, 0.0, spawn_point.global_position.y)
-	return is_instance_valid(_asteroid_master.spawn_asteroid(spawn_pos_3d, dir_3d, asteroid_type))
+	return is_instance_valid(_asteroid_master.spawn_asteroid(spawn_pos_3d, dir_3d, asteroid_type, level_config.enemy_hp_range))
 
 func _on_state_changed(new_state: GameManager.GameState) -> void:
 	if not start_blocked and new_state == GameManager.GameState.PLAYING and not _level_started:

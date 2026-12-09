@@ -7,9 +7,11 @@
 script = ExtResource("2_script")
 upgrade_id = "DA_MinerRadius"
 upgrade_name = "Mine Radius"
-description = "Increases mine explosion radius from 10 to 20."
+description = "Adds 10 units to the bomb's explosion radius per rank, up to 30."
 icon = ExtResource("1_icon")
 category = "MinerRadius"
-base_cost = 25.0
+base_cost = 120.0
+rank_costs = PackedFloat32Array(120, 150)
+max_level = 2
 value_increment = 10.0
 unlocks = Array[String]([])

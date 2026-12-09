@@ -15,14 +15,20 @@ var spawner: Spawner
 func _ready() -> void:
 	# Connect GameManager signals
 	var game_mgr = get_node("/root/GameManager")
+	game_mgr.state_changed.connect(_on_state_changed)
+	_on_state_changed(game_mgr.current_state)
 	game_mgr.credits_changed.connect(_on_credits_changed)
 	
 	# Initial UI state
 	_on_credits_changed(game_mgr.run_credits, game_mgr.lifetime_credits)
 	
 	# Find player planet
-	planet = get_tree().current_scene.find_child("PlayerPlanet", true, false) as PlayerPlanet
+	planet = GameManager.get_player_planet() as PlayerPlanet
 	spawner = get_tree().get_first_node_in_group("spawner") as Spawner
+
+func _on_state_changed(state: int) -> void:
+	visible = state == GameManager.GameState.PLAYING
+	set_process(visible)
 
 func _process(_delta: float) -> void:
 	# Update FPS
@@ -59,7 +65,7 @@ func _process(_delta: float) -> void:
 		shield_bar.visible = planet.max_shield > 0.0
 	else:
 		# Search again if it was added late
-		planet = get_tree().current_scene.find_child("PlayerPlanet", true, false) as PlayerPlanet
+		planet = GameManager.get_player_planet() as PlayerPlanet
 
 func _on_credits_changed(run_credits: float, _lifetime_credits: float) -> void:
 	credits_label.text = "CREDITS: $" + str(int(run_credits))

@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/unit_health_bar.gd" id="1_script"]
+
+[sub_resource type="StandardMaterial3D" id="TrackMaterial"]
+shading_mode = 0
+no_depth_test = true
+render_priority = 1
+transparency = 1
+albedo_color = Color(0.025, 0.055, 0.075, 0.94)
+
+[sub_resource type="StandardMaterial3D" id="FillMaterial"]
+shading_mode = 0
+no_depth_test = true
+render_priority = 2
+transparency = 1
+albedo_color = Color(0.19, 0.81, 0.98, 1)
+
+[sub_resource type="QuadMesh" id="Track"]
+size = Vector2(68, 10)
+material = SubResource("TrackMaterial")
+
+[sub_resource type="QuadMesh" id="Gauge"]
+size = Vector2(44, 6)
+material = SubResource("FillMaterial")
+
+[node name="LifeBar" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Track" type="MeshInstance3D" parent="."]
+mesh = SubResource("Track")
+cast_shadow = 0
+
+[node name="Fill" type="MeshInstance3D" parent="."]
+position = Vector3(-10, 0, 0.1)
+mesh = SubResource("Gauge")
+cast_shadow = 0
+
+[node name="Amount" type="Label3D" parent="."]
+position = Vector3(22, 0, 0.2)
+no_depth_test = true
+render_priority = 3
+outline_size = 0
+font_size = 32
+pixel_size = 0.25
+text = "0"

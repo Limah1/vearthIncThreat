@@ -31,52 +31,55 @@ func _ready() -> void:
 	if not camera:
 		camera = get_viewport().get_camera_3d()
 	
-	# Parent node for both toruses
 	mouse_circle_visual = Node3D.new()
 	add_child(mouse_circle_visual)
-	
-	# Outer/black border torus
-	var border_mesh_instance = MeshInstance3D.new()
-	var border_mesh = TorusMesh.new()
-	border_mesh.inner_radius = 0.94
-	border_mesh.outer_radius = 1.06
-	border_mesh.rings = 64
-	border_mesh.ring_segments = 8
-	
-	var border_material = StandardMaterial3D.new()
-	border_material.shading_mode = StandardMaterial3D.SHADING_MODE_UNSHADED
-	border_material.albedo_color = Color(0.0, 0.0, 0.0, 0.9) # Black
-	border_material.transparency = StandardMaterial3D.TRANSPARENCY_ALPHA
-	border_material.no_depth_test = true
-	border_material.render_priority = 99
-	border_mesh.material = border_material
-	border_mesh_instance.mesh = border_mesh
-	mouse_circle_visual.add_child(border_mesh_instance)
-	border_material_ref = border_material
-	
-	# Inner/dark blue torus
-	var inner_mesh_instance = MeshInstance3D.new()
-	var inner_mesh = TorusMesh.new()
-	inner_mesh.inner_radius = 0.97
-	inner_mesh.outer_radius = 1.03
-	inner_mesh.rings = 64
-	inner_mesh.ring_segments = 8
-	
-	var inner_material = StandardMaterial3D.new()
-	inner_material.shading_mode = StandardMaterial3D.SHADING_MODE_UNSHADED
-	inner_material.albedo_color = Color(1.0, 1.0, 1.0, 0.9) # White
-	inner_material.transparency = StandardMaterial3D.TRANSPARENCY_ALPHA
-	inner_material.no_depth_test = true
-	inner_material.render_priority = 100
-	inner_mesh.material = inner_material
-	inner_mesh_instance.mesh = inner_mesh
-	mouse_circle_visual.add_child(inner_mesh_instance)
-	inner_material_ref = inner_material
-	
+	border_material_ref = _add_cursor_layer(true)
+	inner_material_ref = _add_cursor_layer(false)
+
 	# Connect dynamic stats calculations
 	_recalculate_click_stats()
 	get_node("/root/UpgradeManager").upgrade_purchased.connect(func(_id, _lvl): _recalculate_click_stats())
 	_apply_cursor_state()
+
+# Unit XZ geometry is built once. The parent supplies the current click radius.
+func _add_cursor_layer(outline: bool) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.vertex_color_use_as_albedo = true
+	material.no_depth_test = true
+	material.render_priority = 99 if outline else 100
+	material.albedo_color.a = 0.9
+
+	var mesh := ImmediateMesh.new()
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, material)
+	var ink := Color("#10091e")
+	mesh.surface_set_color(ink if outline else Color.WHITE)
+	var base := 1.02 if outline else 0.95
+	var half_width := 0.32 if outline else 0.21
+	var tip := 0.22 if outline else 0.37
+	const TRIANGLE_COUNT := 6
+	const VISUAL_SCALE := 1.5
+	for i in range(TRIANGLE_COUNT):
+		var radial := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / TRIANGLE_COUNT) * VISUAL_SCALE
+		var side := radial.cross(Vector3.UP) * half_width
+		mesh.surface_add_vertex(radial * base - side)
+		mesh.surface_add_vertex(radial * base + side)
+		mesh.surface_add_vertex(radial * tip)
+
+	mesh.surface_set_color(ink if outline else Color.CYAN)
+	var radius := 0.19 if outline else 0.12
+	for i in range(32):
+		mesh.surface_add_vertex(Vector3.ZERO)
+		mesh.surface_add_vertex(Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 32.0) * radius)
+		mesh.surface_add_vertex(Vector3.FORWARD.rotated(Vector3.UP, TAU * (i + 1) / 32.0) * radius)
+	mesh.surface_end()
+	var visual := MeshInstance3D.new()
+	visual.mesh = mesh
+	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mouse_circle_visual.add_child(visual)
+	return material
 
 func _on_game_state_changed(_new_state: int) -> void:
 	_apply_cursor_state()
@@ -122,6 +125,7 @@ func _recalculate_click_stats() -> void:
 		return
 	final_click_radius = base_click_radius + upgrade_mgr.get_total_bonus("ClickRadius")
 	click_damage = base_click_damage * upgrade_mgr.get_compound_multiplier("ClickDamage")
+	click_damage += upgrade_mgr.get_total_bonus("RingDamage")
 
 func _input(event: InputEvent) -> void:
 	var game_mgr = _game_manager_ref
@@ -157,6 +161,7 @@ func _process(delta: float) -> void:
 		var plane_pos = project_mouse_to_plane()
 		mouse_circle_visual.global_position = Vector3(plane_pos.x, 0.1, plane_pos.y)
 		
+		mouse_circle_visual.rotate_y(-TAU * delta / 4.0)
 		# Pulsing animation: sharp, rapid contraction of 25% repeating every 1.2 seconds
 		var loop_time = 1.2
 		var t = wrapf(Time.get_ticks_msec() * 0.001, 0.0, loop_time)
@@ -205,7 +210,9 @@ func project_mouse_to_plane() -> Vector2:
 
 # Apply damage sweep in a circle
 func _perform_click_sweep() -> void:
-	var click_pos = project_mouse_to_plane()
+	sweep_at(project_mouse_to_plane())
+
+func sweep_at(click_pos: Vector2) -> void:
 	if is_instance_valid(GameManager.mass_combat):
 		GameManager.mass_combat.damage_circle(Vector3(click_pos.x, 0, click_pos.y), final_click_radius, click_damage)
 	# Query nearby grid cells instead of scanning every active target.

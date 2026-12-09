@@ -28,7 +28,7 @@ func _run() -> void:
 	first_controller.preview_orientation = 3
 	first_controller._commit_preview(Vector2i(2, 2))
 	first_controller.begin_defense_block_placement()
-	first_controller._commit_preview(Vector2i(0, 0))
+	first_controller._commit_preview(Vector2i(0, 1))
 	var first_ship := first_controller.placed_ally_ships[0]
 	_expect(
 		first_preparation.restore_turret_configuration(first_ship, "defense_blaster", 1, 0.75, 60.0),
@@ -71,6 +71,13 @@ func _run() -> void:
 	restored.reset_prototype()
 	var empty_layout := GridLayoutStoreScript.load_layout(layout_key)
 	_expect((empty_layout.get("actors", []) as Array).is_empty(), "Reset must persist an empty layout.")
+	restored.restore_saved_layout()
+	_expect(not restored._layout_io_suspended, "Restoring an empty layout must finish immediately.")
+	restored.begin_ally_ship_placement()
+	restored._commit_preview(Vector2i(2, 2))
+	_expect(restored.get_placed_ship_count() == 1, "The first Ally Ship must place after restoring an empty layout.")
+	_expect((GridLayoutStoreScript.load_layout(layout_key).get("actors", []) as Array).size() == 1,
+		"The first Ally Ship must save after restoring an empty layout.")
 	restored._layout_io_suspended = true
 	restored_level.queue_free()
 	GridLayoutStoreScript.clear_layout(layout_key)

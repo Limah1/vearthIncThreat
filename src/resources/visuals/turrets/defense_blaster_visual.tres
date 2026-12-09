@@ -6,7 +6,6 @@
 [resource]
 script = ExtResource("1_script")
 scene = ExtResource("2_scene")
-rotation_degrees = Vector3(0, 90, 0)
 aim_pivot_path = NodePath("AimPivot")
 muzzle_path = NodePath("AimPivot/Muzzle")
 supports_instance_color = false

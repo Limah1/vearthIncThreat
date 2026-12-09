@@ -1,16 +1,17 @@
 [gd_resource type="Resource" script_class="UpgradeData" format=3 uid="uid://clickdamage1"]
 
-[ext_resource type="Texture2D" uid="uid://df7wgv6p2s35t" path="res://src/assets/UI/UpgradeIcons/T_Damage.png" id="1_t4hik"]
+[ext_resource type="Texture2D" uid="uid://dkj7ha3tpah6g" path="res://src/assets/UI/UpgradeIcons/Damage.png" id="1_t4hik"]
 [ext_resource type="Script" uid="uid://bqxo10t8muw4q" path="res://src/resources/upgrade_data.gd" id="2_jeq0o"]
 
 [resource]
 script = ExtResource("2_jeq0o")
 upgrade_id = "DA_ClickDamage_T0"
-upgrade_name = "Click Damage x3"
-description = "Multiply click damage by 3."
+upgrade_name = "Ring Damage"
+description = "Adds 1 damage per rank to manual and automatic ring hits."
 icon = ExtResource("1_t4hik")
-category = "ClickDamage"
-base_cost = 5.0
-value_increment = 2.0
-is_percentage = true
+category = "RingDamage"
+base_cost = 100.0
+max_level = 3
+rank_costs = PackedFloat32Array(100, 330, 690)
+value_increment = 1.0
 unlocks = Array[String](["DA_ClickRadius_T0", "DA_ClickSpeed_T0", "DA_ClickDamage_T1", "DA_ClickRadius_T1"])

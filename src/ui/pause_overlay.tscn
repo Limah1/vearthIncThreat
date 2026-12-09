@@ -67,8 +67,3 @@ alignment = 1
 custom_minimum_size = Vector2(140, 45)
 layout_mode = 2
 text = "SKILL TREE"
-
-[node name="ContinueButton" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer/ButtonContainer" unique_id=932356002]
-custom_minimum_size = Vector2(140, 45)
-layout_mode = 2
-text = "CONTINUE"

@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_script")
 visual_asset = ExtResource("2_visual")
-damage = 5.0
+damage = 10.0
 fire_rate = 0.1
 attack_range = 350.0
 default_cone_angle = 75.0

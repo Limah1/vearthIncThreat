@@ -55,7 +55,7 @@ func _initialize() -> void:
 	if game_manager:
 		var level_config := game_manager.get_selected_level_config() as LevelConfig
 		if is_instance_valid(level_config):
-			starting_turrets = maxi(level_config.starting_defense_blasters, 0)
+			starting_turrets = GameManager.starting_blasters if level_config.use_player_inventory else level_config.starting_defense_blasters
 	_reset_inventory()
 	_on_state_changed(game_manager.current_state if game_manager else 0)
 
@@ -87,7 +87,7 @@ func _on_state_changed(new_state: int) -> void:
 		if barriers.is_empty():
 			_set_status("No Basic Ally Ships found. Add them to the level's AllyShips node.")
 		else:
-			_set_status("Select a turret, click a grey mount on a Basic Ally Ship, then configure its cone.")
+			_set_status("Select a turret, click a gold mount on a barrier or Ally Ship, then configure its cone.")
 	else:
 		_cancel_placement()
 		_set_footer_visible(false)
@@ -151,7 +151,7 @@ func _handle_mouse_event(mouse_event: InputEventMouseButton) -> bool:
 	if placement_mode == PlacementMode.AIMING and not mouse_event.pressed and dragging_aim_handle:
 		dragging_aim_handle = false
 		if not _is_pointer_over_footer(mouse_event.position):
-			var release_world := project_mouse_to_world()
+			var release_world := _project_screen_to_world(mouse_event.position)
 			if is_instance_valid(aim_gizmo):
 				aim_gizmo.update_from_pointer(Vector2(release_world.x, release_world.z))
 		_set_status("Cone updated. Left-click outside the handle to confirm; right-click cancels.")
@@ -159,7 +159,7 @@ func _handle_mouse_event(mouse_event: InputEventMouseButton) -> bool:
 	if _is_pointer_over_footer(mouse_event.position):
 		return false
 
-	var pointer_world := project_mouse_to_world()
+	var pointer_world := _project_screen_to_world(mouse_event.position)
 	var pointer := Vector2(pointer_world.x, pointer_world.z)
 	if placement_mode == PlacementMode.POSITIONING and mouse_event.pressed:
 		_commit_turret(pointer)
@@ -209,7 +209,7 @@ func begin_turret_placement(turret_type: TurretType = TurretType.DEFENSE_BLASTER
 	preview_turret.set_footprint_radius(barriers[0].get_turret_radius())
 	preview_turret.set_preview(true)
 	placement_mode = PlacementMode.POSITIONING
-	_set_status("%s attached to cursor. Click an empty grey ship mount; right-click cancels." % get_turret_type_name(turret_type))
+	_set_status("%s attached to cursor. Click a gold mount on an Ally Ship or Barrier; right-click cancels." % get_turret_type_name(turret_type))
 
 func begin_laser_turret_placement() -> void:
 	begin_turret_placement(TurretType.LASER_TURRET)
@@ -306,10 +306,10 @@ func _commit_turret(world_point: Vector2) -> void:
 		return
 	var target_barrier := _find_barrier_at(world_point)
 	if not target_barrier:
-		_set_status("Click an empty grey mount on a Basic Ally Ship to place the %s." % get_turret_type_name(selected_turret_type))
+		_set_status("Click a gold mount on an Ally Ship or Barrier to place the %s." % get_turret_type_name(selected_turret_type))
 		return
 	if not target_barrier.attach_turret(preview_turret, world_point):
-		_set_status("That mount is unavailable. Choose one of the empty grey circles.")
+		_set_status("Click a free gold mount on this defense.")
 		return
 
 	available_by_type[selected_turret_type] = get_available_turrets_for_type(selected_turret_type) - 1
@@ -369,7 +369,7 @@ func restore_turret_configuration(
 	center_yaw: float,
 	cone_angle: float
 ) -> bool:
-	if not is_instance_valid(barrier) or mount_slot < 0 or mount_slot >= Barrier.MAX_TURRETS:
+	if not is_instance_valid(barrier) or mount_slot < 0 or mount_slot >= barrier.mount_slot_offsets.size():
 		return false
 	var turret_type := _get_type_for_id(turret_type_id)
 	if not is_turret_type_unlocked(turret_type) or get_available_turrets_for_type(turret_type) <= 0:
@@ -498,13 +498,15 @@ func _get_type_for_id(turret_type_id: String) -> TurretType:
 			return TurretType.DEFENSE_BLASTER
 
 func project_mouse_to_world() -> Vector3:
+	return _project_screen_to_world(get_viewport().get_mouse_position())
+
+func _project_screen_to_world(screen_position: Vector2) -> Vector3:
 	if not camera:
 		camera = get_viewport().get_camera_3d()
 	if not camera:
 		return Vector3(0.0, Barrier.PLAYFIELD_Y, 0.0)
-	var mouse_position := get_viewport().get_mouse_position()
-	var ray_origin := camera.project_ray_origin(mouse_position)
-	var ray_direction := camera.project_ray_normal(mouse_position)
+	var ray_origin := camera.project_ray_origin(screen_position)
+	var ray_direction := camera.project_ray_normal(screen_position)
 	if absf(ray_direction.y) < 0.0001:
 		return Vector3(ray_origin.x, Barrier.PLAYFIELD_Y, ray_origin.z)
 	var distance := (Barrier.PLAYFIELD_Y - ray_origin.y) / ray_direction.y
@@ -515,6 +517,9 @@ func project_mouse_to_plane() -> Vector2:
 	return Vector2(point.x, point.z)
 
 func _is_pointer_over_footer(screen_position: Vector2) -> bool:
+	for panel: Control in get_tree().get_nodes_in_group("placement_panels"):
+		if panel.is_visible_in_tree() and panel.get_global_rect().has_point(screen_position):
+			return true
 	if not is_instance_valid(footer) or not footer.visible:
 		return false
 	var panel := footer.get_node_or_null("Panel") as Control

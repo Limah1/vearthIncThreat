@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/Plataforma.glb" id="platform"]
+
+[sub_resource type="StandardMaterial3D" id="MountMaterial"]
+shading_mode = 0
+albedo_color = Color(1, 0.76, 0.31, 1)
+
+[sub_resource type="TorusMesh" id="MountMesh"]
+material = SubResource("MountMaterial")
+inner_radius = 12.0
+outer_radius = 18.0
+rings = 32
+ring_segments = 8
+
+[node name="BarrierVisual" type="Node3D"]
+
+[node name="MountSpot0" type="MeshInstance3D" parent="."]
+mesh = SubResource("MountMesh")
+cast_shadow = 0
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Plataforma" parent="Model" instance=ExtResource("platform")]
+position = Vector3(0, -9, 0)
+rotation = Vector3(0, 1.57079633, 0)
+scale = Vector3(96.6, 65, 90)
+

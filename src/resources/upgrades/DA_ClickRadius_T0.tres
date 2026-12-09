@@ -6,11 +6,12 @@
 [resource]
 script = ExtResource("1_script")
 upgrade_id = "DA_ClickRadius_T0"
-upgrade_name = "Click Radius"
-description = "Increases 20% on clicker radius."
+upgrade_name = "Ring Radius"
+description = "Adds 3 units to the ring's radius per rank."
 icon = ExtResource("1_ac7qt")
 category = "ClickRadius"
-base_cost = 7.0
-value_increment = 0.2
-is_percentage = true
+base_cost = 90.0
+rank_costs = PackedFloat32Array(90, 140, 190)
+max_level = 3
+value_increment = 3.0
 unlocks = Array[String]([])

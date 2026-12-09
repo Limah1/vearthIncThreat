@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://ikgwhhg7fyul" path="res://src/resources/level_config.gd" id="1_level"]
 [ext_resource type="Script" uid="uid://dwo0c3mk8n2p1" path="res://src/resources/enemy_spawn_entry.gd" id="2_entry"]
-[ext_resource type="Resource" path="res://src/resources/enemies/asteroid_small.tres" id="3_small"]
+[ext_resource type="Resource" uid="uid://bi6rsskkx5hdu" path="res://src/resources/enemies/asteroid_small.tres" id="3_small"]
 [ext_resource type="Resource" path="res://src/resources/enemies/asteroid_medium.tres" id="4_medium"]
 [ext_resource type="Resource" path="res://src/resources/enemies/asteroid_large.tres" id="5_large"]
 [ext_resource type="Resource" path="res://src/resources/enemies/barrier_attack_ship.tres" id="6_ship"]

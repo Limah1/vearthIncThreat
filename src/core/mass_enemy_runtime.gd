@@ -93,8 +93,6 @@ func _sync_obstacles() -> void:
 		var half := Vector2.ZERO
 		if node is Barrier:
 			half = node.barrier_config.size * 0.5
-		elif node is GridDefenseBlock:
-			half = node.block_size * 0.5
 		else:
 			continue
 		var id := node.get_instance_id()
@@ -156,7 +154,7 @@ func _on_feedback_events(events: Array) -> void:
 func _check_wave_end() -> void:
 	if not _ending and spawner.is_spawn_complete() and world.get_active_count() == 0 and GameManager.current_state == GameManager.GameState.PLAYING:
 		_ending = true
-		GameManager.end_round()
+		GameManager.end_round(true)
 
 
 func _on_state_changed(state: GameManager.GameState) -> void:

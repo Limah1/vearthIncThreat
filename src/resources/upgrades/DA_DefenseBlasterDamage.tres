@@ -6,10 +6,13 @@
 [resource]
 script = ExtResource("2_script")
 upgrade_id = "DA_DefenseBlasterDamage"
-upgrade_name = "Defense Blaster Damage"
-description = "Permanently adds 1 damage to every Defense Blaster projectile."
+upgrade_name = "Turret Damage"
+description = "Adds 1 damage per rank to Defense Blaster projectiles."
 icon = ExtResource("1_icon")
 category = "TurretDamage"
-base_cost = 8.0
+base_cost = 130.0
+rank_costs = PackedFloat32Array(130, 320, 550)
+max_level = 3
 value_increment = 1.0
+default_unlocked = true
 unlocks = Array[String]([])

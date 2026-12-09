@@ -20,6 +20,7 @@ var mass_target: int = -1
 var cooldown: float = 0.0
 var _sat_projectile_master_ref: Node = null
 var visual_root: Node3D = null
+var wreck_materials: Dictionary = {}
 var aim_pivot: Node3D = null
 var muzzle: Node3D = null
 var _preview_materials: Dictionary = {}
@@ -191,6 +192,20 @@ func set_deployment_active(value: bool) -> void:
 	visible = value or previewing
 	if not active:
 		target = null
+
+func set_wrecked(wrecked: bool) -> void:
+	if wrecked and wreck_materials.is_empty():
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Barrier.WRECK_COLOR
+		for mesh: MeshInstance3D in _get_visual_meshes():
+			wreck_materials[mesh] = mesh.material_override
+			mesh.material_override = material
+	elif not wrecked:
+		for mesh: MeshInstance3D in wreck_materials:
+			mesh.material_override = wreck_materials[mesh]
+		wreck_materials.clear()
+	if wrecked:
+		visible = true
 
 func set_preview(value: bool) -> void:
 	previewing = value

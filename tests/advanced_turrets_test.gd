@@ -32,9 +32,9 @@ func _run_tests() -> void:
 	UpgradeManager.load_all_upgrades()
 	GameManager.current_state = GameManager.GameState.PLAYING
 	await _test_unified_enemy_group()
-	await _test_piercing_laser()
+	await _test_first_target_laser()
 	await _test_laser_upgrades()
-	await _test_mine_fuse_and_area_damage()
+	await _test_bomb_arming_and_contact()
 	await _test_miner_upgrades()
 	await _test_unlocked_preparation_inventory()
 	await _test_2d_ally_ship_to_3d_mounts()
@@ -58,7 +58,7 @@ func _test_unified_enemy_group() -> void:
 	enemy_ship.queue_free()
 	await get_tree().process_frame
 
-func _test_piercing_laser() -> void:
+func _test_first_target_laser() -> void:
 	var barrier := BARRIER_SCENE.instantiate() as Barrier
 	add_child(barrier)
 	var laser := LASER_SCENE.instantiate() as LaserTurret
@@ -70,9 +70,12 @@ func _test_piercing_laser() -> void:
 	var second := await _create_hostile(Vector3(0.0, 0.0, 200.0))
 	var outside := await _create_hostile(Vector3(100.0, 0.0, 100.0))
 	laser._begin_beam(first)
-	_expect(is_equal_approx(laser.beam_remaining, 3.0), "Laser beam must last 3 seconds.")
-	_expect(is_equal_approx(first.damage_received, 1.0), "A 5 DPS laser must deal 1 damage per 0.2-second tick.")
-	_expect(is_equal_approx(second.damage_received, 1.0), "Laser must pierce and damage a second target on the beam.")
+	_expect(is_equal_approx(laser.beam_remaining, 5.0), "Laser beam must last 5 seconds.")
+	_expect(is_equal_approx(first.damage_received, 2.0), "A 10 DPS laser must deal 2 damage per 0.2-second tick.")
+	_expect(is_zero_approx(second.damage_received), "The first enemy must block the laser.")
+	first.active = false
+	laser._update_active_beam(0.21)
+	_expect(is_equal_approx(second.damage_received, 2.0), "The laser must continue along the same line after the first enemy is gone.")
 	_expect(is_zero_approx(outside.damage_received), "Laser must not damage a target outside its beam width.")
 	laser._stop_beam(true)
 	_expect(is_equal_approx(laser.cooldown, 10.0), "Laser cooldown must begin at 10 seconds after the beam ends.")
@@ -89,13 +92,13 @@ func _test_laser_upgrades() -> void:
 	var laser := LASER_SCENE.instantiate() as LaserTurret
 	add_child(laser)
 	await get_tree().process_frame
-	_expect(is_equal_approx(laser.effective_damage, 10.0), "Laser damage upgrade must raise DPS from 5 to 10.")
+	_expect(is_equal_approx(laser.effective_damage, 15.0), "Laser damage upgrade must raise DPS from 10 to 15.")
 	_expect(is_equal_approx(laser.effective_beam_cooldown, 7.0), "Three cooldown ranks must reduce cooldown from 10 to 7 seconds.")
 	laser.queue_free()
 	UpgradeManager.purchased_levels["DA_LaserCooldownReduction"] = 0
 	UpgradeManager.purchased_levels["DA_LaserDamage"] = 0
 
-func _test_mine_fuse_and_area_damage() -> void:
+func _test_bomb_arming_and_contact() -> void:
 	var miner := MINER_SCENE.instantiate() as TurretMiner
 	add_child(miner)
 	await get_tree().process_frame
@@ -110,12 +113,16 @@ func _test_mine_fuse_and_area_damage() -> void:
 		"A mine destination must be randomly selected inside the configured action cone."
 	)
 	var hostile := await _create_hostile(Vector3(0.0, 0.0, 0.0))
-	miner.mine_states[0] = TurretMiner.MineState.ARMED
-	miner.mine_timers[0] = 1.5
+	miner.mine_states[0] = TurretMiner.MineState.FLYING
+	miner.mine_timers[0] = 0.0
 	miner.mine_end_positions[0] = hostile.global_position
 	miner.mine_visuals[0].visible = true
-	miner._update_mines(1.49)
-	_expect(is_zero_approx(hostile.damage_received), "A stopped mine must not explode before its 1.5-second fuse expires.")
+	miner._update_mines(2.99)
+	_expect(is_zero_approx(hostile.damage_received), "A bomb must ignore contact in the first 3 seconds.")
+	hostile.active = false
+	miner._update_mines(0.02)
+	_expect(miner.mine_states[0] == TurretMiner.MineState.ARMED, "A bomb must wait for a target after arming.")
+	hostile.active = true
 	miner._update_mines(0.02)
 	_expect(is_equal_approx(hostile.damage_received, 5.0), "An unupgraded mine must deal 5 area damage once.")
 	_expect(miner.mine_states[0] == TurretMiner.MineState.AVAILABLE, "Mine must recycle immediately after its one explosion.")
@@ -166,8 +173,8 @@ func _test_2d_ally_ship_to_3d_mounts() -> void:
 	var second_mount: Vector2 = ship.get_world_position_for_local_offset(ship.get_mount_slot_offset(1))
 	var first_visual := ship.visual_3d.find_child("MountSpot0", true, false) as MeshInstance3D
 	var second_visual := ship.visual_3d.find_child("MountSpot1", true, false) as MeshInstance3D
-	_expect(first_visual and is_equal_approx(first_visual.position.x, ship.get_mount_slot_offset(0).x) and is_equal_approx(first_visual.position.z, ship.get_mount_slot_offset(0).y), "First mount gameplay position must follow the authored 3D visual.")
-	_expect(second_visual and is_equal_approx(second_visual.position.x, ship.get_mount_slot_offset(1).x) and is_equal_approx(second_visual.position.z, ship.get_mount_slot_offset(1).y), "Second mount gameplay position must follow the authored 3D visual.")
+	_expect(first_visual and first_mount.is_equal_approx(Vector2(first_visual.global_position.x, first_visual.global_position.z)), "First mount gameplay position must follow the authored 3D visual.")
+	_expect(second_visual and second_mount.is_equal_approx(Vector2(second_visual.global_position.x, second_visual.global_position.z)), "Second mount gameplay position must follow the authored 3D visual.")
 	_expect(first_mount != second_mount, "Rotated 3D mounts must remain distinct in world space.")
 	_expect(ship.contains_collision(Vector3(130.0, 0.0, 200.0)), "Rotated ship collision must follow its long 3D axis.")
 	_expect(not ship.contains_collision(Vector3(100.0, 0.0, 230.0)), "Rotated ship collision must reject points beyond its short 3D axis.")

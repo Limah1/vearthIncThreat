@@ -14,6 +14,7 @@ const MAX_TURRET_RADIUS: float = 7.0
 const TURRET_SLOT_CLICK_RADIUS: float = 12.0
 const TURRET_SLOT_OFFSETS: Array[Vector2] = [Vector2(-12.0, 0.0), Vector2(12.0, 0.0)]
 const PLAYFIELD_Y: float = 0.0
+const WRECK_COLOR := Color(0.34, 0.34, 0.34)
 
 @export var barrier_config: BarrierConfig
 @export var visual_3d_scene: PackedScene
@@ -29,12 +30,9 @@ var previewing: bool = false
 var world_plane_y: float = PLAYFIELD_Y
 var world_yaw: float = 0.0
 var visual_3d: Node3D = null
-var life_bar: Node3D = null
-var life_bar_fill: MeshInstance3D = null
-var life_bar_width: float = 42.0
 var turrets: Array[Node3D] = []
 var mount_spot_visuals: Array[MeshInstance3D] = []
-var mount_slot_offsets: Array[Vector2] = [Vector2(-12.0, 0.0), Vector2(12.0, 0.0)]
+@export var mount_slot_offsets: Array[Vector2] = [Vector2(-12.0, 0.0), Vector2(12.0, 0.0)]
 var mount_spots_visible: bool = false
 
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
@@ -73,7 +71,7 @@ func _draw() -> void:
 	var footprint := Rect2(-half_size, barrier_config.size)
 	draw_rect(footprint, Color(0.12, 0.65, 0.95, 0.18), true)
 	draw_rect(footprint, Color(0.12, 0.65, 0.95, 0.9), false, 2.0)
-	for slot_offset in TURRET_SLOT_OFFSETS:
+	for slot_offset in mount_slot_offsets:
 		draw_circle(slot_offset, 9.0, Color(0.38, 0.4, 0.44, 0.9))
 
 func _exit_tree() -> void:
@@ -106,15 +104,13 @@ func _add_visual_to_scene() -> void:
 		return
 	current_scene.add_child(visual_3d)
 	visual_3d.name = "BarrierVisual"
-	life_bar = visual_3d.find_child("LifeBar", true, false) as Node3D
-	life_bar_fill = visual_3d.find_child("LifeBarFill", true, false) as MeshInstance3D
 	mount_spot_visuals.clear()
-	for slot_index in range(TURRET_SLOT_OFFSETS.size()):
+	for slot_index in range(mount_slot_offsets.size()):
 		var mount_spot := visual_3d.find_child("MountSpot%d" % slot_index, true, false) as MeshInstance3D
 		if mount_spot:
 			mount_spot_visuals.append(mount_spot)
-	_capture_mount_slot_offsets()
 	_apply_visual_config()
+	_capture_mount_slot_offsets()
 	_sync_visual_transform()
 	visual_3d.visible = unlocked and (placed or previewing)
 	_apply_preview_visual()
@@ -122,26 +118,21 @@ func _add_visual_to_scene() -> void:
 func _apply_visual_config() -> void:
 	if not visual_3d or not barrier_config:
 		return
-	var mesh_instance := visual_3d.find_child("BarrierMesh", true, false) as MeshInstance3D
-	if mesh_instance and mesh_instance.mesh is BoxMesh:
-		var box_mesh := mesh_instance.mesh as BoxMesh
-		box_mesh.size = Vector3(barrier_config.size.x, barrier_config.depth, barrier_config.size.y)
+	var mount_height := barrier_config.depth * 0.5
+	var model := visual_3d.get_node_or_null("Model") as Node3D
+	var mounts := visual_3d.get_node_or_null("MountSpots") as Node3D
+	if model and mounts:
+		var size := barrier_config.size
+		model.scale = Vector3(size.x / 90.0, barrier_config.depth / 8.0, size.y / 190.0)
+		mounts.scale = Vector3(model.scale.x, 1.0, model.scale.z)
+	if model:
+		for part in model.find_children("*", "MeshInstance3D", true, false):
+			(part as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-	if life_bar:
-		life_bar.position = Vector3(0.0, barrier_config.depth * 0.5 + 4.0, -barrier_config.size.y * 0.5 - 8.0)
-	var background := visual_3d.find_child("LifeBarBackground", true, false) as MeshInstance3D
-	if background and background.mesh is BoxMesh:
-		var background_mesh := background.mesh as BoxMesh
-		life_bar_width = minf(barrier_config.size.x - 6.0, 80.0)
-		background_mesh.size = Vector3(life_bar_width + 2.0, 1.0, 5.0)
-	if life_bar_fill and life_bar_fill.mesh is BoxMesh:
-		var fill_mesh := life_bar_fill.mesh as BoxMesh
-		fill_mesh.size = Vector3(life_bar_width, 1.2, 3.0)
 	for slot_index in range(mount_spot_visuals.size()):
 		var mount_position := mount_spot_visuals[slot_index].position
-		mount_position.y = barrier_config.depth * 0.5 + 0.35
+		mount_position.y = mount_height + 0.5
 		mount_spot_visuals[slot_index].position = mount_position
-	_sync_life_bar()
 	_sync_mount_spot_visuals()
 
 func _sync_visual_transform() -> void:
@@ -182,7 +173,7 @@ func set_preview(value: bool) -> void:
 	_apply_preview_visual()
 
 func _sync_placement_state() -> void:
-	active = unlocked and placed and not previewing
+	active = unlocked and placed and not previewing and hp > 0.0
 	if collision_shape:
 		collision_shape.disabled = not active
 	if visual_3d:
@@ -190,6 +181,8 @@ func _sync_placement_state() -> void:
 	for turret in turrets:
 		if is_instance_valid(turret) and turret.has_method("set_deployment_active"):
 			turret.set_deployment_active(active)
+			if turret is DefenseBlaster:
+				turret.set_wrecked(placed and hp <= 0.0 and not previewing)
 	if is_inside_tree():
 		GameManager.update_avoidance_obstacle(self)
 	_sync_mount_spot_visuals()
@@ -197,19 +190,20 @@ func _sync_placement_state() -> void:
 func _apply_preview_visual() -> void:
 	if not visual_3d:
 		return
-	var mesh_instance := visual_3d.find_child("BarrierMesh", true, false) as MeshInstance3D
-	if not mesh_instance:
+	var model := visual_3d.get_node_or_null("Model")
+	if not model:
 		return
+	var overlay: StandardMaterial3D = null
 	if previewing:
-		var base_material := mesh_instance.get_active_material(0) as StandardMaterial3D
-		if base_material:
-			var ghost_material := base_material.duplicate() as StandardMaterial3D
-			ghost_material.albedo_color = Color(0.45, 0.48, 0.52, 0.55)
-			ghost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			ghost_material.no_depth_test = true
-			mesh_instance.material_override = ghost_material
-	else:
-		mesh_instance.material_override = null
+		overlay = StandardMaterial3D.new()
+		overlay.albedo_color = Color(0.45, 0.48, 0.52, 0.55)
+		overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	elif hp <= max_hp * 0.5:
+		overlay = StandardMaterial3D.new()
+		overlay.albedo_color = WRECK_COLOR if hp <= 0.0 else Color(0.31, 0.25, 0.21)
+		overlay.roughness = 0.9
+	for part in model.find_children("*", "MeshInstance3D", true, false):
+		(part as MeshInstance3D).material_override = overlay
 
 func contains_world_point(world_point: Vector2, padding: float = 0.0) -> bool:
 	if not barrier_config:
@@ -229,7 +223,7 @@ func get_turret_height() -> float:
 	return world_plane_y + barrier_config.depth * 0.5 + 1.5
 
 func add_turret_at(world_position: Vector2) -> Node3D:
-	if not active or not turret_scene or turrets.size() >= MAX_TURRETS:
+	if not active or not turret_scene or turrets.size() >= mount_slot_offsets.size():
 		return null
 	var turret := turret_scene.instantiate() as Node3D
 	if not turret:
@@ -245,7 +239,7 @@ func add_turret_at(world_position: Vector2) -> Node3D:
 	return turret
 
 func attach_turret(turret: Node3D, world_position: Vector2) -> bool:
-	if not active or not is_instance_valid(turret) or turrets.size() >= MAX_TURRETS:
+	if not active or not is_instance_valid(turret) or turrets.size() >= mount_slot_offsets.size():
 		return false
 	var slot_index: int = _find_mount_slot_index(world_position)
 	if slot_index < 0:
@@ -305,7 +299,12 @@ func get_mount_slot_offset(slot_index: int) -> Vector2:
 		return Vector2.ZERO
 	return mount_slot_offsets[slot_index]
 
+func has_available_mount() -> bool:
+	return active and turrets.size() < mount_slot_offsets.size()
+
 func get_available_mount_world_position_near(world_position: Vector2) -> Variant:
+	if not has_available_mount():
+		return null
 	var slot_index: int = _find_mount_slot_index(world_position)
 	if slot_index < 0:
 		return null
@@ -317,13 +316,18 @@ func set_mount_spots_visible(value: bool) -> void:
 
 func _find_mount_slot_index(world_position: Vector2, ignored_turret: Node3D = null) -> int:
 	var nearest_index: int = -1
-	var nearest_distance_squared: float = TURRET_SLOT_CLICK_RADIUS * TURRET_SLOT_CLICK_RADIUS
+	var nearest_distance_squared: float = INF
 	for slot_index in range(mount_slot_offsets.size()):
 		if _is_mount_slot_occupied(slot_index, ignored_turret):
 			continue
 		var slot_position: Vector2 = get_world_position_for_local_offset(get_mount_slot_offset(slot_index))
 		var distance_squared: float = world_position.distance_squared_to(slot_position)
-		if distance_squared <= nearest_distance_squared:
+		var click_radius := TURRET_SLOT_CLICK_RADIUS
+		if slot_index < mount_spot_visuals.size():
+			var spot := mount_spot_visuals[slot_index]
+			var bounds := spot.get_aabb().size * spot.global_transform.basis.get_scale().abs()
+			click_radius = maxf(click_radius, maxf(bounds.x, bounds.z) * 0.5)
+		if distance_squared <= click_radius * click_radius and distance_squared <= nearest_distance_squared:
 			nearest_distance_squared = distance_squared
 			nearest_index = slot_index
 	return nearest_index
@@ -348,18 +352,12 @@ func _capture_mount_slot_offsets() -> void:
 		if is_instance_valid(spot):
 			var local_position := visual_3d.to_local(spot.global_position)
 			mount_slot_offsets.append(Vector2(local_position.x, local_position.z))
-	while mount_slot_offsets.size() < MAX_TURRETS:
-		mount_slot_offsets.append(TURRET_SLOT_OFFSETS[mount_slot_offsets.size()])
 
 func _sync_mount_spot_visuals() -> void:
 	for slot_index in range(mount_spot_visuals.size()):
 		var spot := mount_spot_visuals[slot_index]
 		if is_instance_valid(spot):
-			spot.visible = (
-				mount_spots_visible
-				and active
-				and not _is_mount_slot_occupied(slot_index)
-			)
+			spot.visible = mount_spots_visible and active and not _is_mount_slot_occupied(slot_index)
 
 func _sync_turret_transforms() -> void:
 	for turret in turrets:
@@ -371,15 +369,7 @@ func _set_unlocked(value: bool) -> void:
 	if unlocked:
 		hp = max_hp
 	_sync_placement_state()
-	_sync_life_bar()
 	health_changed.emit(hp, max_hp)
-
-func _sync_life_bar() -> void:
-	if not life_bar_fill:
-		return
-	var ratio := clampf(hp / max_hp, 0.0, 1.0) if max_hp > 0.0 else 0.0
-	life_bar_fill.scale.x = ratio
-	life_bar_fill.position.x = -life_bar_width * 0.5 * (1.0 - ratio)
 
 func receive_damage(amount: float, source_team: int) -> bool:
 	if source_team != DamageSystemScript.Team.ENEMY:
@@ -395,21 +385,22 @@ func _apply_damage(amount: float) -> void:
 	if not active or amount <= 0.0:
 		return
 
+	var previous_hp := hp
 	hp = maxf(hp - amount, 0.0)
-	_sync_life_bar()
+	if hp <= 0.0:
+		_sync_placement_state()
+	if hp <= 0.0 or (previous_hp > max_hp * 0.5 and hp <= max_hp * 0.5):
+		_apply_preview_visual()
 	health_changed.emit(hp, max_hp)
 	GameManager.spawn_popup_3d("-" + str(int(round(amount))), Color(0.45, 0.85, 1.0), get_world_position())
 
-	if hp <= 0.0:
-		active = false
-		GameManager.update_avoidance_obstacle(self)
-		if collision_shape:
-			collision_shape.disabled = true
-		if visual_3d:
-			visual_3d.visible = false
-		for turret in turrets:
-			if is_instance_valid(turret) and turret.has_method("set_deployment_active"):
-				turret.set_deployment_active(false)
+func restore_defense() -> void:
+	if not unlocked or not placed:
+		return
+	hp = max_hp
+	_sync_placement_state()
+	_apply_preview_visual()
+	health_changed.emit(hp, max_hp)
 
 func contains_collision(hit_position: Vector3, impact_radius: float = 0.0) -> bool:
 	if not active or not barrier_config:

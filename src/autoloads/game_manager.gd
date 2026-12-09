@@ -9,7 +9,7 @@ signal credits_changed(run_credits: float, lifetime_credits: float)
 signal trigger_camera_animation()
 signal level_completed(level_number: int, next_level_number: int)
 
-enum GameState {PLAYING, PREPARATION, PAUSED, UPGRADE_SCREEN, END_SESSION, VICTORY, TRANSITION}
+enum GameState {PLAYING, PREPARATION, PAUSED, UPGRADE_SCREEN, END_SESSION, VICTORY, TRANSITION, MISSION_SELECT}
 
 var current_state: GameState = GameState.PLAYING
 
@@ -32,6 +32,8 @@ var selected_level_config_path: String = DEFAULT_LEVEL_CONFIG_PATH
 
 var current_zone: int = 1
 
+var earned_victory_bonus := 0
+
 var eliminated_threats: int = 0
 var highest_unlocked_level: int = 1
 var completed_levels: Dictionary = {}
@@ -43,6 +45,10 @@ var b_can_animate_camera: bool = false
 var has_camera_animated_once: bool = false
 
 const SAVE_PATH = "user://save_game.json"
+const SAVE_VERSION := 1
+var progress_save_path := SAVE_PATH
+var starting_barriers := 4
+var starting_blasters := 4
 var is_fully_loaded: bool = false
 
 var _popup_pool: Array[Label3D] = []
@@ -90,9 +96,8 @@ const POPUP_DURATION: float = 0.7
 func _ready() -> void:
 	# Listen to upgrade purchases to trigger camera fly transitions
 	UpgradeManager.upgrade_purchased.connect(_on_upgrade_purchased)
+	load_game()
 	reset_game()
-	if not OS.is_debug_build():
-		load_game()
 	_init_popup_pool()
 	is_fully_loaded = true
 
@@ -106,6 +111,7 @@ func _input(event: InputEvent) -> void:
 				planet_destroyed()
 
 func reset_game() -> void:
+	earned_victory_bonus = 0
 	run_credits = 0.0
 	var default_resource: Resource = load(DEFAULT_LEVEL_CONFIG_PATH)
 	if default_resource is LevelConfig:
@@ -123,7 +129,6 @@ func reset_game() -> void:
 	else:
 		debris_chance = 0.0
 	change_state(get_initial_game_state(), false)
-	save_game()
 
 func requires_preparation() -> bool:
 	var level_config := get_selected_level_config()
@@ -171,16 +176,30 @@ func spend_lifetime_credits(amount: float) -> bool:
 	return false
 
 # Finish round, bank run credits into lifetime bank, open summary menu
-func end_round() -> void:
-	lifetime_credits += run_credits
+func end_round(survived_wave: bool = false) -> void:
+	if current_state != GameState.PLAYING and current_state != GameState.TRANSITION:
+		return
+	if survived_wave and current_state == GameState.PLAYING:
+		var planet := get_player_planet() as PlayerPlanet
+		if is_instance_valid(planet) and planet.hp > 0.0:
+			_complete_current_level()
+	if current_level_completed:
+		var config := get_selected_level_config()
+		earned_victory_bonus = roundi(run_credits * config.victory_bonus_rate) if config.victory_bonus_rate >= 0.0 else config.victory_bonus
+	lifetime_credits += run_credits + earned_victory_bonus
 	get_tree().paused = false
 	change_state(GameState.END_SESSION)
 	credits_changed.emit(run_credits, lifetime_credits)
 	save_game()
 
-# Select level resource, preserve it in this autoload, and reload gameplay scene.
+func continue_from_result() -> void:
+	if current_state != GameState.END_SESSION:
+		return
+	change_state(GameState.UPGRADE_SCREEN)
+
+# Select the level resource and let the bootstrap instantiate its scene.
 func start_level(config: LevelConfig) -> void:
-	if not is_instance_valid(config):
+	if not is_instance_valid(config) or not config.level_scene:
 		return
 	if not is_level_unlocked(config.level_number):
 		push_warning("Level %d is locked. Clear level %d first." % [
@@ -189,16 +208,20 @@ func start_level(config: LevelConfig) -> void:
 		])
 		return
 
+	select_level(config)
+	get_tree().change_scene_to_file("res://src/main/bootstrap.tscn")
+
+func select_level(config: LevelConfig) -> void:
 	selected_level_config = config
 	if not config.resource_path.is_empty():
 		selected_level_config_path = config.resource_path
 	current_zone = maxi(config.level_number, 1)
+	earned_victory_bonus = 0
 	run_credits = 0.0
 	eliminated_threats = 0
 	current_level_completed = false
 	credits_changed.emit(run_credits, lifetime_credits)
 	change_state(get_initial_game_state(), false)
-	get_tree().reload_current_scene()
 
 func get_selected_level_config() -> LevelConfig:
 	if is_instance_valid(selected_level_config):
@@ -210,6 +233,8 @@ func get_selected_level_config() -> LevelConfig:
 	return selected_level_config
 
 func planet_destroyed() -> void:
+	if current_state != GameState.PLAYING:
+		return
 	# Change state to TRANSITION to stop spawning and cursor sweep immediately
 	change_state(GameState.TRANSITION, false)
 	
@@ -246,10 +271,7 @@ func planet_destroyed() -> void:
 	# Wait 0.5 seconds after cleaning up before showing UI
 	await get_tree().create_timer(0.5).timeout
 	
-	lifetime_credits += run_credits
-	change_state(GameState.END_SESSION)
-	credits_changed.emit(run_credits, lifetime_credits)
-	save_game()
+	end_round()
 
 func _on_upgrade_purchased(upgrade_id: String, _new_level: int) -> void:
 	if upgrade_id == "DA_UnlockAsteroids" and not has_camera_animated_once:
@@ -263,31 +285,72 @@ func _on_upgrade_purchased(upgrade_id: String, _new_level: int) -> void:
 	save_game()
 
 func save_game() -> void:
-	return
+	if DisplayServer.get_name() == "headless" and progress_save_path == SAVE_PATH:
+		return
+	var file := FileAccess.open(progress_save_path + ".tmp", FileAccess.WRITE)
+	if file == null:
+		push_warning("Could not write player progress.")
+		return
+	var stored := file.store_string(JSON.stringify({
+		"version": SAVE_VERSION,
+		"credits": lifetime_credits,
+		"completed_levels": completed_levels.keys(),
+		"upgrades": UpgradeManager.purchased_levels,
+		"starting_barriers": starting_barriers,
+		"starting_blasters": starting_blasters,
+	}))
+	file.close()
+	if not stored or DirAccess.rename_absolute(progress_save_path + ".tmp", progress_save_path) != OK:
+		push_warning("Could not commit player progress.")
 
 func load_game() -> void:
-	return
+	if DisplayServer.get_name() == "headless" and progress_save_path == SAVE_PATH:
+		return
+	var file := FileAccess.open(progress_save_path, FileAccess.READ)
+	if file == null:
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not parsed is Dictionary or parsed.get("version") != SAVE_VERSION:
+		push_warning("Could not read player progress.")
+		return
+	var credits: Variant = parsed.get("credits", 0)
+	if (credits is float or credits is int) and is_finite(float(credits)):
+		lifetime_credits = maxf(0.0, float(credits))
+	completed_levels.clear()
+	highest_unlocked_level = 1
+	var levels: Variant = parsed.get("completed_levels", [])
+	if levels is Array:
+		for level: Variant in levels:
+			if (level is float or level is int) and level >= 1:
+				completed_levels[int(level)] = true
+				highest_unlocked_level = maxi(highest_unlocked_level, int(level) + 1)
+	var upgrades: Variant = parsed.get("upgrades", {})
+	if upgrades is Dictionary:
+		for id: String in UpgradeManager.upgrades_by_id:
+			var rank: Variant = upgrades.get(id, 0)
+			if rank is int or rank is float:
+				UpgradeManager.purchased_levels[id] = clampi(int(rank), 0, UpgradeManager.upgrades_by_id[id].max_level)
+	var barriers: Variant = parsed.get("starting_barriers", 4)
+	if barriers is int or barriers is float:
+		starting_barriers = clampi(int(barriers), 0, 64)
+	var blasters: Variant = parsed.get("starting_blasters", 4)
+	if blasters is int or blasters is float:
+		starting_blasters = clampi(int(blasters), 0, 64)
+	credits_changed.emit(run_credits, lifetime_credits)
 
 func register_eliminated_threat(count: int = 1) -> void:
-	if count <= 0:
-		return
-	eliminated_threats += count
-	var config: LevelConfig = get_selected_level_config()
-	if not is_instance_valid(config):
-		return
-	var total_enemies: int = config.get_total_configured_enemies()
-	if total_enemies <= 0 or eliminated_threats < total_enemies:
-		return
+	if count > 0 and current_state == GameState.PLAYING:
+		eliminated_threats += count
 
-	eliminated_threats = total_enemies
-	if current_level_completed:
+func _complete_current_level() -> void:
+	var config := get_selected_level_config()
+	if not is_instance_valid(config) or current_level_completed:
 		return
 	current_level_completed = true
 	completed_levels[config.level_number] = true
-	var next_level_number: int = config.level_number + 1
+	var next_level_number := config.level_number + 1
 	highest_unlocked_level = maxi(highest_unlocked_level, next_level_number)
 	level_completed.emit(config.level_number, next_level_number)
-	save_game()
 
 func is_level_unlocked(level_number: int) -> bool:
 	return level_number <= highest_unlocked_level
@@ -771,11 +834,14 @@ func add_credits_delayed(amount: float, global_pos: Vector3) -> void:
 	# Avoid executing when leaving the tree or during transitions
 	if not is_inside_tree():
 		return
+	add_credits(amount)
+	var source_scene := get_tree().current_scene
 	await get_tree().create_timer(0.2).timeout
 	if not is_inside_tree():
 		return
 		
-	add_credits(amount)
+	if current_state != GameState.PLAYING or source_scene != get_tree().current_scene:
+		return
 	spawn_popup_3d("+$" + str(int(round(amount))), Color(0.0, 1.0, 0.0), global_pos)
 
 func _get_entity_cell(entity: Node) -> Vector2i:

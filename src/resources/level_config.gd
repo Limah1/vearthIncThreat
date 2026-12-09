@@ -10,6 +10,9 @@ extends Resource
 @export var level_number: int = 1
 @export var level_name: String = "Level 1"
 @export_multiline var description: String = ""
+@export_range(0, 100000, 1, "or_greater") var victory_bonus: int = 100
+## Negative uses the fixed bonus, otherwise use a share of combat earnings.
+@export_range(-1.0, 1.0, 0.01) var victory_bonus_rate: float = -1.0
 @export var icon: Texture2D
 ## Full playable level scene. It is a copy/instance of the first-level world
 ## and contains the planet, spawners, pools, camera, UI, and AllyShips.
@@ -54,6 +57,9 @@ extends Resource
 	"enemy",
 	"garbage"
 ) var actor_type: String = "small_asteroid"
+## Inclusive HP range for threats in the wave. Zero uses the enemy defaults.
+@export var enemy_hp_range: Vector2i = Vector2i.ZERO
+@export var threat_display_name: String = ""
 
 @export_group("Grid Combat")
 ## When enabled, this level always starts in grid preparation before the wave.
@@ -61,6 +67,7 @@ extends Resource
 @export var grid_board_config: GridPrototypeConfig
 ## Optional per-level override for the Defense Blaster unlock. Global upgrade state remains the default.
 @export var defense_blasters_unlocked: bool = false
+@export var use_player_inventory: bool = false
 ## Number of Defense Blasters available during this level's preparation phase.
 @export_range(0, 64, 1) var starting_defense_blasters: int = 4
 @export_range(0, 64, 1) var starting_ally_ships: int = 4
@@ -109,6 +116,8 @@ func requires_preparation() -> bool:
 	return grid_combat_enabled
 
 func get_actor_display_name() -> String:
+	if not threat_display_name.is_empty():
+		return threat_display_name
 	match actor_type:
 		"small_asteroid":
 			return "Small Asteroids"

@@ -4,6 +4,7 @@ class_name SkillTree
 
 const UPGRADE_SLOT_SCENE := preload("res://src/ui/upgrade_slot_ui.tscn")
 
+@export var start_in_mission_select := false
 @export var skill_tree_config: SkillTreeConfig
 
 @onready var balance_label: Label = $MarginContainer/VBoxContainer/Header/RightContainer/BalanceLabel
@@ -71,7 +72,10 @@ func _ready() -> void:
 	# Connect drag panning inputs
 	grid_container.gui_input.connect(_on_grid_container_gui_input)
 	
-	_on_state_changed(game_mgr.current_state)
+	if start_in_mission_select:
+		game_mgr.change_state(game_mgr.GameState.MISSION_SELECT)
+	else:
+		_on_state_changed(game_mgr.current_state)
 
 func _build_tree_from_config() -> void:
 	# Remove legacy scene-authored slots. The data asset is now the only runtime
@@ -111,7 +115,14 @@ func _get_child_ids(parent_id: String) -> Array:
 
 func _on_state_changed(state: int) -> void:
 	var game_mgr = get_node("/root/GameManager")
-	if state == game_mgr.GameState.UPGRADE_SCREEN:
+	if state == game_mgr.GameState.MISSION_SELECT:
+		visible = true
+		$MarginContainer.hide()
+		level_cancel_button.hide()
+		_on_next_zone_pressed()
+	elif state == game_mgr.GameState.UPGRADE_SCREEN:
+		$MarginContainer.show()
+		level_cancel_button.show()
 		visible = true
 		_hide_level_selection()
 		if options_panel:
@@ -190,6 +201,10 @@ func _on_next_zone_pressed() -> void:
 		level_selection_overlay.visible = true
 	if level_selection_panel:
 		level_selection_panel.visible = true
+	for button in level_list.get_children():
+		if button is Button and not button.disabled:
+			button.grab_focus()
+			break
 
 func _on_level_selection_cancelled() -> void:
 	_hide_level_selection()
@@ -208,6 +223,7 @@ func _hide_level_selection() -> void:
 
 func _populate_level_list() -> void:
 	for child in level_list.get_children():
+		level_list.remove_child(child)
 		child.queue_free()
 
 	var level_configs = _load_level_configs()
@@ -231,15 +247,19 @@ func _populate_level_list() -> void:
 			config.get_actor_display_name(),
 			config.get_total_configured_enemies()
 		]
+		if config.victory_bonus_rate >= 0.0:
+			level_button.text += "\nVictory bonus   +%d%% of combat credits" % roundi(config.victory_bonus_rate * 100.0)
+		else:
+			level_button.text += "\nVictory bonus   $%d" % config.victory_bonus
 		if not is_unlocked:
-			level_button.text += "\nLOCKED — CLEAR LEVEL %d WITH 100%% ELIMINATED" % maxi(
+			level_button.text += "\nLOCKED — SURVIVE LEVEL %d" % maxi(
 				config.level_number - 1,
 				1
 			)
 			level_button.disabled = true
 		if config.icon:
 			level_button.icon = config.icon
-		level_button.tooltip_text = config.description if is_unlocked else "Eliminate every enemy in the previous level to unlock this level."
+		level_button.tooltip_text = config.description if is_unlocked else "Survive the wave in the previous level to unlock this level."
 		level_button.pressed.connect(_on_level_selected.bind(config))
 		level_list.add_child(level_button)
 
@@ -262,7 +282,7 @@ func _load_level_configs() -> Array[LevelConfig]:
 			var loaded_resource: Resource = load(LEVEL_CONFIG_DIRECTORY + "/" + resource_file_name)
 			if loaded_resource is LevelConfig:
 				var level_config := loaded_resource as LevelConfig
-				if level_config.show_in_level_select:
+				if level_config.show_in_level_select and level_config.level_scene:
 					configs.append(level_config)
 		file_name = directory.get_next()
 	directory.list_dir_end()
@@ -285,7 +305,7 @@ func show_tooltip(upgrade: UpgradeData, slot_global_pos: Vector2) -> void:
 	tooltip_title.text = upgrade.upgrade_name
 	tooltip_desc.text = upgrade.description
 	
-	var current_lvl = get_node("/root/UpgradeManager").get_upgrade_level(upgrade.upgrade_id)
+	var current_lvl: int = get_node("/root/UpgradeManager").get_upgrade_level(upgrade.upgrade_id)
 	
 	# Cost string
 	var cost_text = ""
@@ -304,15 +324,32 @@ func show_tooltip(upgrade: UpgradeData, slot_global_pos: Vector2) -> void:
 	else:
 		bonus_text = "+%d" % int(val)
 		
-	tooltip_details.text = "COST: %s | BONUS: %s" % [cost_text, bonus_text]
+	tooltip_details.text = "COST: %s" % cost_text
+	if not is_zero_approx(upgrade.value_increment):
+		tooltip_details.text += " | BONUS: " + bonus_text
+	if upgrade.max_level > 1 and upgrade.max_level <= 4:
+		var costs := PackedStringArray()
+		var bonuses := PackedStringArray()
+		for rank in range(1, upgrade.max_level + 1):
+			costs.append("$%d" % int(upgrade.get_cost(rank - 1)))
+			if upgrade.is_percentage:
+				var bonus_percent := (upgrade.calculate_multiplier(rank) - 1.0) * 100.0
+				bonuses.append("+%s%%" % String.num(bonus_percent, 1))
+			else:
+				bonuses.append("+%s" % String.num(upgrade.value_increment * rank))
+		var next_rank: String = "MAXED" if current_lvl >= upgrade.max_level else "NEXT: " + cost_text
+		tooltip_details.text = "RANK: %d/%d | %s\nCOST: %s\nBONUS: %s" % [
+			current_lvl, upgrade.max_level, next_rank, " / ".join(costs), " / ".join(bonuses)
+		]
 	
 	# Centered positioning above the slot with edge-of-screen boundary clamps
 	var screen_size = get_viewport_rect().size
-	var target_pos = Vector2(
-		slot_global_pos.x + 40 - 125,
-		slot_global_pos.y - 120
+	var popup_size := tooltip_popup.size
+	var target_pos := Vector2(
+		slot_global_pos.x + 40.0 - popup_size.x / 2.0,
+		slot_global_pos.y - popup_size.y - 10.0
 	)
-	target_pos.x = clamp(target_pos.x, 10.0, screen_size.x - 260.0)
+	target_pos.x = clampf(target_pos.x, 10.0, maxf(10.0, screen_size.x - popup_size.x - 10.0))
 	target_pos.y = max(target_pos.y, 10.0)
 	
 	tooltip_popup.global_position = target_pos

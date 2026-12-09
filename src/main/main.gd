@@ -1,6 +1,9 @@
 # res://src/main/main.gd
 extends Node3D
 
+## Used when this level scene is run directly from the editor.
+@export_file("*.tres") var level_config_path: String
+
 @onready var camera: Camera3D = $CameraController
 @onready var world_2d: Node2D = $World2D
 @onready var world_3d: Node3D = $World3D
@@ -9,6 +12,12 @@ extends Node3D
 @onready var hud: Control = $CanvasLayer/HUD
 @onready var pause_overlay: Control = $CanvasLayer/PauseOverlay
 @onready var skill_tree: Control = $CanvasLayer/SkillTree
+
+func _enter_tree() -> void:
+	if get_parent() == get_tree().root and not level_config_path.is_empty():
+		var config := load(level_config_path) as LevelConfig
+		if config:
+			GameManager.select_level(config)
 
 func _ready() -> void:
 	# Disable shadow casting on every current 3D geometry, including imported meshes.

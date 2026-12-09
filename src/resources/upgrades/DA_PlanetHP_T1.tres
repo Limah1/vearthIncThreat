@@ -7,10 +7,11 @@
 script = ExtResource("2_a5t1r")
 upgrade_id = "DA_PlanetHP_T1"
 upgrade_name = "Planet Fortification"
-description = "Planet gains + 8 Health points
-"
+description = "Adds 15 maximum planet HP per rank."
 icon = ExtResource("1_2ba4y")
-category = "DebrisUnlock"
-base_cost = 15.0
-value_increment = 8.0
+category = "PlanetHealth"
+base_cost = 180.0
+rank_costs = PackedFloat32Array(180, 270)
+max_level = 2
+value_increment = 15.0
 unlocks = Array[String]([])

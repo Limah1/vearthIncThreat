@@ -11,6 +11,8 @@ const CATEGORIES: Array[String] = [
 	"AutoClickRate",
 	"PlanetHealth",
 	"ShieldHP",
+	"BarrierAmount",
+	"AllyShipAmount",
 	"UnlockTurret",
 	"TurretAttackSpeed",
 	"TurretDamage",
@@ -38,7 +40,8 @@ const CATEGORIES: Array[String] = [
 	"DebrisPiercing",
 	"DebrisAmount",
 	"DebrisDamage",
-	"AsteroidAmount"
+	"AsteroidAmount",
+	"RingDamage"
 ]
 
 @export var upgrade_id: String = ""
@@ -52,6 +55,8 @@ const CATEGORIES: Array[String] = [
 	"AutoClickRate",
 	"PlanetHealth",
 	"ShieldHP",
+	"BarrierAmount",
+	"AllyShipAmount",
 	"UnlockTurret",
 	"TurretAttackSpeed",
 	"TurretDamage",
@@ -79,7 +84,8 @@ const CATEGORIES: Array[String] = [
 	"DebrisPiercing",
 	"DebrisAmount",
 	"DebrisDamage",
-	"AsteroidAmount"
+	"AsteroidAmount",
+	"RingDamage"
 ) var category: String = "":
 	set(value):
 		category = value
@@ -174,6 +180,8 @@ func _get_upgrade_ids() -> Array[String]:
 @export_range(1.0, 100.0, 0.05) var cost_growth_multiplier: float = 1.0
 @export_range(0.0, 1000000.0, 1.0) var cost_increment: float = 0.0
 @export var max_level: int = 1
+## Optional prices in purchase order, before the regular cost curve.
+@export var rank_costs: PackedFloat32Array
 
 @export var value_increment: float = 0.1
 @export var internal_level: float = 1.0
@@ -193,6 +201,9 @@ func calculate_multiplier(level: int) -> float:
 
 # Calculates the cost to purchase the next level
 func get_cost(level: int) -> float:
+	var rank_index := maxi(level, 0)
+	if rank_index < rank_costs.size():
+		return rank_costs[rank_index]
 	if cost_increment > 0.0:
-		return base_cost + cost_increment * maxi(level, 0)
-	return base_cost * pow(cost_growth_multiplier, maxi(level, 0))
+		return base_cost + cost_increment * rank_index
+	return base_cost * pow(cost_growth_multiplier, rank_index)

@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://bvjsr736wgevv"]
+
+[ext_resource type="PackedScene" uid="uid://hkulpumg5kqk" path="res://src/assets/3d/meteoro_small.FBX" id="1_ad4ab"]
+
+[node name="meteoro_small" unique_id=83697665 instance=ExtResource("1_ad4ab")]

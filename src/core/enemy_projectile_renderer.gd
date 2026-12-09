@@ -11,33 +11,7 @@ func _ready() -> void:
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_colors = true
-	var mesh := SphereMesh.new()
-	mesh.radius = 2.5
-	mesh.height = 5.0
-	mesh.radial_segments = 6
-	mesh.rings = 2
-	var material := ShaderMaterial.new()
-	var projectile_shader := Shader.new()
-	projectile_shader.code = """
-shader_type spatial;
-render_mode unshaded;
-
-void fragment() {
-	ALBEDO = COLOR.rgb;
-	float ally = step(0.9, COLOR.g) * (1.0 - step(0.9, COLOR.r));
-	EMISSION = COLOR.rgb * ally * 3.0;
-}
-"""
-	material.shader = projectile_shader
-	var outline := StandardMaterial3D.new()
-	outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	outline.albedo_color = Color.BLACK
-	outline.cull_mode = BaseMaterial3D.CULL_FRONT
-	outline.grow = true
-	outline.grow_amount = 0.8
-	material.next_pass = outline
-	mesh.material = material
-	multimesh.mesh = mesh
+	multimesh.mesh = preload("res://src/entities/visuals/common_projectile.tres")
 	multimesh.custom_aabb = AABB(Vector3(-4096, -512, -4096), Vector3(8192, 1024, 8192))
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -60,8 +34,13 @@ func _process(_delta: float) -> void:
 	for i in range(combat.shot_count):
 		var debris := combat.shot_kinds[i] == 1
 		var ally := combat.shot_teams[i] == DamageSystem.Team.ALLY
-		var visual_scale := 3.2 if debris else (3.0 if ally else 1.0)
-		EnemyMultiMeshRenderer.write_transform(_buffer, i * 16, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * visual_scale), combat.shot_positions[i] + Vector3(0, 8, 0)))
+		var basis := Basis.IDENTITY
+		if debris:
+			basis = basis.scaled(Vector3.ONE * 3.2)
+		elif ally:
+			var direction := combat.shot_directions[i]
+			basis = Basis(Vector3.UP, atan2(-direction.z, direction.x))
+		EnemyMultiMeshRenderer.write_transform(_buffer, i * 16, Transform3D(basis, combat.shot_positions[i] + Vector3(0, 8, 0)))
 		_buffer[i * 16 + 12] = 1.0 if debris else (0.2 if ally else 1.0)
 		_buffer[i * 16 + 13] = 0.6 if debris else (1.0 if ally else 0.2)
 		_buffer[i * 16 + 14] = 0.1 if debris else (0.8 if ally else 0.1)

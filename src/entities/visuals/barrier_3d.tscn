@@ -1,62 +1,34 @@
 [gd_scene format=3 uid="uid://barriervisual"]
 
-[ext_resource type="PackedScene" uid="uid://cjabmrav0gqk8" path="res://src/entities/visuals/SpaceShipTest.glb" id="1_vuwq3"]
-
+[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/Nave.glb" id="ship"]
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mount_spot"]
-albedo_color = Color(0.38, 0.4, 0.44, 0.95)
-metallic = 0.1
-roughness = 0.7
+shading_mode = 0
+albedo_color = Color(1, 0.76, 0.31, 1)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_mount_spot"]
+[sub_resource type="TorusMesh" id="TorusMesh_mount_spot"]
 material = SubResource("StandardMaterial3D_mount_spot")
-top_radius = 9.0
-bottom_radius = 9.0
-height = 0.7
-radial_segments = 32
-rings = 1
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_life_bar_background"]
-albedo_color = Color(0.04, 0.04, 0.06, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_life_bar_background"]
-material = SubResource("StandardMaterial3D_life_bar_background")
-size = Vector3(44, 1, 5)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_life_bar_fill"]
-albedo_color = Color(0.1, 0.9, 0.35, 1)
-roughness = 0.55
-
-[sub_resource type="BoxMesh" id="BoxMesh_life_bar_fill"]
-material = SubResource("StandardMaterial3D_life_bar_fill")
-size = Vector3(42, 1.2, 3)
+inner_radius = 6.0
+outer_radius = 9.0
+rings = 32
+ring_segments = 8
 
 [node name="BarrierVisual" type="Node3D" unique_id=1690885164]
 
 [node name="MountSpots" type="Node3D" parent="." unique_id=2039127943]
 
 [node name="MountSpot0" type="MeshInstance3D" parent="MountSpots" unique_id=1986608485]
-transform = Transform3D(1.9312303, 0, 0, 0, 1, 0, 0, 0, 2.049633, 1.7751513, 3.35, -27.59503)
+position = Vector3(0, 4.5, -21.714)
+scale = Vector3(2.45, 1, 2.45)
 cast_shadow = 0
-mesh = SubResource("CylinderMesh_mount_spot")
+mesh = SubResource("TorusMesh_mount_spot")
 
 [node name="MountSpot1" type="MeshInstance3D" parent="MountSpots" unique_id=777133770]
-transform = Transform3D(1.7156808, 0, 0, 0, 1, 0, 0, 0, 1.9715354, 0.9226475, 3.35, 34.69129)
+position = Vector3(0, 4.5, 39.574)
+scale = Vector3(2.45, 1, 2.45)
 cast_shadow = 0
-mesh = SubResource("CylinderMesh_mount_spot")
+mesh = SubResource("TorusMesh_mount_spot")
 
-[node name="LifeBar" type="Node3D" parent="." unique_id=996916230]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -46)
+[node name="Model" type="Node3D" parent="."]
 
-[node name="LifeBarBackground" type="MeshInstance3D" parent="LifeBar" unique_id=426175147]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -45.309708)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_life_bar_background")
-
-[node name="LifeBarFill" type="MeshInstance3D" parent="LifeBar" unique_id=887253667]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -45.309708)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_life_bar_fill")
-
-[node name="SpaceShipTest" parent="." unique_id=1263754623 instance=ExtResource("1_vuwq3")]
-transform = Transform3D(54.601986, 0, 0, 0, 1, 0, 0, 0, 24.730179, 1.9435062, 1.9566517, -29.94032)
+[node name="Nave" parent="Model" instance=ExtResource("ship")]
+scale = Vector3(97, 22, 94)

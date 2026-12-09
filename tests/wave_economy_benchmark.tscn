@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/wave_economy_benchmark.gd" id="1"]
+
+[node name="WaveEconomyBenchmark" type="Node"]
+script = ExtResource("1")

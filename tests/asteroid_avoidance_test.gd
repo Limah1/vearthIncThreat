@@ -20,6 +20,7 @@ func _ready() -> void:
 func _run_tests() -> void:
 	_test_segment_circle_query()
 	_test_asteroid_damage_teams()
+	_test_stalled_threat_resumes_approach()
 	_test_first_level_routes()
 	if _failures == 0:
 		print("Asteroid avoidance tests passed.")
@@ -68,6 +69,17 @@ func _test_asteroid_damage_teams() -> void:
 		is_equal_approx(float(asteroid.get("hp")), 2.0),
 		"ALLY damage must reduce asteroid HP."
 	)
+	asteroid.free()
+
+func _test_stalled_threat_resumes_approach() -> void:
+	var asteroid := AsteroidInstanceScript.new()
+	add_child(asteroid)
+	asteroid.on_pool_activate(Vector3(140.0, 0.0, 0.0), Vector3.FORWARD)
+	asteroid._update_avoidance(4.1)
+	_expect(asteroid.movement_direction.is_equal_approx(Vector3.LEFT), "A stalled threat must resume its approach to the planet.")
+	asteroid.on_pool_deactivate()
+	asteroid.on_pool_activate(Vector3(140.0, 0.0, 0.0), Vector3.FORWARD)
+	_expect(is_zero_approx(asteroid._seconds_without_progress), "A pooled threat must start with a fresh stall timer.")
 	asteroid.free()
 
 func _test_first_level_routes() -> void:
