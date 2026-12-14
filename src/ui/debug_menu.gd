@@ -22,8 +22,11 @@ var previous_pause_state: bool = false
 var upgrade_ui_elements: Dictionary = {}
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
+	if not OS.is_debug_build():
+		process_mode = Node.PROCESS_MODE_DISABLED
+		return
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	
 	# Connect status controls
 	add_1k_button.pressed.connect(func(): _add_credits(1000.0))
@@ -52,6 +55,7 @@ func _input(event: InputEvent) -> void:
 func toggle_menu() -> void:
 	visible = !visible
 	if visible:
+		close_button.grab_focus()
 		previous_pause_state = get_tree().paused
 		get_tree().paused = true
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -80,6 +84,7 @@ func _populate_upgrades() -> void:
 		
 		var label = Label.new()
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.theme_type_variation = &"Secondary"
 		row.add_child(label)
 		upgrade_ui_elements[upgrade.upgrade_id] = label
 		
@@ -91,6 +96,7 @@ func _populate_upgrades() -> void:
 		
 		var btn_add = Button.new()
 		btn_add.text = "+"
+		btn_add.theme_type_variation = &"Selected"
 		btn_add.custom_minimum_size = Vector2(40, 30)
 		btn_add.pressed.connect(func(): _change_level(upgrade, 1))
 		row.add_child(btn_add)

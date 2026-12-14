@@ -1,0 +1,26 @@
+[gd_resource type="QuadMesh" format=3]
+
+[sub_resource type="Shader" id="Flash"]
+code = "shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, depth_test_disabled;
+instance uniform vec4 tint : source_color = vec4(0.1, 0.95, 1.0, 1.0);
+
+void fragment() {
+	vec2 p = abs(UV * 2.0 - 1.0);
+	float r = length(p);
+	float core = 1.0 - smoothstep(0.08, 0.36, r);
+	float halo = pow(max(0.0, 1.0 - r), 2.0);
+	float rays = max(0.0, 1.0 - min(p.x, p.y) * 11.0 - max(p.x, p.y));
+	ALBEDO = mix(tint.rgb, vec3(1.0), core * 0.8);
+	ALPHA = clamp(core + rays + halo, 0.0, 1.0);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="Glow"]
+shader = SubResource("Flash")
+render_priority = 3
+
+[resource]
+material = SubResource("Glow")
+orientation = 1
+size = Vector2(1, 1)

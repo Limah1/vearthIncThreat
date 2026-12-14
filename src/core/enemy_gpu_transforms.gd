@@ -12,9 +12,10 @@ var _failed: bool = false
 var _positions: RID
 var _headings: RID
 var _position_bytes: int = 0
+var _heading_bytes: int = 0
 
 
-func dispatch(batches: Array, positions: PackedByteArray, headings: PackedByteArray) -> void:
+func dispatch(batches: Array, positions: PackedByteArray, headings: PackedByteArray, clock: float = 0.0) -> void:
 	if _released or _failed:
 		return
 	if _rd == null:
@@ -33,7 +34,7 @@ func dispatch(batches: Array, positions: PackedByteArray, headings: PackedByteAr
 		if not _pipeline.is_valid():
 			_fail("Enemy compute pipeline creation failed; switching to CPU rendering.")
 			return
-	if positions.size() != _position_bytes:
+	if positions.size() != _position_bytes or headings.size() != _heading_bytes:
 		for buffers: Dictionary in _inputs.values():
 			_free_input(buffers)
 		_inputs.clear()
@@ -43,6 +44,7 @@ func dispatch(batches: Array, positions: PackedByteArray, headings: PackedByteAr
 		_positions = _rd.storage_buffer_create(positions.size())
 		_headings = _rd.storage_buffer_create(headings.size())
 		_position_bytes = positions.size()
+		_heading_bytes = headings.size()
 	_rd.buffer_update(_positions, 0, positions.size(), positions)
 	_rd.buffer_update(_headings, 0, headings.size(), headings)
 	for batch: Dictionary in batches:
@@ -86,6 +88,10 @@ func dispatch(batches: Array, positions: PackedByteArray, headings: PackedByteAr
 		var push := parameters.to_byte_array()
 		push.encode_u32(48, batch.count)
 		push.encode_u32(52, int(batch.get("tumble", false)))
+		# With CPU combat the heading buffer also carries the per-slot hit timestamps.
+		if mm.use_colors:
+			push.encode_u32(56, headings.size() >> 3)
+			push.encode_float(60, clock)
 		var list := _rd.compute_list_begin()
 		_rd.compute_list_bind_compute_pipeline(list, _pipeline)
 		_rd.compute_list_bind_uniform_set(list, buffers.uniforms, 0)

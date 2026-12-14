@@ -1,16 +1,12 @@
 [gd_scene format=3 uid="uid://barriervisual"]
 
-[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/Nave.glb" id="ship"]
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mount_spot"]
-shading_mode = 0
-albedo_color = Color(1, 0.76, 0.31, 1)
+[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/FortCorvette.gltf" id="ship"]
+[ext_resource type="Material" path="res://src/assets/3d/prefabs/turrets/free_socket.tres" id="slot_material"]
 
-[sub_resource type="TorusMesh" id="TorusMesh_mount_spot"]
-material = SubResource("StandardMaterial3D_mount_spot")
-inner_radius = 6.0
-outer_radius = 9.0
-rings = 32
-ring_segments = 8
+[sub_resource type="QuadMesh" id="FreeSocket"]
+material = ExtResource("slot_material")
+orientation = 1
+size = Vector2(18, 18)
 
 [node name="BarrierVisual" type="Node3D" unique_id=1690885164]
 
@@ -20,15 +16,14 @@ ring_segments = 8
 position = Vector3(0, 4.5, -21.714)
 scale = Vector3(2.45, 1, 2.45)
 cast_shadow = 0
-mesh = SubResource("TorusMesh_mount_spot")
+mesh = SubResource("FreeSocket")
 
 [node name="MountSpot1" type="MeshInstance3D" parent="MountSpots" unique_id=777133770]
 position = Vector3(0, 4.5, 39.574)
 scale = Vector3(2.45, 1, 2.45)
 cast_shadow = 0
-mesh = SubResource("TorusMesh_mount_spot")
+mesh = SubResource("FreeSocket")
 
 [node name="Model" type="Node3D" parent="."]
 
 [node name="Nave" parent="Model" instance=ExtResource("ship")]
-scale = Vector3(97, 22, 94)

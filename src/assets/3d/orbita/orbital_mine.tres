@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Texture2D" path="res://src/assets/3d/orbita/orbital_palette.svg" id="palette"]
+
+[sub_resource type="Shader" id="MineLights"]
+code = "shader_type spatial;
+render_mode unshaded;
+
+uniform sampler2D palette : source_color, filter_nearest, repeat_disable;
+instance uniform float blink : hint_range(0.0, 1.0) = 0.0;
+
+void fragment() {
+	vec3 paint = texture(palette, vec2(UV.x, 0.5)).rgb;
+	// Only the lenses use the outer UV rows. The red shell stays steady.
+	if (abs(UV.y - 0.5) > 0.25) {
+		paint = paint * mix(0.26, 1.4, blink) + vec3(0.28, 0.055, 0.035) * blink;
+	}
+	ALBEDO = paint;
+}
+"
+
+[resource]
+shader = SubResource("MineLights")
+shader_parameter/palette = ExtResource("palette")

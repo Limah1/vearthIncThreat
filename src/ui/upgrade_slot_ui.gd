@@ -14,24 +14,18 @@ class_name UpgradeSlotUI
 
 var is_newly_unlocked: bool = false
 var glow_rotation: float = 0.0
+var _scale_tween: Tween
+var _rank_text := ""
+var _rank_color := Color.WHITE
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		_update_editor_icon()
 		return
 		
-	var btn_style = StyleBoxFlat.new()
-	btn_style.bg_color = Color.WHITE
-	btn_style.set_corner_radius_all(12)
-	
-	icon_button.add_theme_stylebox_override("normal", btn_style)
-	icon_button.add_theme_stylebox_override("hover", btn_style)
-	icon_button.add_theme_stylebox_override("pressed", btn_style)
-	icon_button.add_theme_stylebox_override("disabled", btn_style)
-	icon_button.add_theme_stylebox_override("focus", btn_style)
-	
-	icon_button.self_modulate = Color("39009c")
 	icon_button.flat = false
+	icon_button.focus_entered.connect(_on_keyboard_focus, CONNECT_DEFERRED)
+	icon_button.focus_exited.connect(_on_mouse_exited)
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		
 	# Connect local button signals
@@ -48,27 +42,28 @@ func _ready() -> void:
 		setup(upgrade_data)
 
 func _update_icon_node(rect: TextureRect, placeholder: ColorRect) -> void:
-	if upgrade_data:
-		if upgrade_data.icon:
-			rect.texture = upgrade_data.icon
-			rect.visible = true
-			if placeholder:
-				placeholder.visible = false
-		else:
-			var hash_val = upgrade_data.upgrade_id.hash()
-			var r = (hash_val & 0xFF0000) >> 16
-			var g = (hash_val & 0x00FF00) >> 8
-			var b = (hash_val & 0x0000FF)
-			if placeholder:
-				placeholder.color = Color(r / 255.0, g / 255.0, b / 255.0)
-				placeholder.visible = true
-			rect.visible = false
-	else:
+	if placeholder:
+		placeholder.hide()
+	rect.visible = upgrade_data != null
+	if not upgrade_data:
 		rect.texture = null
-		rect.visible = false
-		if placeholder:
-			placeholder.color = Color(0.15, 0.15, 0.18, 1.0)
-			placeholder.visible = true
+		return
+	match upgrade_data.upgrade_id:
+		"DA_UnlockLaserTurret_T0":
+			rect.texture = preload("res://src/assets/UI/PreparationIcons/ruby_laser.svg")
+		"DA_UnlockTurretMiner_T0":
+			rect.texture = preload("res://src/assets/UI/PreparationIcons/amber_mine.svg")
+		"DA_TurretAmmount_T0":
+			rect.texture = preload("res://src/assets/UI/PreparationIcons/pulse_pair.svg")
+		"DA_RotBarrier_T0":
+			rect.texture = preload("res://src/ui/orbital/orbit.svg")
+		"DA_AllyShipsQtd_T0":
+			rect.texture = preload("res://src/ui/orbital/ship.svg")
+		"DA_BarrierQTD_T0":
+			rect.texture = preload("res://src/ui/orbital/bastion.svg")
+		_:
+			rect.texture = upgrade_data.icon if upgrade_data.icon else preload("res://src/ui/orbital/upgrades.svg")
+
 
 func _update_editor_icon() -> void:
 	# Safely access nodes in the editor before _ready is called
@@ -87,13 +82,13 @@ func _refresh_ui() -> void:
 		
 	_update_icon_node(icon_rect, placeholder_rect)
 		
-	var current_lvl = get_node("/root/UpgradeManager").get_upgrade_level(upgrade_data.upgrade_id)
+	var upgrade_mgr = get_node("/root/UpgradeManager")
+	var current_lvl: int = upgrade_mgr.get_upgrade_level(upgrade_data.upgrade_id)
 	
 	# Root PanelContainer does not rotate
 	rotation_degrees = 0.0
 	
-	# Set self_modulate to #39009C
-	icon_button.self_modulate = Color("39009c")
+	icon_button.accessibility_name = upgrade_data.upgrade_name
 	
 	# Set pivot offset for IconButton
 	icon_button.pivot_offset = icon_button.size / 2.0
@@ -109,36 +104,49 @@ func _refresh_ui() -> void:
 	else:
 		icon_button.rotation_degrees = 0.0
 		
-	# Visual modulation based on lock state and affordability
-	var upgrade_mgr = get_node("/root/UpgradeManager")
-	var prerequisites_met = upgrade_mgr.can_unlock_upgrade(upgrade_data) or current_lvl > 0
-	
-	if not prerequisites_met:
-		modulate = Color(0.3, 0.3, 0.3, 1.0) # Locked
+	var maxed := current_lvl >= upgrade_data.max_level
+	var cost := upgrade_data.get_cost(current_lvl)
+	var affordable: bool = get_node("/root/GameManager").lifetime_credits >= cost
+	icon_button.disabled = maxed or not upgrade_mgr.can_unlock_upgrade(upgrade_data) or not affordable
+	icon_button.theme_type_variation = &"Maxed" if maxed else (&"Selected" if not icon_button.disabled else &"")
+	icon_rect.modulate = Color("9eb4cf") if icon_button.disabled and not maxed else Color.WHITE
+	var rank := "%d/%d" % [current_lvl, upgrade_data.max_level]
+	if maxed:
+		_rank_text = "MAX"
+		_rank_color = Color("#78f2bf")
 	else:
-		var cost = upgrade_data.get_cost(current_lvl)
-		var can_afford = get_node("/root/GameManager").lifetime_credits >= cost or current_lvl >= upgrade_data.max_level
-		if not can_afford:
-			modulate = Color(0.6, 0.6, 0.6, 1.0) # Cannot afford
-		else:
-			modulate = Color(1.0, 1.0, 1.0, 1.0) # Unlocked and affordable
+		_rank_text = "%s   •   $%d" % [rank, int(cost)]
+		_rank_color = Color("#68e5ff") if affordable else Color("#ffacac")
+	queue_redraw()
 
 func _on_buy_pressed() -> void:
 	var upgrade_mgr = get_node("/root/UpgradeManager")
-	var current_lvl = upgrade_mgr.get_upgrade_level(upgrade_data.upgrade_id)
+	var current_lvl: int = upgrade_mgr.get_upgrade_level(upgrade_data.upgrade_id)
 	if current_lvl >= upgrade_data.max_level:
 		return # Already purchased
 		
 	if upgrade_mgr.purchase_upgrade(upgrade_data):
 		_refresh_ui()
-		# Reset rotation to 0 before animating to a full spin + 45 degrees (405 degrees total)
+		# Only the final rank ends the spin as a diamond.
 		icon_button.rotation_degrees = 0.0
 		icon_button.pivot_offset = icon_button.size / 2.0
 		var rotate_tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-		rotate_tween.tween_property(icon_button, "rotation_degrees", 405.0, 0.5)
+		var final_angle: float = 405.0 if current_lvl + 1 >= upgrade_data.max_level else 360.0
+		rotate_tween.tween_property(icon_button, "rotation_degrees", final_angle, 0.5)
 		
 		# Update tooltip if we are still hovering it
 		_on_mouse_entered()
+
+func _on_keyboard_focus() -> void:
+	if icon_button.has_focus() and not icon_button.is_hovered():
+		_on_mouse_entered()
+
+func _animate_scale(target: float) -> void:
+	if _scale_tween and _scale_tween.is_valid():
+		_scale_tween.kill()
+	pivot_offset = size / 2.0
+	_scale_tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	_scale_tween.tween_property(self, "scale", Vector2.ONE * target, 0.2)
 
 func _on_mouse_entered() -> void:
 	if Engine.is_editor_hint():
@@ -148,12 +156,9 @@ func _on_mouse_entered() -> void:
 	is_newly_unlocked = false
 	queue_redraw()
 		
-	# Scale up to 1.5x on hover
-	pivot_offset = size / 2.0
-	var scale_tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-	scale_tween.tween_property(self, "scale", Vector2(1.5, 1.5), 0.2)
+	_animate_scale(1.05)
 	
-	var skill_tree = get_tree().current_scene.find_child("SkillTree", true, false)
+	var skill_tree := _find_tree_control()
 	if skill_tree and skill_tree.has_method("show_tooltip") and upgrade_data:
 		skill_tree.show_tooltip(upgrade_data, global_position)
 
@@ -161,23 +166,24 @@ func _on_mouse_exited() -> void:
 	if Engine.is_editor_hint():
 		return
 		
-	# Scale back down to 1.0x on hover leave
-	pivot_offset = size / 2.0
-	var scale_tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-	scale_tween.tween_property(self, "scale", Vector2(1.0, 1.0), 0.2)
+	_animate_scale(1.0)
 	
-	var skill_tree = get_tree().current_scene.find_child("SkillTree", true, false)
+	var skill_tree := _find_tree_control()
 	if skill_tree and skill_tree.has_method("hide_tooltip"):
 		skill_tree.hide_tooltip()
+
+func _find_tree_control() -> Node:
+	var parent := get_parent()
+	while parent and not parent.has_method("show_tooltip"):
+		parent = parent.get_parent()
+	return parent
 
 func play_bounce_animation() -> void:
 	if Engine.is_editor_hint():
 		return
 	is_newly_unlocked = true
-	pivot_offset = size / 2.0
-	var scale_tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-	scale_tween.tween_property(self, "scale", Vector2(1.5, 1.5), 0.2)
-	scale_tween.tween_property(self, "scale", Vector2(1.0, 1.0), 0.2)
+	_animate_scale(1.08)
+	_scale_tween.tween_property(self, "scale", Vector2.ONE, 0.2)
 
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
@@ -187,7 +193,21 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	if Engine.is_editor_hint() or not is_newly_unlocked:
+	if Engine.is_editor_hint() or not upgrade_data:
+		return
+	var font := get_theme_default_font()
+	var x := size.x * 0.5 - 66.0
+	var top := size.y + 12.0
+	var panel := Rect2(x, top, 132.0, 49.0)
+	draw_rect(panel, Color("081a32"))
+	draw_rect(Rect2(x + 8, top, 116, 2), _rank_color)
+	var title := upgrade_data.upgrade_name
+	var pixels := 16
+	while pixels > 12 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x > 128:
+		pixels -= 1
+	draw_string(font, Vector2(x, top + 21), title, HORIZONTAL_ALIGNMENT_CENTER, 132, pixels)
+	draw_string(font, Vector2(x, top + 41), _rank_text, HORIZONTAL_ALIGNMENT_CENTER, 132, 16, _rank_color)
+	if not is_newly_unlocked:
 		return
 		
 	var center = size / 2.0

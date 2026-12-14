@@ -1,15 +1,16 @@
 [gd_resource type="Resource" script_class="UpgradeData" format=3 uid="uid://dqqbxp4kdqa6a"]
 
-[ext_resource type="Texture2D" uid="uid://mq1rohxi0poq" path="res://src/assets/UI/PreparationIcons/turret.svg" id="1_icon"]
+[ext_resource type="Texture2D" path="res://src/assets/UI/PreparationIcons/turret_reticle.svg" id="1_icon"]
 [ext_resource type="Script" uid="uid://bqxo10t8muw4q" path="res://src/resources/upgrade_data.gd" id="2_script"]
 
 [resource]
 script = ExtResource("2_script")
-upgrade_id = "DA_UnlockLaserTurret"
+upgrade_id = "DA_UnlockLaserTurret_T0"
 upgrade_name = "Laser Turret"
-description = "Unlocks one Laser Turret. Its red beam hits the first enemy in line for up to 5 seconds."
+description = "Unlocks one Laser Turret. Its beam hits the first enemy in line for up to 5 seconds."
 icon = ExtResource("1_icon")
 category = "UnlockLaserTurret"
-base_cost = 190.0
+base_cost = 650.0
+max_level = 1
+rank_costs = PackedFloat32Array(650)
 value_increment = 0.0
-unlocks = Array[String](["DA_LaserCooldownReduction", "DA_LaserDamage"])

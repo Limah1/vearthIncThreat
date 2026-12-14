@@ -1,11 +1,8 @@
 extends Node
 
-const LEVELS := [
-	preload("res://src/resources/levels/FirstLevelConfig.tres"),
-	preload("res://src/resources/levels/SecondtLevelConfig.tres"),
-]
+# Fixed 60 FPS, starter equipment only. This measures a baseline per mission.
 const RUNS_PER_GROUP := 50
-const DEPLOYMENT := [Vector2i(3, 2), Vector2i(6, 3), Vector2i(4, 0), Vector2i(5, 5)]
+const DEPLOYMENT := [Vector2i(3, 5), Vector2i(7, 5), Vector2i(5, 3), Vector2i(5, 7)]
 
 func _ready() -> void:
 	_run.call_deferred()
@@ -18,7 +15,12 @@ func _run() -> void:
 	var count := OS.get_environment("VEARTH_ECONOMY_COUNT").to_int()
 	if count <= 0:
 		count = RUNS_PER_GROUP
-	for config: LevelConfig in LEVELS:
+	GameManager.progress_save_path = "user://wave_economy_benchmark.json"
+	GridLayoutStore.storage_path = "user://wave_economy_layouts.json"
+	UpgradeManager.purchased_levels.clear()
+	GameManager.starting_barriers = 4
+	GameManager.starting_blasters = 4
+	for config in LevelConfig.get_campaign_levels():
 		if only_level != 0 and config.level_number != only_level:
 			continue
 		for clicks_per_second: int in [1, 3]:
@@ -48,6 +50,9 @@ func _run() -> void:
 func _play(config: LevelConfig, clicks_per_second: int, run_seed: int) -> Dictionary:
 	seed(run_seed)
 	GameManager.lifetime_credits = 0
+	if GridLayoutStore.is_available():
+		GridLayoutStore.clear_layout(config.resource_path)
+	GameManager.completed_levels.clear()
 	GameManager.select_level(config)
 	var tree := get_tree()
 	var level := config.level_scene.instantiate()
@@ -80,7 +85,8 @@ func _play(config: LevelConfig, clicks_per_second: int, run_seed: int) -> Dictio
 			push_error("Benchmark could not place a starting Defense Blaster.")
 			return {}
 	grid.start_wave()
-	for frame in range(3600):
+	var frame_limit := ceili((config.wave_duration_seconds + 60.0) * 60.0)
+	for frame in range(frame_limit):
 		await tree.process_frame
 		if GameManager.current_state == GameManager.GameState.END_SESSION:
 			break
@@ -105,6 +111,7 @@ func _play(config: LevelConfig, clicks_per_second: int, run_seed: int) -> Dictio
 		"bonus": GameManager.earned_victory_bonus,
 		"banked": GameManager.lifetime_credits,
 		"kills": GameManager.eliminated_threats,
+		"duration_seconds": GameManager.combat_seconds,
 		"won": GameManager.is_current_level_complete(),
 	}
 	tree.current_scene = self
@@ -129,11 +136,12 @@ func _nearest_reachable_threat() -> Node3D:
 func _summarize(level: int, rate: int, runs: Array[Dictionary]) -> Dictionary:
 	var summary := {
 		"level": level, "manual_clicks_per_second": rate, "count": runs.size(),
-		"wins": 0, "combat_mean": 0.0, "bonus_mean": 0.0, "banked_mean": 0.0,
+		"wins": 0, "duration_mean": 0.0, "combat_mean": 0.0, "bonus_mean": 0.0, "banked_mean": 0.0,
 		"banked_min": INF, "banked_max": 0.0,
 	}
 	for run in runs:
 		summary["wins"] += int(run["won"])
+		summary["duration_mean"] += float(run["duration_seconds"]) / runs.size()
 		summary["combat_mean"] += run["combat"] / runs.size()
 		summary["bonus_mean"] += float(run["bonus"]) / runs.size()
 		summary["banked_mean"] += run["banked"] / runs.size()

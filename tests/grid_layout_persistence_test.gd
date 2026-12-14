@@ -30,6 +30,7 @@ func _run() -> void:
 	first_controller.begin_defense_block_placement()
 	first_controller._commit_preview(Vector2i(0, 1))
 	var first_ship := first_controller.placed_ally_ships[0]
+	first_controller.ship_route_extensions[first_ship] = Vector3i(1, 0, -2)
 	_expect(
 		first_preparation.restore_turret_configuration(first_ship, "defense_blaster", 1, 0.75, 60.0),
 		"Fixture turret must attach before saving."
@@ -60,6 +61,8 @@ func _run() -> void:
 		var ship := restored.placed_ally_ships[0]
 		_expect(restored.anchor_by_actor.get(ship) == Vector2i(2, 2), "Ship anchor cell must round-trip.")
 		_expect(int(restored.orientation_by_actor.get(ship, -1)) == 3, "Ship orientation must round-trip.")
+		_expect(restored.ship_route_extensions.get(ship) == Vector3i(1, 0, -2),
+			"Custom patrol dimensions must round-trip.")
 		_expect(ship.turrets.size() == 1, "Mounted turret must be restored.")
 		if ship.turrets.size() == 1:
 			var turret := ship.turrets[0] as DefenseBlaster

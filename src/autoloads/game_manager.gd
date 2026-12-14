@@ -24,9 +24,20 @@ const MAX_DAMAGEABLE_RADIUS: float = 70.0
 
 
 var run_credits: float = 0.0
+var combat_seconds := 0.0
 var lifetime_credits: float = 0.0
 
 const DEFAULT_LEVEL_CONFIG_PATH: String = "res://src/resources/levels/FirstLevelConfig.tres"
+const FINAL_CAMPAIGN_LEVEL := 10
+const LEGACY_UPGRADE_IDS := {
+	"DA_DefenseBlasterDamage_T0": "DA_DefenseBlasterDamage",
+	"DA_DefenseBlasterAttackSpeed_T0": "DA_DefenseBlasterAttackSpeed",
+	"DA_LaserCooldownReduction_T0": "DA_LaserCooldownReduction",
+	"DA_LaserDamage_T0": "DA_LaserDamage",
+	"DA_MinerRadius_T0": "DA_MinerRadius",
+	"DA_UnlockLaserTurret_T0": "DA_UnlockLaserTurret",
+	"DA_UnlockTurretMiner_T0": "DA_UnlockTurretMiner",
+}
 var selected_level_config: LevelConfig = null
 var selected_level_config_path: String = DEFAULT_LEVEL_CONFIG_PATH
 
@@ -38,6 +49,7 @@ var eliminated_threats: int = 0
 var highest_unlocked_level: int = 1
 var completed_levels: Dictionary = {}
 var current_level_completed: bool = false
+var current_level_perfect: bool = false
 var debris_chance: float = 0.0
 
 # Camera transition trigger from purchases
@@ -51,8 +63,7 @@ var starting_barriers := 4
 var starting_blasters := 4
 var is_fully_loaded: bool = false
 
-var _popup_pool: Array[Label3D] = []
-var _popup_size: int = 80
+var combat_feedback: MassEnemyFeedback
 
 # Array rastreado de entidades ativas dañables — evita get_nodes_in_group todo frame
 var _active_damageable: Array[Node] = []
@@ -87,21 +98,18 @@ var _avoidance_cells_by_obstacle: Dictionary = {}
 var _avoidance_query_stamps: Dictionary = {}
 var _avoidance_query_serial: int = 0
 
-# Popup animation state. Reuses the fixed pool; no Tween/closure per hit.
-var _active_popup_labels: Array[Label3D] = []
-var _active_popup_positions: Array[Vector3] = []
-var _active_popup_ages: Array[float] = []
-const POPUP_DURATION: float = 0.7
-
 func _ready() -> void:
 	# Listen to upgrade purchases to trigger camera fly transitions
 	UpgradeManager.upgrade_purchased.connect(_on_upgrade_purchased)
 	load_game()
 	reset_game()
-	_init_popup_pool()
+	combat_feedback = MassEnemyFeedback.new()
+	add_child(combat_feedback)
 	is_fully_loaded = true
 
 func _input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_E:
 			lifetime_credits += 9000.0
@@ -112,6 +120,7 @@ func _input(event: InputEvent) -> void:
 
 func reset_game() -> void:
 	earned_victory_bonus = 0
+	combat_seconds = 0.0
 	run_credits = 0.0
 	var default_resource: Resource = load(DEFAULT_LEVEL_CONFIG_PATH)
 	if default_resource is LevelConfig:
@@ -124,6 +133,7 @@ func reset_game() -> void:
 	has_camera_animated_once = false
 	eliminated_threats = 0
 	current_level_completed = false
+	current_level_perfect = false
 	if UpgradeManager.get_upgrade_level("DA_UnlockDebrie_T0") > 0:
 		debris_chance = 0.2 + UpgradeManager.get_total_bonus("DebrisChance")
 	else:
@@ -136,8 +146,8 @@ func requires_preparation() -> bool:
 		return true
 	return (
 		UpgradeManager.get_upgrade_level("DA_UnlockTurret") > 0
-		or UpgradeManager.get_upgrade_level("DA_UnlockLaserTurret") > 0
-		or UpgradeManager.get_upgrade_level("DA_UnlockTurretMiner") > 0
+		or UpgradeManager.get_upgrade_level("DA_UnlockLaserTurret_T0") > 0
+		or UpgradeManager.get_upgrade_level("DA_UnlockTurretMiner_T0") > 0
 	)
 
 func get_initial_game_state() -> GameState:
@@ -176,12 +186,16 @@ func spend_lifetime_credits(amount: float) -> bool:
 	return false
 
 # Finish round, bank run credits into lifetime bank, open summary menu
-func end_round(survived_wave: bool = false) -> void:
+func end_round(wave_finished: bool = false) -> void:
 	if current_state != GameState.PLAYING and current_state != GameState.TRANSITION:
 		return
-	if survived_wave and current_state == GameState.PLAYING:
+	# The spawner calls this after the final batch and the last active threat.
+	# Enemies that reached the planet are resolved but never count as kills.
+	if wave_finished and current_state == GameState.PLAYING:
 		var planet := get_player_planet() as PlayerPlanet
 		if is_instance_valid(planet) and planet.hp > 0.0:
+			var total := get_current_level_total_enemies()
+			current_level_perfect = total > 0 and eliminated_threats == total and is_equal_approx(planet.hp, planet.max_hp)
 			_complete_current_level()
 	if current_level_completed:
 		var config := get_selected_level_config()
@@ -216,12 +230,26 @@ func select_level(config: LevelConfig) -> void:
 	if not config.resource_path.is_empty():
 		selected_level_config_path = config.resource_path
 	current_zone = maxi(config.level_number, 1)
+	_reset_run_stats()
+	change_state(get_initial_game_state(), false)
+
+func restart_current_level() -> void:
+	if current_state != GameState.PLAYING:
+		return
+	# End combat without banking this attempt. The grid restores its pre-wave layout on load.
+	_reset_run_stats()
+	change_state(GameState.PREPARATION)
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+func _reset_run_stats() -> void:
 	earned_victory_bonus = 0
+	combat_seconds = 0.0
 	run_credits = 0.0
 	eliminated_threats = 0
 	current_level_completed = false
+	current_level_perfect = false
 	credits_changed.emit(run_credits, lifetime_credits)
-	change_state(get_initial_game_state(), false)
 
 func get_selected_level_config() -> LevelConfig:
 	if is_instance_valid(selected_level_config):
@@ -323,11 +351,12 @@ func load_game() -> void:
 		for level: Variant in levels:
 			if (level is float or level is int) and level >= 1:
 				completed_levels[int(level)] = true
-				highest_unlocked_level = maxi(highest_unlocked_level, int(level) + 1)
+				highest_unlocked_level = maxi(highest_unlocked_level, mini(int(level) + 1, FINAL_CAMPAIGN_LEVEL))
 	var upgrades: Variant = parsed.get("upgrades", {})
 	if upgrades is Dictionary:
 		for id: String in UpgradeManager.upgrades_by_id:
-			var rank: Variant = upgrades.get(id, 0)
+			var legacy_id: String = LEGACY_UPGRADE_IDS.get(id, id)
+			var rank: Variant = upgrades.get(id, upgrades.get(legacy_id, 0))
 			if rank is int or rank is float:
 				UpgradeManager.purchased_levels[id] = clampi(int(rank), 0, UpgradeManager.upgrades_by_id[id].max_level)
 	var barriers: Variant = parsed.get("starting_barriers", 4)
@@ -348,7 +377,7 @@ func _complete_current_level() -> void:
 		return
 	current_level_completed = true
 	completed_levels[config.level_number] = true
-	var next_level_number := config.level_number + 1
+	var next_level_number := mini(config.level_number + 1, FINAL_CAMPAIGN_LEVEL)
 	highest_unlocked_level = maxi(highest_unlocked_level, next_level_number)
 	level_completed.emit(config.level_number, next_level_number)
 
@@ -761,88 +790,13 @@ func unregister_active_damageable(entity: Node) -> void:
 	_remove_entity_from_grid(entity)
 	_remove_active_damageable(entity)
 
-func _init_popup_pool() -> void:
-	for i in range(_popup_size):
-		var label = Label3D.new()
-		label.visible = false
-		label.no_depth_test = true
-		label.font_size = 48
-		label.pixel_size = 1.0
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		add_child(label)
-		_popup_pool.append(label)
-
-func spawn_popup_3d(text: String, color: Color, global_pos: Vector3) -> void:
-	var current_scene = get_tree().current_scene
-	if not current_scene:
-		return
-
-	# Drop low-priority feedback when the fixed pool is busy. This prevents
-	# damage bursts from allocating unbounded Label3D/Tween objects.
-	if _popup_pool.is_empty():
-		return
-	var label: Label3D = _popup_pool.pop_back()
-	if not is_instance_valid(label):
-		return
-
-	label.text = text
-	label.modulate = color
-	label.modulate.a = 1.0 # Reset alpha
-	label.visible = true
-	
-	# Offset slightly on Y to float above gameplay plane, and randomize horizontal spread
-	var offset = Vector3(randf_range(-15.0, 15.0), 30.0, randf_range(-15.0, 15.0))
-	_active_popup_labels.append(label)
-	_active_popup_positions.append(global_pos + offset)
-	_active_popup_ages.append(0.0)
-	label.global_position = global_pos + offset
+func get_combat_time_text() -> String:
+	var seconds := floori(combat_seconds)
+	return "%d:%02d" % [floori(seconds / 60.0), seconds % 60]
 
 func _process(delta: float) -> void:
-	for i in range(_active_popup_labels.size() - 1, -1, -1):
-		var label = _active_popup_labels[i]
-		if not is_instance_valid(label):
-			_remove_popup_at(i)
-			continue
-
-		var age = _active_popup_ages[i] + delta
-		if age >= POPUP_DURATION:
-			label.visible = false
-			label.modulate.a = 0.0
-			_popup_pool.append(label)
-			_remove_popup_at(i)
-			continue
-
-		var progress = age / POPUP_DURATION
-		label.global_position = _active_popup_positions[i] + Vector3(0.0, 25.0 * progress, 0.0)
-		label.modulate.a = 1.0 - progress
-		_active_popup_ages[i] = age
-
-func _remove_popup_at(index: int) -> void:
-	if index < 0 or index >= _active_popup_labels.size():
-		return
-
-	var last_index = _active_popup_labels.size() - 1
-	if index != last_index:
-		_active_popup_labels[index] = _active_popup_labels[last_index]
-		_active_popup_positions[index] = _active_popup_positions[last_index]
-		_active_popup_ages[index] = _active_popup_ages[last_index]
-	_active_popup_labels.pop_back()
-	_active_popup_positions.pop_back()
-	_active_popup_ages.pop_back()
-
-func add_credits_delayed(amount: float, global_pos: Vector3) -> void:
-	# Avoid executing when leaving the tree or during transitions
-	if not is_inside_tree():
-		return
-	add_credits(amount)
-	var source_scene := get_tree().current_scene
-	await get_tree().create_timer(0.2).timeout
-	if not is_inside_tree():
-		return
-		
-	if current_state != GameState.PLAYING or source_scene != get_tree().current_scene:
-		return
-	spawn_popup_3d("+$" + str(int(round(amount))), Color(0.0, 1.0, 0.0), global_pos)
+	if current_state == GameState.PLAYING:
+		combat_seconds += delta
 
 func _get_entity_cell(entity: Node) -> Vector2i:
 	var pos = entity.global_position

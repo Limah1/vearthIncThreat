@@ -221,7 +221,7 @@ func _consume_reports() -> void:
 		for i in range(mini(feedback_count, EnemyGPUBackend.MAX_FEEDBACK)):
 			var offset := EnemyGPUBackend.FEEDBACK_OFFSET + 16 + i * 32
 			var handle := (bytes.decode_u32(offset + 4) << 32) | bytes.decode_u32(offset)
-			# Death popups remain valid, but recycled/reused slots cannot update HP snapshots.
+			# Hit effects remain valid, but recycled/reused slots cannot update HP snapshots.
 			_feedback.append({"kind": "hit", "position": Vector3(bytes.decode_float(offset + 8), bytes.decode_float(offset + 12), bytes.decode_float(offset + 16)), "damage": bytes.decode_float(offset + 20), "hp": bytes.decode_float(offset + 24)})
 			if enemy_world.is_handle_valid(handle):
 				enemy_world.health[handle & EnemyWorld.SLOT_MASK] = bytes.decode_float(offset + 24)
@@ -249,13 +249,18 @@ func _consume_reports() -> void:
 	_reports.clear()
 
 
-func find_target(origin: Vector3, attack_range: float, forward: Vector2, cone_degrees: float) -> int:
-	# Static mounts have stable query keys; handles/positions return asynchronously.
-	var key := "%s|%s|%s|%s" % [origin, attack_range, forward, cone_degrees]
+func find_target(origin: Vector3, attack_range: float, forward: Vector2, cone_degrees: float, query_id: int = 0) -> int:
+	# Moving callers reuse their slot while the GPU returns results asynchronously.
+	var key: Variant = query_id if query_id != 0 else "%s|%s|%s|%s" % [origin, attack_range, forward, cone_degrees]
 	if not _query_by_key.has(key):
 		if _queries.size() >= EnemyGPUBackend.MAX_QUERIES:
 			return -1
-		var query := PackedByteArray()
+		_query_by_key[key] = _queries.size()
+		_queries.append(PackedByteArray())
+		_query_handles.append(-1)
+	var index: int = _query_by_key[key]
+	var query := _queries[index]
+	if query_id != 0 or query.is_empty():
 		query.resize(48)
 		query.encode_float(0, origin.x)
 		query.encode_float(4, origin.z)
@@ -264,10 +269,8 @@ func find_target(origin: Vector3, attack_range: float, forward: Vector2, cone_de
 		query.encode_float(20, forward.normalized().y)
 		query.encode_float(24, cos(deg_to_rad(cone_degrees * 0.5)))
 		query.encode_u32(32, 1)
-		_query_by_key[key] = _queries.size()
-		_queries.append(query)
-		_query_handles.append(-1)
-	var handle := _query_handles[int(_query_by_key[key])]
+		_queries[index] = query
+	var handle := _query_handles[index]
 	return handle if enemy_world.is_handle_valid(handle) else -1
 
 

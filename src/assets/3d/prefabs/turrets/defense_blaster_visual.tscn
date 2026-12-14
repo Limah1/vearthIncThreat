@@ -1,15 +1,24 @@
 [gd_scene format=3 uid="uid://dd52ixg0n8rom"]
 
-[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/DefenseBlaster.glb" id="tower"]
+[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/PulseHousing.gltf" id="tower"]
+[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/OrbitalSocket.gltf" id="base"]
+[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/PulseEmitter.gltf" id="moving"]
+[ext_resource type="Script" path="res://src/assets/3d/prefabs/turrets/turret_feedback.gd" id="feedback"]
 
 [node name="DefenseBlasterVisual" type="Node3D"]
+script = ExtResource("feedback")
+
+[node name="Socket" parent="." instance=ExtResource("base")]
 
 [node name="AimPivot" type="Node3D" parent="."]
 
 [node name="Body" parent="AimPivot" instance=ExtResource("tower")]
-position = Vector3(0, -1.5, 0)
-rotation = Vector3(0, 3.14159265, 0)
-scale = Vector3(60, 36, 60)
+
+[node name="Left" parent="AimPivot" instance=ExtResource("moving")]
+position = Vector3(-8.25, 26, 0)
+
+[node name="Right" parent="AimPivot" instance=ExtResource("moving")]
+position = Vector3(8.25, 26, 0)
 
 [node name="Muzzle" type="Marker3D" parent="AimPivot"]
-position = Vector3(0, 32.9, 50.4)
+position = Vector3(0, 26, 34)

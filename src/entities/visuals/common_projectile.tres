@@ -1,8 +1,9 @@
-[gd_resource type="BoxMesh" load_steps=3 format=3]
+[gd_resource type="BoxMesh" format=3 uid="uid://d01d1rsai8p16"]
 
-[ext_resource type="Shader" path="res://src/assets/shaders/common_projectile.gdshader" id="shader"]
+[ext_resource type="Shader" uid="uid://7fyxhp7sl7p4" path="res://src/assets/shaders/common_projectile.gdshader" id="shader"]
 
 [sub_resource type="ShaderMaterial" id="material"]
+render_priority = 0
 shader = ExtResource("shader")
 
 [resource]

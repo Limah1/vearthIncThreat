@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Socket"]
+code = "shader_type spatial;
+render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never;
+void fragment() {
+	vec2 p = abs(2.0 * UV - 1.0);
+	float edge = max(max(p.x, p.y), dot(p, vec2(0.707107)));
+	if (edge > 1.0) { discard; }
+	bool plus = min(p.x, p.y) < 0.115 && max(p.x, p.y) < 0.50;
+	vec3 rim = edge > 0.86 ? vec3(0.09, 0.38, 0.51) : vec3(0.014, 0.033, 0.073);
+	ALBEDO = plus ? vec3(0.03, 0.96, 1.0) : rim;
+	ALPHA = 1.0;
+}
+"
+
+[resource]
+shader = SubResource("Socket")
+render_priority = 1

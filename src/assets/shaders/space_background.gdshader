@@ -1,66 +1,50 @@
-// res://src/assets/shaders/space_background.gdshader
 shader_type canvas_item;
+render_mode unshaded;
 
-uniform vec4 left_color : source_color = vec4(0.28, 0.02, 0.45, 1.0);
-uniform vec4 right_color : source_color = vec4(0.02, 0.01, 0.12, 1.0);
-uniform float speed : hint_range(0.0, 5.0) = 0.3;
+// Screen-space stars stay sharp at every tactical zoom.
+vec2 star_hash(vec2 cell) {
+	vec3 seed = fract(cell.xyx * vec3(0.1031, 0.1030, 0.0973));
+	seed += dot(seed, seed.yzx + 33.33);
+	return fract((seed.xx + seed.yz) * seed.zy);
+}
 
-// Simple pseudo-random function
-float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+float cloud(vec2 p) {
+	vec2 f = fract(p);
+	vec2 i = floor(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(star_hash(i).x, star_hash(i + vec2(1, 0)).x, f.x),
+		mix(star_hash(i + vec2(0, 1)).x, star_hash(i + vec2(1, 1)).x, f.x), f.y);
+}
+
+vec3 stars(vec2 pixel, float spacing, float radius) {
+	vec2 cell = floor(pixel / spacing);
+	vec2 seed = star_hash(cell);
+	vec2 d = abs(fract(pixel / spacing) - (0.10 + 0.8 * seed)) * spacing;
+	float strength = fract(seed.y * 47.17);
+	float r = radius * (0.57 + 0.68 * strength);
+	float light = 1.0 - smoothstep(0.0, r + 0.45, length(d));
+	if (strength > 0.93 && radius > 1.0) {
+		float rays = max(0.0, 1.0 - min(d.x, d.y) * 1.25 - max(d.x, d.y) / 5.0);
+		light += rays * 0.48 + 0.17 * (1.0 - smoothstep(0.0, 7.0, length(d)));
+	}
+	return mix(vec3(0.38, 0.78, 1.0), vec3(0.99, 0.93, 0.8), seed.x)
+		* light * (0.20 + 0.66 * strength) * (0.90 + 0.10 * sin(TIME * 1.25 + seed.y * 53.0));
 }
 
 void fragment() {
-    // 1. Base Gradient (vibrant purple on left, dark indigo on right)
-    float grad_t = UV.x;
-    vec4 base_gradient = mix(left_color, right_color, grad_t);
-    
-    // Add a subtle glowing nebulous center-left light source
-    vec2 glow_center = vec2(-0.1, 0.5);
-    float dist_to_glow = distance(UV, glow_center);
-    float glow = smoothstep(1.3, 0.0, dist_to_glow) * 0.22;
-    base_gradient.rgb += vec3(0.75, 0.15, 0.85) * glow;
-
-    // 2. Faint drifting bokeh circles
-    float stars = 0.0;
-    
-    // Create 2 layers of grid-based stars for depth
-    for (float i = 0.0; i < 2.0; i++) {
-        // Different grid scale for each layer
-        float scale = 6.0 + i * 4.0;
-        vec2 uv = UV * vec2(scale, scale * 0.5625); // Aspect ratio correction
-        vec2 id = floor(uv);
-        vec2 gv = fract(uv) - 0.5;
-        
-        for (int y = -1; y <= 1; y++) {
-            for (int x = -1; x <= 1; x++) {
-                vec2 offs = vec2(float(x), float(y));
-                vec2 cur_id = id + offs;
-                
-                float h = hash(cur_id + vec2(i * 15.7, i * 82.4));
-                if (h > 0.4) { // 60% spawn chance
-                    // Slow time-based drifting motion
-                    float time_offset = TIME * speed * (0.6 + 0.4 * h);
-                    vec2 move = vec2(
-                        sin(time_offset + h * 6.28),
-                        cos(time_offset + h * 6.28)
-                    ) * 0.3;
-                    
-                    vec2 star_pos = offs + move;
-                    
-                    // Soft circle size and blur factor
-                    float size = 0.04 + 0.08 * hash(cur_id + vec2(12.0, 34.0));
-                    // Add pulsing brightness
-                    float pulse = 0.7 + 0.3 * sin(TIME * (0.5 + h * 1.5) + h * 6.28);
-                    float intensity = (0.05 + 0.12 * hash(cur_id + vec2(56.0, 78.0))) * pulse;
-                    
-                    float d = length(gv - star_pos);
-                    // Draw soft blurred dot
-                    stars += smoothstep(size, 0.0, d) * intensity;
-                }
-            }
-        }
-    }
-    
-    COLOR = vec4(base_gradient.rgb + vec3(0.75, 0.85, 1.0) * stars, 1.0);
+	vec2 p = UV - 0.5;
+	p.x *= SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
+	vec2 q = vec2(p.x + p.y * 0.45, p.y - p.x * 0.45);
+	float mist = cloud(q * vec2(3.5, 6.0) + vec2(8.7, 2.6));
+	float dust = cloud(q * vec2(9.0, 18.0) + mist);
+	float band = abs(q.y + 0.16 * sin(q.x * 5.0) + 0.21 * mist - 0.10);
+	float veil = (1.0 - smoothstep(0.0, 0.44, band)) * (0.20 + 0.53 * mist + 0.27 * dust);
+	float edge = smoothstep(0.19, 0.84, length(p));
+	vec3 space = mix(vec3(0.03, 0.077, 0.163), vec3(0.009, 0.022, 0.068), edge);
+	space += mix(vec3(0.015, 0.18, 0.24), vec3(0.092, 0.069, 0.24), UV.x)
+		* veil * (0.32 + edge);
+	vec2 pixel = FRAGCOORD.xy;
+	space += (stars(pixel, 34.0, 0.88) * 0.7 + stars(pixel + 94.0, 105.0, 1.42))
+		* (0.56 + 0.4 * edge);
+	COLOR = vec4(space, 1.0);
 }

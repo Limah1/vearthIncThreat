@@ -24,6 +24,9 @@ var pool_type: String = "enemy"
 var master_node: Node = null
 var radius: float = 20.0 # Bounding radius for collision checks
 var _projectile_master_ref: Node = null
+const HIT_MATERIAL := preload("res://src/assets/shaders/enemy_hit.tres")
+var _hit_remaining := 0.0
+@onready var _hull := get_node_or_null("MeshInstance3D") as MeshInstance3D
 
 func _ready() -> void:
 	add_to_group("enemy")
@@ -53,6 +56,9 @@ func on_pool_activate(spawn_pos_3d: Vector3) -> void:
 	GameManager.register_active_damageable(self)
 
 func on_pool_deactivate() -> void:
+	_hit_remaining = 0.0
+	if _hull:
+		_hull.material_overlay = null
 	active = false
 	visible = false
 	GameManager.unregister_movement(self)
@@ -72,10 +78,10 @@ func _apply_damage(amount: float) -> void:
 	if not active:
 		return
 	hp -= amount
-	
-	var damage_text = str(int(round(amount)))
-	GameManager.spawn_popup_3d(damage_text, Color(1.0, 1.0, 1.0), global_position)
-	
+	if _hull and amount > 0.0 and hp > 0.0:
+		_hit_remaining = 0.5
+		_hull.material_overlay = HIT_MATERIAL
+	GameManager.combat_feedback.enemy_hit(global_position, hp <= 0.0)
 	if hp <= 0.0:
 		die()
 
@@ -86,6 +92,10 @@ func _manager_move(delta: float) -> void:
 	if not is_inside_tree() or not active:
 		return
 		
+	if _hit_remaining > 0.0:
+		_hit_remaining = maxf(0.0, _hit_remaining - delta)
+		if _hit_remaining == 0.0 and _hull:
+			_hull.material_overlay = null
 	var to_center = Vector3.ZERO - global_position
 	to_center.y = 0.0
 	var dist = to_center.length()
@@ -139,7 +149,7 @@ func die() -> void:
 
 func _on_death() -> void:
 	if killed_by_player:
-		GameManager.add_credits_delayed(current_value, global_position)
+		GameManager.add_credits(current_value)
 		GameManager.register_eliminated_threat()
 		if has_method("play_explosion"):
 			call("play_explosion")

@@ -5,17 +5,17 @@ var _failures: int = 0
 func _ready() -> void:
 	var first_id := UpgradeData.generate_unique_id("LaserDamage")
 	_expect(
-		first_id.begins_with("UPG_LASERDAMAGE_"),
+		first_id.begins_with("DA_LaserDamage_T"),
 		"Generated IDs must include the normalized upgrade category."
 	)
 	var next_id := UpgradeData.generate_unique_id("LaserDamage", first_id)
 	_expect(next_id != first_id, "The generator must skip an ignored ID.")
 	_expect(
-		next_id.begins_with("UPG_LASERDAMAGE_"),
+		next_id.begins_with("DA_LaserDamage_T"),
 		"Sequential IDs must preserve the category prefix."
 	)
 	_expect(
-		UpgradeData.generate_unique_id("  Turret Damage ").begins_with("UPG_TURRET_DAMAGE_"),
+		UpgradeData.generate_unique_id("  Turret Damage ").begins_with("DA_TurretDamage_T"),
 		"Generated IDs must normalize spaces and punctuation."
 	)
 

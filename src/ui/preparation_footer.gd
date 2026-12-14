@@ -53,6 +53,11 @@ func _refresh_controls() -> void:
 		start_button.disabled = true
 		return
 	var has_barrier: bool = controller.get_barrier_count() > 0
+	var selecting := controller.placement_mode != PreparationController.PlacementMode.NONE
+	var kind := controller.selected_turret_type
+	turret_button.theme_type_variation = &"Selected" if selecting and kind == PreparationController.TurretType.DEFENSE_BLASTER else &""
+	laser_button.theme_type_variation = &"Selected" if selecting and kind == PreparationController.TurretType.LASER_TURRET else &""
+	miner_button.theme_type_variation = &"Selected" if selecting and kind == PreparationController.TurretType.TURRET_MINER else &""
 	var defense_unlocked: bool = controller.is_defense_blaster_unlocked()
 	var laser_unlocked: bool = controller.is_laser_turret_unlocked()
 	var miner_unlocked: bool = controller.is_turret_miner_unlocked()

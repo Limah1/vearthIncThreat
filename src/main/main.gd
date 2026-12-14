@@ -4,7 +4,7 @@ extends Node3D
 ## Used when this level scene is run directly from the editor.
 @export_file("*.tres") var level_config_path: String
 
-@onready var camera: Camera3D = $CameraController
+@onready var camera: CameraController = $CameraController
 @onready var world_2d: Node2D = $World2D
 @onready var world_3d: Node3D = $World3D
 
@@ -33,7 +33,10 @@ func _ready() -> void:
 		if selected_level and spawner.has_method("set_level_config"):
 			spawner.set_level_config(selected_level)
 
-	if game_mgr.b_can_animate_camera:
+	if UpgradeManager.grid_expansion_for_level(selected_level) > 0.0:
+		game_mgr.b_can_animate_camera = false
+		camera.play_grid_expansion()
+	elif game_mgr.b_can_animate_camera:
 		game_mgr.trigger_camera_animation.emit()
 		game_mgr.b_can_animate_camera = false
 	elif game_mgr.current_state == game_mgr.GameState.PLAYING:

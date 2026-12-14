@@ -2,6 +2,14 @@
 
 [ext_resource type="Script" uid="uid://c5ibxlvv0wc04" path="res://src/ui/pause_overlay.gd" id="1_pause"]
 
+[ext_resource type="Texture2D" path="res://src/ui/orbital/pause.svg" id="art_pause"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/play.svg" id="art_play"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/settings.svg" id="art_settings"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/upgrades.svg" id="art_upgrades"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/reset.svg" id="art_reset"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/clear.svg" id="art_clear"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/danger.svg" id="art_danger"]
+
 [node name="PauseOverlay" type="Control" unique_id=1492909644]
 layout_mode = 3
 anchors_preset = 15
@@ -18,7 +26,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.627451)
+color = Color(0.005, 0.02, 0.065, 0.80)
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=1821484010]
 layout_mode = 1
@@ -27,10 +35,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = -150.0
-offset_right = 200.0
-offset_bottom = 150.0
+offset_left = -384
+offset_top = -310
+offset_right = 384
+offset_bottom = 310
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -46,17 +54,29 @@ layout_mode = 2
 theme_override_constants/separation = 20
 alignment = 1
 
+[node name="Badge" type="TextureRect" parent="PanelContainer/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(54, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("art_clear")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
 [node name="TitleLabel" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1201801908]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 38
 text = "ZONE COMPLETE"
 horizontal_alignment = 1
+theme_type_variation = &"Heading"
 
 [node name="StatsLabel" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1001926687]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 23
 text = "Credits earned this session: 0$"
 horizontal_alignment = 1
+theme_type_variation = &"Readout"
+theme_override_constants/line_spacing = 10
 
 [node name="ButtonContainer" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=2144195669]
 layout_mode = 2
@@ -64,6 +84,8 @@ theme_override_constants/separation = 20
 alignment = 1
 
 [node name="SkillTreeButton" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer/ButtonContainer" unique_id=341834893]
-custom_minimum_size = Vector2(140, 45)
+custom_minimum_size = Vector2(340, 62)
 layout_mode = 2
-text = "SKILL TREE"
+text = "UPGRADE CENTER"
+theme_type_variation = &"Primary"
+icon = ExtResource("art_play")

@@ -45,6 +45,8 @@ func _ready() -> void:
 	renderer.use_gpu_transforms = use_gpu_transforms
 	if combat is EnemyGPUCombat:
 		renderer.gpu_combat = combat
+	else:
+		renderer.cpu_combat = combat
 	add_child(renderer)
 	var shots := EnemyProjectileRenderer.new()
 	shots.combat = combat
@@ -77,7 +79,9 @@ func _ready() -> void:
 	var canvas := CanvasLayer.new()
 	add_child(canvas)
 	status = Label.new()
-	status.position = Vector2(20, 20)
+	status.theme_type_variation = &"Readout"
+	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status.position = Vector2(32, 32)
 	canvas.add_child(status)
 	_restart()
 

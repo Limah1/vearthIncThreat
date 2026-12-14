@@ -7,21 +7,21 @@ shading_mode = 0
 no_depth_test = true
 render_priority = 1
 transparency = 1
-albedo_color = Color(0.025, 0.055, 0.075, 0.94)
+albedo_color = Color(0.018, 0.055, 0.129, 0.98)
 
 [sub_resource type="StandardMaterial3D" id="FillMaterial"]
 shading_mode = 0
 no_depth_test = true
 render_priority = 2
 transparency = 1
-albedo_color = Color(0.19, 0.81, 0.98, 1)
+albedo_color = Color(0.22, 0.94, 0.94, 1)
 
 [sub_resource type="QuadMesh" id="Track"]
-size = Vector2(68, 10)
+size = Vector2(72, 13)
 material = SubResource("TrackMaterial")
 
 [sub_resource type="QuadMesh" id="Gauge"]
-size = Vector2(44, 6)
+size = Vector2(44, 7)
 material = SubResource("FillMaterial")
 
 [node name="LifeBar" type="Node3D"]
@@ -40,7 +40,8 @@ cast_shadow = 0
 position = Vector3(22, 0, 0.2)
 no_depth_test = true
 render_priority = 3
-outline_size = 0
-font_size = 32
+outline_size = 4
+outline_modulate = Color(0.02, 0.06, 0.12, 1)
+font_size = 38
 pixel_size = 0.25
 text = "0"

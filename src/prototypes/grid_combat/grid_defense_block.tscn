@@ -14,5 +14,8 @@ depth = 18.0
 [node name="GridDefenseBlock" instance=ExtResource("base")]
 script = ExtResource("script")
 barrier_config = SubResource("BlockConfig")
+visual_reference_size = Vector2(90, 290)
+hull_tint = Color(0.29, 0.53, 0.78, 1)
+turret_visual_scale = 1.7
 visual_3d_scene = ExtResource("visual")
 mount_slot_offsets = Array[Vector2]([Vector2(0, 0)])

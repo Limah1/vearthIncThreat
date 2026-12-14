@@ -1,13 +1,19 @@
 extends RefCounted
 
-const HALF_SIDE := 3
+const ROUTE_WIDTH := 3
+const ROUTE_DEPTH := 7
+const MIN_DEPTH_EXTENSION := 2 - ROUTE_DEPTH
 const SPEED_IN_CELLS := 2.0
 const TURN_SPEED := PI * 2.0
 
 var board: GridBoard
 var ship: Barrier
-var relative_sweeps: Dictionary = {}
+var confirmed_patrol_cells: Dictionary
 var path: Array[Vector2i] = []
+var path_edges := PackedInt32Array()
+var extension: Vector3i
+var resize_directions: Array[Vector2i]
+var resize_centers: Array[Vector3]
 var leg: int = 0
 var progress: float = 0.0
 var yaw: float
@@ -15,23 +21,40 @@ var start_yaw: float
 var leg_started: bool = false
 
 
-func _init(grid: GridBoard, actor: Barrier, anchor: Vector2i, orientation: int, clockwise: bool) -> void:
+func _init(
+	grid: GridBoard, actor: Barrier, anchor: Vector2i, orientation: int,
+	clockwise: bool, route_extension: Vector3i = Vector3i.ZERO
+) -> void:
 	board = grid
 	ship = actor
+	extension = route_extension
 	var route_yaw := float(posmod(orientation, 4)) * PI * 0.5
-	# Keep the placement cell at the midpoint of the near edge, with the loop in front of the hull.
+	# Keep the hull centered on the near edge and extend the loop in front of it.
 	var forward := Vector2i(-roundi(sin(route_yaw)), -roundi(cos(route_yaw)))
-	var side := Vector2i(-forward.y, forward.x) * HALF_SIDE
-	var depth := forward * (2 * HALF_SIDE)
-	var corners: Array[Vector2i] = [
-		anchor, anchor - side, anchor - side + depth, anchor + side + depth, anchor + side, anchor,
+	var side := Vector2i(-forward.y, forward.x)
+	var near_left := anchor - side * (1 + extension.x)
+	var near_right := anchor + side * (ROUTE_WIDTH - 1 + extension.y)
+	var depth := forward * (ROUTE_DEPTH + extension.z)
+	var far_left := near_left + depth
+	var far_right := near_right + depth
+	resize_directions = [-side, side, forward]
+	resize_centers = [
+		board.cell_to_world(near_left).lerp(board.cell_to_world(far_left), 0.5),
+		board.cell_to_world(near_right).lerp(board.cell_to_world(far_right), 0.5),
+		board.cell_to_world(far_left).lerp(board.cell_to_world(far_right), 0.5),
 	]
+	var corners: Array[Vector2i] = [
+		anchor, near_left, far_left, far_right, near_right, anchor,
+	]
+	# Match the resize handles, with the fixed side split around the starting cell.
+	var corner_edges := [3, 0, 2, 1, 3]
 	path.append(anchor)
 	for index in range(corners.size() - 1):
 		var target := corners[index + 1]
 		var direction := (target - corners[index]).sign()
 		while path[-1] != target:
 			path.append(path[-1] + direction)
+			path_edges.append(corner_edges[index])
 	if not clockwise:
 		path.reverse()
 		# The opposite end of the hull is now the nose. Both directions keep the same ship center.
@@ -39,6 +62,9 @@ func _init(grid: GridBoard, actor: Barrier, anchor: Vector2i, orientation: int, 
 		path.pop_front()
 		path.append(anchor)
 		path.append(path[0])
+		path_edges.reverse()
+		path_edges.append(path_edges[0])
+		path_edges.remove_at(0)
 	yaw = direction_yaw(path[1] - path[0])
 
 
@@ -47,16 +73,47 @@ func is_clear() -> bool:
 
 
 func first_blocked_cell() -> Variant:
-	var previous_yaw := yaw
-	for index in range(path.size() - 1):
-		var next_yaw := direction_yaw(path[index + 1] - path[index])
-		for cell in swept_cells(path[index], path[index + 1], previous_yaw, next_yaw):
-			if not board.is_cell_available(cell, ship):
-				return cell
-		previous_yaw = next_yaw
-	var first_yaw := direction_yaw(path[1] - path[0])
-	for cell in swept_cells(path[0], path[0], previous_yaw, first_yaw):
-		if not board.is_cell_available(cell, ship):
+	for cell in path:
+		if not _is_path_cell_available(cell):
+			return cell
+	return null
+
+
+func first_patrol_conflict() -> Variant:
+	for cell in path:
+		if _has_other_patrol(cell):
+			return cell
+	return null
+
+
+func _has_other_patrol(cell: Vector2i) -> bool:
+	var owner: Barrier = confirmed_patrol_cells.get(cell)
+	return is_instance_valid(owner) and owner != ship
+
+
+func _is_path_cell_available(cell: Vector2i) -> bool:
+	return board.is_cell_available(cell, ship) and not _has_other_patrol(cell)
+
+
+func blocked_edges() -> Dictionary:
+	var blockers := {}
+	for index in range(path_edges.size()):
+		var edge := path_edges[index]
+		if blockers.has(edge):
+			continue
+		for cell in [path[index], path[index + 1]]:
+			if not _is_path_cell_available(cell):
+				blockers[edge] = cell
+				break
+	return blockers
+
+
+func resize_blocker(edge: int, previous_cells: Array[Vector2i]) -> Variant:
+	var blocker: Variant = blocked_edges().get(edge)
+	if blocker != null:
+		return blocker
+	for cell in path:
+		if not _is_path_cell_available(cell) and not previous_cells.has(cell):
 			return cell
 	return null
 
@@ -70,56 +127,6 @@ func pose(anchor_world: Vector3, yaw: float) -> Vector3:
 	return anchor_world + Vector3(sin(yaw), 0.0, cos(yaw)) * board.config.cell_size * 0.5
 
 
-func swept_cells(origin: Vector2i, target: Vector2i, from_yaw: float, to_yaw: float) -> Array[Vector2i]:
-	var offset := target - origin
-	var angle := angle_difference(from_yaw, to_yaw)
-	var key := Vector4i(
-		offset.x, offset.y,
-		posmod(roundi(from_yaw / (PI * 0.5)), 4),
-		roundi(angle / (PI * 0.5))
-	)
-	if not relative_sweeps.has(key):
-		var relative: Array[Vector2i] = []
-		var steps := maxi(1, ceili(absf(angle) / deg_to_rad(5.0)))
-		for step in range(steps + 1):
-			var sample_yaw := from_yaw + angle * float(step) / float(steps)
-			_add_pose_cells(relative, Vector2i.ZERO, sample_yaw)
-		_add_pose_cells(relative, offset, to_yaw)
-		relative_sweeps[key] = relative
-
-	var cells: Array[Vector2i] = []
-	for cell: Vector2i in relative_sweeps[key]:
-		cells.append(origin + cell)
-	return cells
-
-
-
-func _add_pose_cells(cells: Array[Vector2i], anchor: Vector2i, yaw: float) -> void:
-	var forward := Vector2(sin(yaw), cos(yaw))
-	var side := Vector2(forward.y, -forward.x)
-	var center := forward * 0.5
-	# Expand by the maximum sweep between samples, keeping straight poses within their cells.
-	var turning := not is_zero_approx(forward.x) and not is_zero_approx(forward.y)
-	var margin := 0.05 if turning else 0.0
-	var half_width := 0.45 + margin
-	var half_length := 0.95 + margin
-	for y in range(-2, 3):
-		for x in range(-2, 3):
-			var offset := Vector2(x, y)
-			var separation := (offset - center).abs()
-			if separation.x >= absf(side.x) * half_width + absf(forward.x) * half_length + 0.5:
-				continue
-			if separation.y >= absf(side.y) * half_width + absf(forward.y) * half_length + 0.5:
-				continue
-			var local := offset - center
-			var projection := (absf(forward.x) + absf(forward.y)) * 0.5
-			if absf(local.dot(forward)) >= half_length + projection or absf(local.dot(side)) >= half_width + projection:
-				continue
-			var cell := anchor + Vector2i(x, y)
-			if not cells.has(cell):
-				cells.append(cell)
-
-
 func advance(delta: float) -> bool:
 	if path.size() < 2:
 		return false
@@ -127,7 +134,7 @@ func advance(delta: float) -> bool:
 	var target := path[leg + 1]
 	var next_yaw := direction_yaw(target - origin)
 	if not leg_started:
-		if not board.occupy_cells(swept_cells(origin, target, yaw, next_yaw), ship):
+		if not board.occupy_cells([target, origin], ship):
 			return false
 		progress = 0.0
 		start_yaw = yaw
@@ -145,8 +152,6 @@ func advance(delta: float) -> bool:
 	ship.set_deployment_world_transform(pose(position_on_grid, yaw), yaw)
 	if progress < turn_time + travel_time:
 		return true
-	var footprint: Array[Vector2i] = [target, origin]
-	board.occupy_cells(footprint, ship)
 	leg += 1
 	leg_started = false
 	if leg == path.size() - 1:

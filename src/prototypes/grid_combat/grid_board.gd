@@ -2,8 +2,8 @@ extends Node3D
 class_name GridBoard
 
 @export var config: GridPrototypeConfig
-@export var grid_color: Color = Color(0.18, 0.62, 0.82, 0.55)
-@export var blocked_color: Color = Color(0.85, 0.22, 0.22, 0.22)
+@export var grid_color: Color = Color(0.25, 0.69, 0.9, 0.37)
+@export var blocked_color: Color = Color(1.0, 0.23, 0.31, 0.19)
 
 var occupied_cells: Dictionary = {}
 var cells_by_occupant: Dictionary = {}
@@ -105,9 +105,9 @@ func set_highlight_cells(cells: Array[Vector2i], valid: bool, selected: bool = f
 	if selected:
 		_highlight_material.albedo_color = Color(1.0, 0.72, 0.18, 0.34)
 	elif valid:
-		_highlight_material.albedo_color = Color(0.2, 0.95, 0.48, 0.30)
+		_highlight_material.albedo_color = Color(0.04, 0.94, 0.95, 0.33)
 	else:
-		_highlight_material.albedo_color = Color(0.95, 0.18, 0.18, 0.34)
+		_highlight_material.albedo_color = Color(1.0, 0.19, 0.29, 0.40)
 	_ensure_highlight_mesh_count(cells.size())
 	for index in range(_highlight_meshes.size()):
 		var highlight_mesh: MeshInstance3D = _highlight_meshes[index]
@@ -188,7 +188,7 @@ func _build_highlight_visual() -> void:
 	_highlight_material = StandardMaterial3D.new()
 	_highlight_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_highlight_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_highlight_material.albedo_color = Color(0.2, 0.95, 0.48, 0.30)
+	_highlight_material.albedo_color = Color(0.04, 0.94, 0.95, 0.33)
 	_ensure_highlight_mesh_count(2)
 	clear_highlight()
 

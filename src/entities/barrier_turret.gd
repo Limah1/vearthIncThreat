@@ -1,6 +1,7 @@
 extends Node3D
 class_name DefenseBlaster
 
+const TurretFeedback := preload("res://src/assets/3d/prefabs/turrets/turret_feedback.gd")
 const DEFAULT_CONFIG_PATH := "res://src/resources/turrets/DefaultTurretConfig.tres"
 
 @export var turret_config: TurretConfig
@@ -20,10 +21,12 @@ var mass_target: int = -1
 var cooldown: float = 0.0
 var _sat_projectile_master_ref: Node = null
 var visual_root: Node3D = null
+var shot_feedback: TurretFeedback
 var wreck_materials: Dictionary = {}
 var aim_pivot: Node3D = null
 var muzzle: Node3D = null
 var _preview_materials: Dictionary = {}
+var _selection_meshes: Array[Node] = []
 
 ## Per-instance aiming values selected during preparation.
 var center_yaw: float = 0.0
@@ -33,6 +36,7 @@ var sweep_phase: float = 0.0
 var target_refresh_timer: float = 0.0
 var effective_damage: float = 1.0
 var effective_fire_rate: float = 1.0
+var effective_attack_range: float = 0.0
 
 func _ready() -> void:
 	if not turret_type_id.is_empty():
@@ -44,6 +48,7 @@ func _ready() -> void:
 			turret_config = default_resource as TurretConfig
 	_load_visual_asset()
 	if turret_config:
+		effective_attack_range = turret_config.attack_range
 		if cone_angle < 0.0:
 			cone_angle = turret_config.get_clamped_cone_angle(turret_config.default_cone_angle)
 		target_refresh_timer = (
@@ -63,9 +68,13 @@ func _refresh_upgrade_stats() -> void:
 	if not turret_config:
 		effective_damage = 1.0
 		effective_fire_rate = 1.0
+		effective_attack_range = 0.0
 		return
 	effective_damage = turret_config.damage + UpgradeManager.get_total_bonus(damage_upgrade_category)
 	effective_fire_rate = turret_config.fire_rate * UpgradeManager.get_multiplier(fire_rate_upgrade_category)
+	effective_attack_range = turret_config.attack_range
+	if turret_type_id == "defense_blaster":
+		effective_attack_range *= UpgradeManager.get_multiplier("TurretRange")
 
 func get_turret_type_id() -> String:
 	return turret_type_id
@@ -86,24 +95,33 @@ func _load_visual_asset() -> void:
 		return
 	visual_root.name = "VisualAsset"
 	add_child(visual_root)
+	shot_feedback = visual_root as TurretFeedback
+	_selection_meshes = visual_root.find_children("*", "MeshInstance3D", true, false)
 	aim_pivot = turret_config.visual_asset.resolve_aim_pivot(visual_root)
 	muzzle = turret_config.visual_asset.resolve_muzzle(visual_root)
 
 
 func get_shot_origin() -> Vector3:
+	if shot_feedback:
+		return shot_feedback.next_origin()
 	return muzzle.global_position if is_instance_valid(muzzle) else global_position + Vector3(0.0, 1.0, 0.0)
 
 
 func _sync_aim_visual() -> void:
 	if is_instance_valid(aim_pivot):
-		aim_pivot.rotation.y = current_aim_yaw
+		aim_pivot.rotation.y = current_aim_yaw + _get_mount_yaw()
 		return
 	var legacy_mesh := get_node_or_null("TurretMesh") as MeshInstance3D
 	if legacy_mesh:
-		legacy_mesh.rotation.y = current_aim_yaw
+		legacy_mesh.rotation.y = current_aim_yaw + _get_mount_yaw()
+
+func fit_visual_to_mount(mount: Barrier) -> void:
+	if shot_feedback:
+		shot_feedback.set_mount_scale(mount.turret_visual_scale if is_instance_valid(mount) else 1.0)
 
 func assign_to_barrier(new_barrier: Barrier, new_local_offset: Vector2, new_radius: float) -> void:
 	barrier_ref = new_barrier
+	fit_visual_to_mount(new_barrier)
 	local_offset = new_local_offset
 	set_footprint_radius(new_radius)
 	previewing = false
@@ -115,7 +133,7 @@ func assign_to_barrier(new_barrier: Barrier, new_local_offset: Vector2, new_radi
 	sync_from_barrier()
 
 func set_aim_configuration(new_center_yaw: float, new_cone_angle: float) -> void:
-	center_yaw = wrapf(new_center_yaw, -PI, PI)
+	center_yaw = wrapf(new_center_yaw - _get_mount_yaw(), -PI, PI)
 	if turret_config:
 		cone_angle = turret_config.get_clamped_cone_angle(new_cone_angle)
 	else:
@@ -131,7 +149,10 @@ func set_aim_direction(direction: Vector2) -> void:
 	set_aim_configuration(atan2(direction.x, direction.y), get_cone_angle())
 
 func get_center_yaw() -> float:
-	return center_yaw
+	return wrapf(center_yaw + _get_mount_yaw(), -PI, PI)
+
+func _get_mount_yaw() -> float:
+	return barrier_ref.get_turret_aim_yaw() if is_instance_valid(barrier_ref) else 0.0
 
 func get_cone_angle() -> float:
 	if cone_angle >= 0.0:
@@ -139,7 +160,8 @@ func get_cone_angle() -> float:
 	return turret_config.default_cone_angle if turret_config else 90.0
 
 func get_aim_forward_2d() -> Vector2:
-	return Vector2(sin(center_yaw), cos(center_yaw))
+	var yaw := get_center_yaw()
+	return Vector2(sin(yaw), cos(yaw))
 
 func get_handle_distance() -> float:
 	if not turret_config:
@@ -186,12 +208,15 @@ func sync_from_barrier() -> void:
 	if barrier_ref.has_method("get_world_position_for_local_offset"):
 		mount_position = barrier_ref.get_world_position_for_local_offset(local_offset)
 	global_position = Vector3(mount_position.x, height, mount_position.y)
+	_sync_aim_visual()
 
 func set_deployment_active(value: bool) -> void:
 	active = value
 	visible = value or previewing
 	if not active:
 		target = null
+		if shot_feedback:
+			shot_feedback.reset_motion()
 
 func set_wrecked(wrecked: bool) -> void:
 	if wrecked and wreck_materials.is_empty():
@@ -210,6 +235,8 @@ func set_wrecked(wrecked: bool) -> void:
 func set_preview(value: bool) -> void:
 	previewing = value
 	if previewing:
+		if shot_feedback:
+			shot_feedback.reset_motion()
 		active = false
 		target = null
 		visible = true
@@ -254,6 +281,29 @@ func contains_world_point(world_point: Vector2) -> bool:
 	var turret_position := Vector2(global_position.x, global_position.z)
 	return turret_position.distance_squared_to(world_point) <= footprint_radius * footprint_radius
 
+func get_selection_hit_distance_squared(ray_origin: Vector3, ray_direction: Vector3) -> float:
+	var closest_distance := INF
+	for node in _selection_meshes:
+		var mesh_instance := node as MeshInstance3D
+		if not is_instance_valid(mesh_instance) or not mesh_instance.is_visible_in_tree() or not mesh_instance.mesh:
+			continue
+		var world_to_mesh := mesh_instance.global_transform.affine_inverse()
+		var local_origin := world_to_mesh * ray_origin
+		var local_direction := world_to_mesh.basis * ray_direction
+		var hit: Variant = mesh_instance.get_aabb().intersects_ray(local_origin, local_direction)
+		if hit is Vector3:
+			var world_hit := mesh_instance.to_global(hit)
+			closest_distance = minf(closest_distance, ray_origin.distance_squared_to(world_hit))
+	if closest_distance < INF:
+		return closest_distance
+	if absf(ray_direction.y) < 0.0001:
+		return INF
+	var distance := (global_position.y - ray_origin.y) / ray_direction.y
+	var point := ray_origin + ray_direction * distance
+	if distance >= 0.0 and contains_world_point(Vector2(point.x, point.z)):
+		return ray_origin.distance_squared_to(point)
+	return INF
+
 func _process(delta: float) -> void:
 	if not active or not is_instance_valid(barrier_ref) or not turret_config:
 		return
@@ -280,7 +330,7 @@ func _process(delta: float) -> void:
 			target_position.x - global_position.x,
 			target_position.z - global_position.z
 		)
-		desired_aim_yaw = atan2(target_direction.x, target_direction.y)
+		desired_aim_yaw = atan2(target_direction.x, target_direction.y) - _get_mount_yaw()
 	else:
 		var half_cone_radians: float = deg_to_rad(get_cone_angle() * 0.5)
 		desired_aim_yaw = center_yaw + sin(sweep_phase) * half_cone_radians
@@ -299,8 +349,8 @@ func _find_nearest_enemy() -> Node:
 	var nearest: Node = null
 	if not turret_config:
 		return nearest
-	var nearest_distance_sq: float = turret_config.attack_range * turret_config.attack_range
-	var candidates: Array = GameManager.get_nearby_entities(global_position, turret_config.attack_range)
+	var nearest_distance_sq: float = effective_attack_range * effective_attack_range
+	var candidates: Array = GameManager.get_nearby_entities(global_position, effective_attack_range)
 	for candidate in candidates:
 		if not _is_hostile_candidate(candidate):
 			continue
@@ -336,7 +386,8 @@ func is_world_position_in_action_cone(world_position: Vector3) -> bool:
 	return turret_config.contains_offset_in_action_cone(
 		to_target,
 		get_aim_forward_2d(),
-		get_cone_angle()
+		get_cone_angle(),
+		effective_attack_range
 	)
 
 func _fire_at_target() -> void:
@@ -352,11 +403,13 @@ func _fire_at_target() -> void:
 	shot_direction.y = 0.0
 	if shot_direction.length_squared() <= 0.0001:
 		return
-	_sat_projectile_master_ref.spawn_satellite_projectile(
+	var projectile: Node3D = _sat_projectile_master_ref.spawn_satellite_projectile(
 		shot_origin,
 		shot_direction.normalized(),
 		effective_damage
 	)
+	if projectile and shot_feedback:
+		shot_feedback.play_pulse()
 
 
 func _process_mass(delta: float) -> void:
@@ -364,7 +417,7 @@ func _process_mass(delta: float) -> void:
 	if combat is EnemyGPUCombat:
 		# Follow the newest asynchronous result so retained targets never use an
 		# abandoned position snapshot after the GPU selects a different enemy.
-		mass_target = combat.find_target(global_position, turret_config.attack_range, get_aim_forward_2d(), get_cone_angle())
+		mass_target = combat.find_target(global_position, effective_attack_range, get_aim_forward_2d(), get_cone_angle(), get_instance_id())
 	cooldown = maxf(0.0, cooldown - delta)
 	target_refresh_timer -= delta
 	if combat.enemy_world.is_handle_valid(mass_target):
@@ -372,14 +425,14 @@ func _process_mass(delta: float) -> void:
 			mass_target = -1
 	else:
 		mass_target = -1
-	if mass_target < 0 and target_refresh_timer <= 0:
-		mass_target = combat.find_target(global_position, turret_config.attack_range, get_aim_forward_2d(), get_cone_angle())
+	if not combat is EnemyGPUCombat and mass_target < 0 and target_refresh_timer <= 0:
+		mass_target = combat.find_target(global_position, effective_attack_range, get_aim_forward_2d(), get_cone_angle())
 		target_refresh_timer = turret_config.target_refresh_interval
 	sweep_phase = fmod(sweep_phase + delta * turret_config.sweep_speed * TAU, TAU)
 	var desired := center_yaw + sin(sweep_phase) * deg_to_rad(get_cone_angle() * 0.5)
 	if mass_target >= 0:
 		var offset := combat.enemy_world.positions[mass_target & EnemyWorld.SLOT_MASK] - global_position
-		desired = atan2(offset.x, offset.z)
+		desired = atan2(offset.x, offset.z) - _get_mount_yaw()
 	current_aim_yaw = lerp_angle(
 		current_aim_yaw,
 		desired,
@@ -394,4 +447,6 @@ func _fire_mass(target_position: Vector3) -> void:
 	var combat := GameManager.mass_combat as EnemyCombat
 	var shot_origin := get_shot_origin()
 	if combat.fire_projectile_with_radius(shot_origin, target_position - shot_origin, effective_damage, 350.0, 4.0, DamageSystem.Team.ALLY, 9.0):
+		if shot_feedback:
+			shot_feedback.play_pulse()
 		cooldown = 1.0 / maxf(effective_fire_rate, 0.05)

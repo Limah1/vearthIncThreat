@@ -12,7 +12,6 @@ const DAMAGE_TICK_INTERVAL: float = 0.2
 var effective_beam_cooldown: float = 10.0
 var beam_remaining: float = 0.0
 var beam_tick_timer: float = 0.0
-var beam_direction: Vector2 = Vector2.ZERO
 
 @onready var beam_visual: MeshInstance3D = get_node_or_null("LaserBeam") as MeshInstance3D
 
@@ -39,23 +38,21 @@ func set_deployment_active(value: bool) -> void:
 
 func set_preview(value: bool) -> void:
 	super.set_preview(value)
-	if value and beam_visual:
-		beam_visual.visible = false
+	if value:
+		_stop_beam(false)
 
 func _process(delta: float) -> void:
 	if not active or not is_instance_valid(barrier_ref) or not turret_config:
 		return
 	if GameManager.current_state != GameManager.GameState.PLAYING:
 		return
-	if is_instance_valid(GameManager.mass_combat):
-		if beam_remaining > 0:
-			_update_active_beam(delta)
-		else:
-			_process_mass(delta)
-		return
-
 	if beam_remaining > 0.0:
 		_update_active_beam(delta)
+		return
+	if shot_feedback:
+		shot_feedback.set_laser_light(-1.0, cooldown)
+	if is_instance_valid(GameManager.mass_combat):
+		_process_mass(delta)
 		return
 
 	if cooldown > 0.0:
@@ -76,9 +73,9 @@ func _process(delta: float) -> void:
 			target_position.z - global_position.z
 		)
 		if not target_offset.is_zero_approx():
-			desired_yaw = atan2(target_offset.x, target_offset.y)
+			desired_yaw = atan2(target_offset.x, target_offset.y) - _get_mount_yaw()
 	current_aim_yaw = lerp_angle(current_aim_yaw, desired_yaw, clampf(delta * 10.0, 0.0, 1.0))
-	_sync_turret_mesh_rotation()
+	_sync_aim_visual()
 
 	if cooldown <= 0.0 and is_instance_valid(target):
 		_begin_beam(target)
@@ -88,14 +85,14 @@ func _begin_beam(first_target: Node) -> void:
 		return
 	var target_position: Vector3 = first_target.get("global_position")
 	var origin := get_shot_origin()
-	beam_direction = Vector2(
+	var beam_direction := Vector2(
 		target_position.x - origin.x,
 		target_position.z - origin.z
-	).normalized()
+	)
 	if beam_direction.is_zero_approx():
 		return
-	current_aim_yaw = atan2(beam_direction.x, beam_direction.y)
-	_sync_turret_mesh_rotation()
+	current_aim_yaw = atan2(beam_direction.x, beam_direction.y) - _get_mount_yaw()
+	_sync_aim_visual()
 	beam_remaining = beam_duration
 	beam_tick_timer = DAMAGE_TICK_INTERVAL
 	target = null
@@ -104,6 +101,8 @@ func _begin_beam(first_target: Node) -> void:
 
 func _update_active_beam(delta: float) -> void:
 	beam_remaining -= delta
+	if shot_feedback:
+		shot_feedback.set_laser_light(beam_duration - beam_remaining, 0.0)
 	beam_tick_timer -= delta
 	while beam_tick_timer <= 0.0 and beam_remaining > 0.0:
 		_damage_beam_tick()
@@ -116,15 +115,17 @@ func _stop_beam(start_cooldown: bool) -> void:
 	beam_tick_timer = 0.0
 	if beam_visual:
 		beam_visual.visible = false
+	if shot_feedback:
+		shot_feedback.reset_motion()
 	if start_cooldown:
 		cooldown = effective_beam_cooldown
 
 func _damage_beam_tick() -> void:
-	if beam_direction.is_zero_approx() or not turret_config:
+	if not turret_config:
 		return
 	var origin := get_shot_origin()
 	var length := turret_config.attack_range
-	var end := origin + Vector3(beam_direction.x, 0, beam_direction.y) * length
+	var end := origin + _get_beam_world_direction() * length
 	var tick_damage := effective_damage * DAMAGE_TICK_INTERVAL
 	if is_instance_valid(GameManager.mass_combat):
 		GameManager.mass_combat.damage_line(origin, end, beam_half_width, tick_damage, true)
@@ -154,28 +155,33 @@ func _set_beam_visible(value: bool) -> void:
 	if not beam_visual or not turret_config:
 		return
 	beam_visual.visible = value
+	if shot_feedback:
+		shot_feedback.set_laser_light(0.0 if value else -1.0, 0.0)
 	_set_beam_length(turret_config.attack_range)
 
 func _set_beam_length(length: float) -> void:
 	if not beam_visual:
 		return
-	beam_visual.global_rotation = Vector3(0, current_aim_yaw, 0)
-	beam_visual.global_position = get_shot_origin() + Vector3(beam_direction.x, 0, beam_direction.y) * length * 0.5
+	beam_visual.global_rotation = Vector3(0, current_aim_yaw + _get_mount_yaw(), 0)
+	beam_visual.global_position = get_shot_origin() + _get_beam_world_direction() * length * 0.5
 	beam_visual.scale = Vector3(1.0, 1.0, length)
 
-func _sync_turret_mesh_rotation() -> void:
-	_sync_aim_visual()
+func _get_beam_world_direction() -> Vector3:
+	var yaw := current_aim_yaw + _get_mount_yaw()
+	return Vector3(sin(yaw), 0.0, cos(yaw))
+
+func _sync_aim_visual() -> void:
+	super._sync_aim_visual()
 	if beam_remaining > 0.0 and beam_visual:
-		beam_visual.rotation.y = current_aim_yaw
+		_set_beam_length(beam_visual.scale.z)
 
 
 func _fire_mass(target_position: Vector3) -> void:
 	var offset := target_position - get_shot_origin()
-	beam_direction = Vector2(offset.x, offset.z).normalized()
-	current_aim_yaw = atan2(beam_direction.x, beam_direction.y)
+	current_aim_yaw = atan2(offset.x, offset.z) - _get_mount_yaw()
 	beam_remaining = beam_duration
 	beam_tick_timer = DAMAGE_TICK_INTERVAL
 	mass_target = -1
-	_sync_turret_mesh_rotation()
+	_sync_aim_visual()
 	_set_beam_visible(true)
 	_damage_beam_tick()

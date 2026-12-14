@@ -1,14 +1,15 @@
 extends Node3D
 class_name TurretAimGizmo
 
+const AIM_RETICLE: Texture2D = preload("res://src/assets/UI/PreparationIcons/turret_reticle.svg")
 const CONE_SEGMENTS: int = 48
-const HANDLE_RADIUS: float = 8.0
+const HANDLE_RADIUS: float = 24.0
 const HEIGHT_OFFSET: float = 2.0
 
 var selected_turret: DefenseBlaster = null
 var cone_visual: MeshInstance3D = null
 var line_visual: MeshInstance3D = null
-var handle_visual: MeshInstance3D = null
+var handle_visual: Sprite3D = null
 var cone_mesh: ImmediateMesh = null
 var line_mesh: ImmediateMesh = null
 var cone_material: StandardMaterial3D = null
@@ -65,7 +66,7 @@ func _sync_from_turret() -> void:
 	if handle_visual:
 		handle_visual.position = Vector3(0.0, 0.25, selected_turret.get_handle_distance())
 
-	var action_range: float = selected_turret.turret_config.attack_range
+	var action_range: float = selected_turret.effective_attack_range
 	var action_angle: float = selected_turret.get_cone_angle()
 	if not is_equal_approx(_last_cone_angle, action_angle) or not is_equal_approx(_last_range, action_range):
 		_last_cone_angle = action_angle
@@ -76,7 +77,7 @@ func _create_visuals() -> void:
 	cone_material = StandardMaterial3D.new()
 	cone_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	cone_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	cone_material.albedo_color = Color(0.2, 0.72, 1.0, 0.14)
+	cone_material.albedo_color = Color(0.04, 0.89, 1.0, 0.18)
 	cone_material.no_depth_test = true
 	cone_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	cone_material.emission_enabled = false
@@ -85,7 +86,7 @@ func _create_visuals() -> void:
 	line_material = StandardMaterial3D.new()
 	line_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	line_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	line_material.albedo_color = Color(0.35, 0.85, 1.0, 0.9)
+	line_material.albedo_color = Color(0.25, 0.97, 1.0, 0.96)
 	line_material.no_depth_test = true
 	line_material.emission_enabled = false
 	line_material.render_priority = 81
@@ -104,23 +105,13 @@ func _create_visuals() -> void:
 	line_visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(line_visual)
 
-	var handle_mesh := SphereMesh.new()
-	handle_mesh.radius = HANDLE_RADIUS * 0.55
-	handle_mesh.height = HANDLE_RADIUS * 1.1
-	handle_mesh.radial_segments = 16
-	handle_mesh.rings = 8
-	var handle_material := StandardMaterial3D.new()
-	handle_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	handle_material.albedo_color = Color(0.95, 0.95, 0.95, 0.95)
-	handle_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	handle_material.no_depth_test = true
-	handle_material.emission_enabled = false
-	handle_material.render_priority = 82
-	handle_mesh.material = handle_material
-	handle_visual = MeshInstance3D.new()
+	handle_visual = Sprite3D.new()
 	handle_visual.name = "AimHandle"
-	handle_visual.mesh = handle_mesh
-	handle_visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	handle_visual.texture = AIM_RETICLE
+	handle_visual.pixel_size = 0.8
+	handle_visual.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	handle_visual.no_depth_test = true
+	handle_visual.render_priority = 83
 	add_child(handle_visual)
 
 func _rebuild_geometry(action_range: float, action_angle: float) -> void:

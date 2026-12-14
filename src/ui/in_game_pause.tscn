@@ -2,6 +2,14 @@
 
 [ext_resource type="Script" path="res://src/ui/in_game_pause.gd" id="1_script"]
 
+[ext_resource type="Texture2D" path="res://src/ui/orbital/pause.svg" id="art_pause"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/play.svg" id="art_play"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/settings.svg" id="art_settings"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/upgrades.svg" id="art_upgrades"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/reset.svg" id="art_reset"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/clear.svg" id="art_clear"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/danger.svg" id="art_danger"]
+
 [node name="InGamePause" type="Control"]
 process_mode = 3
 layout_mode = 3
@@ -19,7 +27,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.0431373, 0.0588235, 0.0980392, 0.82)
+color = Color(0.005, 0.02, 0.065, 0.80)
 
 [node name="PanelContainer" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -28,10 +36,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -220.0
-offset_top = -180.0
-offset_right = 220.0
-offset_bottom = 180.0
+offset_left = -305
+offset_top = -274
+offset_right = 305
+offset_bottom = 274
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -47,45 +55,68 @@ layout_mode = 2
 theme_override_constants/separation = 20
 alignment = 1
 
+[node name="Badge" type="TextureRect" parent="PanelContainer/MarginContainer/PausePanel"]
+custom_minimum_size = Vector2(54, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("art_pause")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
 [node name="TitleLabel" type="Label" parent="PanelContainer/MarginContainer/PausePanel"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 38
 text = "GAME PAUSED"
 horizontal_alignment = 1
+theme_type_variation = &"Heading"
 
 [node name="Spacer" type="Control" parent="PanelContainer/MarginContainer/PausePanel"]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 
 [node name="ResumeButton" type="Button" parent="PanelContainer/MarginContainer/PausePanel"]
-custom_minimum_size = Vector2(200, 45)
+custom_minimum_size = Vector2(385, 65)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "RESUME"
+theme_type_variation = &"Primary"
+icon = ExtResource("art_play")
+
+[node name="ResetButton" type="Button" parent="PanelContainer/MarginContainer/PausePanel"]
+custom_minimum_size = Vector2(385, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+tooltip_text = "Return to preparation for this level. Credits earned this wave will be lost."
+text = "RESET"
+icon = ExtResource("art_reset")
 
 [node name="OptionsButton" type="Button" parent="PanelContainer/MarginContainer/PausePanel"]
-custom_minimum_size = Vector2(200, 45)
+custom_minimum_size = Vector2(385, 60)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "OPTIONS"
+icon = ExtResource("art_settings")
 
 [node name="QuitButton" type="Button" parent="PanelContainer/MarginContainer/PausePanel"]
-custom_minimum_size = Vector2(200, 45)
+custom_minimum_size = Vector2(385, 56)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "QUIT TO DESKTOP"
+theme_type_variation = &"Alert"
 
 [node name="OptionsPanel" type="VBoxContainer" parent="PanelContainer/MarginContainer"]
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 22
 alignment = 1
 
 [node name="OptionsTitle" type="Label" parent="PanelContainer/MarginContainer/OptionsPanel"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 36
 text = "OPTIONS"
 horizontal_alignment = 1
+theme_type_variation = &"Heading"
 
 [node name="Spacer" type="Control" parent="PanelContainer/MarginContainer/OptionsPanel"]
 custom_minimum_size = Vector2(0, 10)
@@ -93,12 +124,13 @@ layout_mode = 2
 
 [node name="VolumeLabel" type="Label" parent="PanelContainer/MarginContainer/OptionsPanel"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 21
 text = "Master Volume"
 horizontal_alignment = 1
+theme_type_variation = &"Eyebrow"
 
 [node name="VolumeSlider" type="HSlider" parent="PanelContainer/MarginContainer/OptionsPanel"]
-custom_minimum_size = Vector2(240, 20)
+custom_minimum_size = Vector2(390, 40)
 layout_mode = 2
 size_flags_horizontal = 4
 max_value = 1.0
@@ -115,7 +147,8 @@ custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 
 [node name="BackButton" type="Button" parent="PanelContainer/MarginContainer/OptionsPanel"]
-custom_minimum_size = Vector2(200, 45)
+custom_minimum_size = Vector2(385, 60)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "BACK"
+theme_type_variation = &"Primary"

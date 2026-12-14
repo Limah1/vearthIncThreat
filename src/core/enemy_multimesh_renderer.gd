@@ -5,6 +5,9 @@ class_name EnemyMultiMeshRenderer
 @export var enemy_world: EnemyWorld
 @export var use_gpu_transforms: bool = true
 @export var gpu_combat: EnemyGPUCombat
+var cpu_combat: EnemyCombat
+const LARVA_SHADER := preload("res://src/assets/shaders/ivory_larva.gdshader")
+const HIT_OVERLAY := preload("res://src/assets/shaders/batched_enemy_hit.tres")
 @export var render_bounds := AABB(Vector3(-4096, -512, -4096), Vector3(8192, 1024, 8192))
 
 class VisualBatch:
@@ -66,10 +69,20 @@ func update_visuals() -> void:
 		var archetype := enemy_world.archetype_indices[slot]
 		var position_3d := enemy_world.positions[slot]
 		var angle := enemy_world.headings[slot]
+		var hit := false
+		if cpu_combat:
+			var age := cpu_combat.simulation_time - enemy_world.hit_times[slot]
+			hit = age >= 0.0 and age < 0.5
 		for batch: VisualBatch in _by_archetype[archetype]:
 			_ensure_capacity(batch, batch.count + 1)
 			var transform := Transform3D(enemy_basis(angle, enemy_world.get_archetype(archetype).tumble_visual), position_3d) * batch.local_transform
-			write_transform(batch.buffer, batch.count * 12, transform)
+			var offset := batch.count * (16 if cpu_combat else 12)
+			write_transform(batch.buffer, offset, transform)
+			if cpu_combat:
+				batch.buffer[offset + 12] = 1.8 if hit else 1.0
+				batch.buffer[offset + 13] = 0.04 if hit else 1.0
+				batch.buffer[offset + 14] = 0.04 if hit else 1.0
+				batch.buffer[offset + 15] = 1.0
 			batch.count += 1
 	for batch in batches:
 		var mm := batch.mesh_instance.multimesh
@@ -105,8 +118,13 @@ func _update_gpu_visuals() -> void:
 			RenderingServer.call_on_render_thread(gpu_combat.backend.render.bind(dispatches, gpu_combat.epoch))
 			return
 		# Packed world arrays go directly to SSBOs; no GDScript loop packing transforms/poses.
+		var headings := enemy_world.headings.to_byte_array()
+		var clock := 0.0
+		if cpu_combat:
+			headings.append_array(enemy_world.hit_times.to_byte_array())
+			clock = cpu_combat.simulation_time
 		RenderingServer.call_on_render_thread(_gpu.dispatch.bind(dispatches,
-			enemy_world.positions.to_byte_array(), enemy_world.headings.to_byte_array()))
+			enemy_world.positions.to_byte_array(), headings, clock))
 
 
 func _sync_prototypes() -> void:
@@ -138,7 +156,7 @@ func _collect(node: Node, parent_transform: Transform3D, group: Array[VisualBatc
 		batch.local_transform = local
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = gpu_combat != null
+		mm.use_colors = gpu_combat != null or cpu_combat != null
 		mm.mesh = node.mesh.duplicate() as Mesh
 		for surface in range(mm.mesh.get_surface_count()):
 			var override_material: Material = node.get_surface_override_material(surface)
@@ -150,6 +168,10 @@ func _collect(node: Node, parent_transform: Transform3D, group: Array[VisualBatc
 		batch.mesh_instance = MultiMeshInstance3D.new()
 		batch.mesh_instance.multimesh = mm
 		batch.mesh_instance.material_override = _colored_material(node.material_override) if mm.use_colors else node.material_override
+		# Larvae already handle the red tint in their own deformation shader.
+		var shader_material := node.material_override as ShaderMaterial
+		if mm.use_colors and (not shader_material or shader_material.shader != LARVA_SHADER):
+			batch.mesh_instance.material_overlay = HIT_OVERLAY
 		batch.mesh_instance.cast_shadow = node.cast_shadow
 		add_child(batch.mesh_instance)
 		batches.append(batch)
@@ -172,7 +194,7 @@ func _ensure_capacity(batch: VisualBatch, required: int) -> void:
 		return
 	var allocation := maxi(required, maxi(64, mm.instance_count * 2))
 	mm.instance_count = allocation
-	batch.buffer.resize(allocation * 12)
+	batch.buffer.resize(allocation * (16 if mm.use_colors else 12))
 
 
 static func write_transform(buffer: PackedFloat32Array, offset: int, transform: Transform3D) -> void:

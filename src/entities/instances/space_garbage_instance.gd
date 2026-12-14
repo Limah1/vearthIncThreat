@@ -139,13 +139,7 @@ func take_damage(amount: float) -> void:
 		return
 	slowdown_timer = 0.4
 	hp -= amount
-
-	var damage_text = str(int(round(amount)))
-	if is_quality:
-		damage_text += " HQ"
-	var popup_color = Color(1.0, 0.85, 0.0) if is_quality else Color(1.0, 1.0, 1.0)
-	GameManager.spawn_popup_3d(damage_text, popup_color, global_position)
-
+	GameManager.combat_feedback.enemy_hit(global_position, hp <= 0.0)
 	if hp <= 0.0:
 		die()
 
@@ -205,7 +199,7 @@ func die() -> void:
 
 func _on_death() -> void:
 	if killed_by_player:
-		GameManager.add_credits_delayed(current_value, global_position)
+		GameManager.add_credits(current_value)
 		GameManager.register_eliminated_threat()
 
 		# Roll de chance de debris

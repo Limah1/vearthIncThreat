@@ -6,10 +6,11 @@
 [resource]
 script = ExtResource("2_script")
 upgrade_id = "DA_BarrierQTD_T0"
-upgrade_name = "Barriers T0"
-description = "Unlocks one additional barrier per rank, up to four."
+upgrade_name = "Barriers"
+description = "Adds one barrier with a turret mount per rank."
 icon = ExtResource("1_icon")
 category = "BarrierAmount"
-base_cost = 200.0
-max_level = 4
+base_cost = 100.0
+max_level = 3
+rank_costs = PackedFloat32Array(100, 220, 420)
 value_increment = 1.0

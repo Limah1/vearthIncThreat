@@ -14,9 +14,13 @@ const MAX_TURRET_RADIUS: float = 7.0
 const TURRET_SLOT_CLICK_RADIUS: float = 12.0
 const TURRET_SLOT_OFFSETS: Array[Vector2] = [Vector2(-12.0, 0.0), Vector2(12.0, 0.0)]
 const PLAYFIELD_Y: float = 0.0
+const HULL_PAINT := preload("res://src/assets/3d/orbita/orbital_paint.tres")
 const WRECK_COLOR := Color(0.34, 0.34, 0.34)
 
 @export var barrier_config: BarrierConfig
+@export var visual_reference_size := Vector2(90, 190)
+@export var hull_tint := Color.WHITE
+@export var turret_visual_scale: float = 1.0
 @export var visual_3d_scene: PackedScene
 @export var turret_scene: PackedScene
 
@@ -123,7 +127,7 @@ func _apply_visual_config() -> void:
 	var mounts := visual_3d.get_node_or_null("MountSpots") as Node3D
 	if model and mounts:
 		var size := barrier_config.size
-		model.scale = Vector3(size.x / 90.0, barrier_config.depth / 8.0, size.y / 190.0)
+		model.scale = Vector3(size.x / visual_reference_size.x, barrier_config.depth / 8.0, size.y / visual_reference_size.y)
 		mounts.scale = Vector3(model.scale.x, 1.0, model.scale.z)
 	if model:
 		for part in model.find_children("*", "MeshInstance3D", true, false):
@@ -193,15 +197,20 @@ func _apply_preview_visual() -> void:
 	var model := visual_3d.get_node_or_null("Model")
 	if not model:
 		return
-	var overlay: StandardMaterial3D = null
+	var overlay: StandardMaterial3D = HULL_PAINT
 	if previewing:
-		overlay = StandardMaterial3D.new()
-		overlay.albedo_color = Color(0.45, 0.48, 0.52, 0.55)
+		overlay = HULL_PAINT.duplicate() as StandardMaterial3D
+		overlay.albedo_color = Color(0.65, 0.9, 1.0, 0.65)
 		overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	elif hp <= max_hp * 0.5:
+	elif hp <= 0.0:
 		overlay = StandardMaterial3D.new()
-		overlay.albedo_color = WRECK_COLOR if hp <= 0.0 else Color(0.31, 0.25, 0.21)
-		overlay.roughness = 0.9
+		overlay.albedo_color = WRECK_COLOR
+	elif hp <= max_hp * 0.5:
+		overlay = HULL_PAINT.duplicate() as StandardMaterial3D
+		overlay.albedo_color = Color(0.76, 0.55, 0.47)
+	elif hull_tint != Color.WHITE:
+		overlay = HULL_PAINT.duplicate() as StandardMaterial3D
+		overlay.albedo_color = hull_tint
 	for part in model.find_children("*", "MeshInstance3D", true, false):
 		(part as MeshInstance3D).material_override = overlay
 
@@ -293,6 +302,9 @@ func clear_turrets() -> void:
 
 func get_world_position_for_local_offset(local_offset: Vector2) -> Vector2:
 	return global_position + local_offset.rotated(-world_yaw)
+
+func get_turret_aim_yaw() -> float:
+	return 0.0
 
 func get_mount_slot_offset(slot_index: int) -> Vector2:
 	if slot_index < 0 or slot_index >= mount_slot_offsets.size():
@@ -392,7 +404,7 @@ func _apply_damage(amount: float) -> void:
 	if hp <= 0.0 or (previous_hp > max_hp * 0.5 and hp <= max_hp * 0.5):
 		_apply_preview_visual()
 	health_changed.emit(hp, max_hp)
-	GameManager.spawn_popup_3d("-" + str(int(round(amount))), Color(0.45, 0.85, 1.0), get_world_position())
+	GameManager.combat_feedback.pulse(get_world_position(), Color("ff7355"), 28.0, 0.22)
 
 func restore_defense() -> void:
 	if not unlocked or not placed:
@@ -415,6 +427,30 @@ func contains_collision(hit_position: Vector3, impact_radius: float = 0.0) -> bo
 	if point.distance_squared_to(closest) > impact_radius * impact_radius:
 		return false
 	return true
+
+## First contact of a moving disc with the hull. 1.0 leaves the path unchanged.
+func sweep_circle_fraction(start: Vector2, end: Vector2, radius: float) -> float:
+	if not active or not barrier_config:
+		return 1.0
+	var origin := (start - global_position).rotated(world_yaw)
+	var motion := (end - start).rotated(world_yaw)
+	var half_size := barrier_config.size * 0.5
+	if origin.distance_squared_to(origin.clamp(-half_size, half_size)) <= radius * radius:
+		return 0.0
+	var first := 1.0
+	# Each face is offset by the disc radius. Quarter circles join the faces.
+	for axis in range(2):
+		if is_zero_approx(motion[axis]):
+			continue
+		var plane: float = -signf(motion[axis]) * (half_size[axis] + radius)
+		var t: float = (plane - origin[axis]) / motion[axis]
+		if t >= 0.0 and t < first and absf(origin[1 - axis] + t * motion[1 - axis]) <= half_size[1 - axis]:
+			first = t
+	for corner: Vector2 in [half_size, -half_size, Vector2(half_size.x, -half_size.y), Vector2(-half_size.x, half_size.y)]:
+		var hit := Geometry2D.segment_intersects_circle(origin, origin + motion, corner, radius)
+		if hit >= 0.0:
+			first = minf(first, hit)
+	return first
 
 func try_handle_collision(
 	hit_position: Vector3,

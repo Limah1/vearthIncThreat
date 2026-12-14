@@ -58,11 +58,15 @@ Visual Feedback de dano:
 
 Durante a preparação, o jogador coloca uma nave em duas células livres. Selecionar uma nave posicionada mostra o contorno branco de sua rota, sem setas. **MOVE** permite reposicioná-la. Durante o reposicionamento, o contorno acompanha a peça em branco quando a rota está livre, e **A/D** gira a nave e a rota em passos de 90°.
 
-A patrulha faz uma volta quadrada de **6 × 6 células**. A célula de colocação da nave fica no meio de um dos lados e serve de âncora para a rota. A nave fica alinhada a esse lado, com a proa no sentido da marcha. Inverter o sentido mantém o centro da nave e o contorno na mesma posição.
+A patrulha usa um percurso retangular de **3 × 7 células** por padrão. A posição de colocação da nave ancora o lado mais próximo do retângulo. A nave se alinha a esse lado com a proa no sentido da marcha. Inverter o sentido mantém o centro da nave e o contorno na mesma posição.
+
+Com a nave selecionada, o jogador arrasta as três alças para ampliar as laterais ou ajustar a profundidade em passos de uma célula. O lado de partida permanece ancorado. Ao soltar uma alça, um ajuste válido é salvo no layout. Se o ajuste atingir uma célula bloqueada, o percurso volta às dimensões anteriores e o painel informa o bloqueio.
 
 **PATRULHA** abre uma faixa de ícones ao lado de **MOVE**. **↻** escolhe o sentido horário, **↺** escolhe o anti-horário e **■** mantém a nave estacionária. A escolha de sentido desenha setas sobre o percurso. **✓** confirma e grava o modo no layout junto com a posição e a orientação de colocação.
 
-A validação considera as células que o casco ocupa ao avançar e girar. Se ele tocar a área reservada ao planeta, outra peça ou sair do grid, o contorno fica vermelho durante o posicionamento e na prévia de patrulha e o painel informa o primeiro bloqueio. Confirmar nessas condições mantém a nave estacionária na posição de colocação.
+A validação do percurso considera as células da rota, os limites da grade, a área reservada ao planeta e as células ocupadas por outras peças. O painel informa o primeiro bloqueio. Se outro bloqueio impedir a confirmação do modo de patrulha, o painel informa o motivo e mantém a edição aberta. Ao concluir o reposicionamento de uma nave cuja rota ficou bloqueada, a nave assume o modo estacionário na nova posição.
+
+**Prioridade entre patrulhas.** Uma rota confirmada reserva as células do seu trajeto para a nave que a confirmou. Se o jogador confirmar outra patrulha que compartilhe uma dessas células, a primeira rota é preservada e a outra nave fica estacionária. Ao carregar um layout antigo com rotas sobrepostas, a primeira nave na ordem do layout mantém a rota e as seguintes que entrarem em conflito ficam estacionárias.
 
 A nave só começa a patrulhar após **Start Wave**. Ela repete o ciclo no sentido confirmado e leva suas torretas montadas. Se um trecho ficar bloqueado durante a onda, a nave para na última posição válida.
 
@@ -107,28 +111,28 @@ A meta inicial de balanceamento é completar a progressão em cerca de 30 minuto
 
 Os preços são por compra. Quando há um pré-requisito especificado, o design exige pelo menos um rank do nó indicado. A [configuração atual da árvore principal](../../src/resources/skill_trees/MainSkillTreeConfig.tres) lista somente **Turret Damage**. Os demais recursos ficam na [pasta de upgrades](../../src/resources/upgrades).
 
-| Elemento afetado | Nó | ID persistente | Custos em créditos | Efeito | Pré-requisito no design |
-| --- | --- | --- | ---: | --- | --- |
-| Anel do jogador | Ring Damage | `DA_ClickDamage_T0` | 100 / 330 / 690 | +1 de dano por rank nos ataques manuais e automáticos do anel. | Disponível no início |
-| Anel do jogador | Ring Speed | `DA_ClickSpeed_T0` | 90 / 150 / 220 | +10% de frequência do anel automático por rank, com efeito composto | Ring Damage |
-| Anel do jogador | Ring Radius | `DA_ClickRadius_T0` | 90 / 140 / 190 | +3 de raio por rank nos ataques manuais e automáticos do anel. | Ring Damage |
-| Anel do jogador | Click Damage x3 | `DA_ClickDamage_T1` | 5 | Triplica o dano base do anel manual e automático. | A definir |
-| Anel do jogador | Click Damage x3 | `DA_ClickDamage_T2` | 20 | Triplica o dano base do anel manual e automático. | A definir |
-| Anel do jogador | Auto Clicker | `DA_ClickSpeed_T1` | 7 | +5% de frequência do anel automático. | A definir |
-| Anel do jogador | Click Radius | `DA_ClickRadius_T1` | 7 | +20% no raio segundo o recurso. O código soma 0,2 unidade ao raio. | A definir |
-| Anel do jogador | Click Radius | `DA_ClickRadius_T2` | 18 | +20% no raio segundo o recurso. O código soma 0,2 unidade ao raio. | A definir |
-| Defense Blaster | Defense Blaster Attack Speed | `DA_DefenseBlasterAttackSpeed` | 80 / 130 / 210 | +10% de cadência por rank, com efeito composto | Disponível no início |
-| Defense Blaster | Turret Damage | `DA_DefenseBlasterDamage` | 130 / 320 / 550 | +1 de dano por projétil da Defense Blaster por rank | Defense Blaster Attack Speed |
-| Torreta laser | Laser Turret | `DA_UnlockLaserTurret` | 190 | Libera uma torreta laser | Disponível no início |
-| Torreta laser | Laser Cooldown Reduction | `DA_LaserCooldownReduction` | 85 / 135 / 190 | Reduz a recarga de 10 s em 1 s por rank | Laser Turret |
-| Torreta laser | Laser Damage | `DA_LaserDamage` | 150 | Eleva o dano do laser de 10 para 15 por segundo | Laser Turret |
-| Torreta de bombas | Turret Miner | `DA_UnlockTurretMiner` | 200 | Libera duas torretas de bombas | Disponível no início |
-| Torreta de bombas | Mine Radius | `DA_MinerRadius` | 120 / 150 | +10 de raio de explosão por rank, até 30 | Turret Miner |
-| Terra | Planet HP | `DA_PlanetHP_T0` | 70 / 110 / 170 | +5 HP máximos da Terra por rank | Disponível no início |
-| Terra | Planet Fortification | `DA_PlanetHP_T1` | 180 / 270 | +15 HP máximos da Terra por rank | Planet HP |
-| Barreiras posicionáveis | Barriers T0 | `DA_BarrierQTD_T0` | 200 × 4 | +1 barreira disponível por rank, até 4, conforme o recurso. | A definir |
-| Barreiras posicionáveis | Barriers T1 | `DA_BarrierQtd_T1` | 80 × 4 | +1 barreira disponível por rank, até 4, conforme o recurso. | A definir |
-| Naves aliadas posicionáveis | Ally Ships | `DA_AllyShipsQtd_T0` | 300 | Libera 2 naves aliadas conforme o recurso. | A definir |
+| Elemento afetado            | Nó                           | ID persistente                 | Custos em créditos | Efeito                                                              | Pré-requisito no design      |
+| --------------------------- | ---------------------------- | ------------------------------ | -----------------: | ------------------------------------------------------------------- | ---------------------------- |
+| Anel do jogador             | Ring Damage                  | `DA_ClickDamage_T0`            |    100 / 330 / 690 | +1 de dano por rank nos ataques manuais e automáticos do anel.      | Disponível no início         |
+| Anel do jogador             | Ring Speed                   | `DA_ClickSpeed_T0`             |     90 / 150 / 220 | +10% de frequência do anel automático por rank, com efeito composto | Ring Damage                  |
+| Anel do jogador             | Ring Radius                  | `DA_ClickRadius_T0`            |     90 / 140 / 190 | +3 de raio por rank nos ataques manuais e automáticos do anel.      | Ring Damage                  |
+| Anel do jogador             | Click Damage x3              | `DA_ClickDamage_T1`            |                  5 | Triplica o dano base do anel manual e automático.                   | A definir                    |
+| Anel do jogador             | Click Damage x3              | `DA_ClickDamage_T2`            |                 20 | Triplica o dano base do anel manual e automático.                   | A definir                    |
+| Anel do jogador             | Auto Clicker                 | `DA_ClickSpeed_T1`             |                  7 | +5% de frequência do anel automático.                               | A definir                    |
+| Anel do jogador             | Click Radius                 | `DA_ClickRadius_T1`            |                  7 | +20% no raio segundo o recurso. O código soma 0,2 unidade ao raio.  | A definir                    |
+| Anel do jogador             | Click Radius                 | `DA_ClickRadius_T2`            |                 18 | +20% no raio segundo o recurso. O código soma 0,2 unidade ao raio.  | A definir                    |
+| Defense Blaster             | Defense Blaster Attack Speed | `DA_DefenseBlasterAttackSpeed_T0` |               80 / | +10% de cadência por rank, com efeito composto                      | Disponível no início         |
+| Defense Blaster             | Turret Damage                | `DA_DefenseBlasterDamage_T0`   |       80/ 150/ 220 | +1 de dano por projétil da Defense Blaster por rank                 | Defense Blaster Attack Speed |
+| Torreta laser               | Laser Turret                 | `DA_UnlockLaserTurret_T0`         |                190 | Libera uma torreta laser                                            | Disponível no início         |
+| Torreta laser               | Laser Cooldown Reduction     | `DA_LaserCooldownReduction_T0`    |     85 / 135 / 190 | Reduz a recarga de 10 s em 1 s por rank                             | Laser Turret                 |
+| Torreta laser               | Laser Damage                 | `DA_LaserDamage_T0`               |                150 | Eleva o dano do laser de 10 para 15 por segundo                     | Laser Turret                 |
+| Torreta de bombas           | Turret Miner                 | `DA_UnlockTurretMiner_T0`         |                200 | Libera duas torretas de bombas                                      | Disponível no início         |
+| Torreta de bombas           | Mine Radius                  | `DA_MinerRadius_T0`               |          120 / 150 | +10 de raio de explosão por rank, até 30                            | Turret Miner                 |
+| Terra                       | Planet HP                    | `DA_PlanetHP_T0`               |     70 / 110 / 170 | +5 HP máximos da Terra por rank                                     | Disponível no início         |
+| Terra                       | Planet Fortification         | `DA_PlanetHP_T1`               |          180 / 270 | +15 HP máximos da Terra por rank                                    | Planet HP                    |
+| Barreiras posicionáveis     | Barriers T0                  | `DA_BarrierQTD_T0`             |            200 × 4 | +1 barreira disponível por rank, até 4, conforme o recurso.         | A definir                    |
+| Barreiras posicionáveis     | Barriers T1                  | `DA_BarrierQtd_T1`             |             80 × 4 | +1 barreira disponível por rank, até 4, conforme o recurso.         | A definir                    |
+| Naves aliadas posicionáveis | Ally Ships                   | `DA_AllyShipsQtd_T0`           |                300 | Libera 2 naves aliadas conforme o recurso.                          | A definir                    |
 
 Na preparação, os desbloqueios de laser e bombas controlam a disponibilidade das respectivas torretas. As barreiras e naves disponíveis vêm das instâncias do mapa. Os recursos de quantidade de barreiras e naves descrevem aumentos de disponibilidade, mas a preparação ainda não usa essas categorias.
 
@@ -138,7 +142,8 @@ Na preparação, os desbloqueios de laser e bombas controlam a disponibilidade d
 | Sistema | Comportamento esperado |
 | --- | --- |
 | Grade | Uma nave ou barreira ocupa as células correspondentes ao seu tamanho e à sua orientação. O jogador pode mudar sua rotação ao reposicioná-la. |
-| Patrulha de naves | Selecionar uma nave exibe o contorno branco. Reposicionar e girar a nave desloca e gira o mesmo quadrado. A seleção de sentido inverte as setas e a proa sem deslocar o centro da nave. Um percurso bloqueado fica vermelho e, se confirmado, a nave permanece estacionária. |
+| Patrulha de naves | Selecionar uma nave exibe o contorno branco. Reposicionar e girar a nave desloca e gira o mesmo retângulo. A seleção de sentido inverte as setas e a proa sem deslocar o centro da nave. As três alças ajustam o retângulo em passos de uma célula. Um ajuste bloqueado restaura as dimensões anteriores. |
+| Prioridade de patrulha | Ao confirmar uma segunda rota que compartilha uma célula com uma rota já confirmada, a primeira nave mantém sua patrulha e a segunda fica estacionária. Ao carregar um layout antigo com sobreposição, prevalece a primeira nave na ordem do layout. |
 | Slots e orientação | A torreta só pode ser colocada em um slot. Após a colocação, o cone permite escolher sua direção. |
 | Início da onda | A onda começa após a ação **Start Wave**. |
 | Torreta simples | Um projétil que acerta um inimigo aplica 1 de dano antes de upgrades. |

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Texture2D" path="res://src/assets/UI/PreparationIcons/barrier.svg" id="1_icon"]
+[ext_resource type="Script" path="res://src/resources/upgrade_data.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+upgrade_id = "DA_RotBarrier_T0"
+upgrade_name = "Rotating Barrier"
+description = "Unlocks one rotating barrier with four turret mounts."
+icon = ExtResource("1_icon")
+category = "RotatingBarrierAmount"
+base_cost = 850.0
+max_level = 1
+rank_costs = PackedFloat32Array(850)
+value_increment = 1.0

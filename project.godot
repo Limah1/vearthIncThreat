@@ -32,6 +32,10 @@ window/vsync/vsync_mode=0
 
 enabled=PackedStringArray("res://addons/skill_tree_designer/plugin.cfg", "res://addons/balance_editor/plugin.cfg", "res://addons/godex/plugin.cfg")
 
+[gui]
+
+theme/custom="res://src/ui/orbital/orbital.tres"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

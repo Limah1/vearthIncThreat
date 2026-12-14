@@ -28,6 +28,8 @@ random_seed = 101
 [node name="Status" type="Label" parent="CanvasLayer"]
 offset_left = 32.0
 offset_top = 32.0
-offset_right = 1000.0
-offset_bottom = 600.0
-theme_override_font_sizes/font_size = 26
+offset_right = 32.0
+offset_bottom = 32.0
+theme_override_font_sizes/font_size = 20
+theme_type_variation = &"Readout"
+mouse_filter = 2

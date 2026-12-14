@@ -2,70 +2,44 @@
 extends Control
 class_name HUD
 
-@onready var credits_label: Label = $MarginContainer/VBoxContainer/BottomRow/BarsContainer/CreditsLabel
+@onready var hp_bar: ProgressBar = $HealthBar
+@onready var hp_label: Label = $HealthBar/Label
 @onready var fps_label: Label = $FPSLabel
-@onready var spawn_label: Label = $SpawnLabel
-
-@onready var hp_bar: ProgressBar = $MarginContainer/VBoxContainer/BottomRow/BarsContainer/HPBar
-@onready var shield_bar: ProgressBar = $MarginContainer/VBoxContainer/BottomRow/BarsContainer/ShieldBar
 
 var planet: PlayerPlanet
-var spawner: Spawner
+var _refresh_in := 0.0
+
 
 func _ready() -> void:
-	# Connect GameManager signals
-	var game_mgr = get_node("/root/GameManager")
-	game_mgr.state_changed.connect(_on_state_changed)
-	_on_state_changed(game_mgr.current_state)
-	game_mgr.credits_changed.connect(_on_credits_changed)
-	
-	# Initial UI state
-	_on_credits_changed(game_mgr.run_credits, game_mgr.lifetime_credits)
-	
-	# Find player planet
-	planet = GameManager.get_player_planet() as PlayerPlanet
-	spawner = get_tree().get_first_node_in_group("spawner") as Spawner
+	GameManager.state_changed.connect(_on_state_changed)
+	_on_state_changed(GameManager.current_state)
+
 
 func _on_state_changed(state: int) -> void:
 	visible = state == GameManager.GameState.PLAYING
 	set_process(visible)
+	set_process_unhandled_key_input(visible)
+	_refresh_in = 0.0
 
-func _process(_delta: float) -> void:
-	# Update FPS
-	if is_instance_valid(fps_label):
-		fps_label.text = "FPS: " + str(Engine.get_frames_per_second())
-	if is_instance_valid(spawn_label):
-		if not is_instance_valid(spawner):
-			spawner = get_tree().get_first_node_in_group("spawner") as Spawner
-		if is_instance_valid(spawner):
-			var game_mgr = get_node("/root/GameManager")
-			var total: int = spawner.get_spawn_total()
-			if game_mgr.is_current_level_complete():
-				spawn_label.text = "LEVEL COMPLETE — ELIMINATED: %d/%d" % [
-					game_mgr.eliminated_threats,
-					total
-				]
-			else:
-				spawn_label.text = "SPAWNED: %d/%d | ELIMINATED: %d/%d" % [
-					spawner.get_spawned_actor_count(),
-					total,
-					game_mgr.eliminated_threats,
-					total
-				]
 
-	# Periodically update planet health and shield bars
-	if planet and is_instance_valid(planet):
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F:
+		fps_label.visible = not fps_label.visible
+		_refresh_in = 0.0
+		get_viewport().set_input_as_handled()
+
+
+func _process(delta: float) -> void:
+	_refresh_in -= delta
+	if _refresh_in > 0.0:
+		return
+	_refresh_in = 0.1
+	if fps_label.visible:
+		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
+	if not is_instance_valid(planet):
+		planet = GameManager.get_player_planet() as PlayerPlanet
+	if is_instance_valid(planet):
 		hp_bar.max_value = planet.max_hp
 		hp_bar.value = planet.hp
-		hp_bar.get_node("Label").text = "HP: %d/%d" % [int(planet.hp), int(planet.max_hp)]
-
-		shield_bar.max_value = planet.max_shield
-		shield_bar.value = planet.shield
-		shield_bar.get_node("Label").text = "SHIELD: %d/%d" % [int(planet.shield), int(planet.max_shield)]
-		shield_bar.visible = planet.max_shield > 0.0
-	else:
-		# Search again if it was added late
-		planet = GameManager.get_player_planet() as PlayerPlanet
-
-func _on_credits_changed(run_credits: float, _lifetime_credits: float) -> void:
-	credits_label.text = "CREDITS: $" + str(int(run_credits))
+		hp_bar.theme_type_variation = &"Critical" if hp_bar.ratio <= 0.25 else &""
+		hp_label.text = "HP    %d / %d" % [ceili(planet.hp), int(planet.max_hp)]

@@ -3,9 +3,11 @@ class_name GridCombatController
 
 const GridAllyShipScene: PackedScene = preload("res://src/prototypes/grid_combat/grid_ally_ship.tscn")
 const GridDefenseBlockScene: PackedScene = preload("res://src/prototypes/grid_combat/grid_defense_block.tscn")
+const GridRingScene: PackedScene = preload("res://src/prototypes/grid_combat/grid_ring.tscn")
 const SHIP_ACTION_CYAN := Color("#36e8ee")
 const SHIP_ROUTE_BLOCKED := Color("#ff4967")
 const SHIP_ACTION_INK := Color("#101926")
+const ROUTE_HANDLE_RADIUS := 13.0
 
 const ShipRoute = preload("res://src/prototypes/grid_combat/grid_ship_route.gd")
 const GridLayoutStoreScript = preload("res://src/core/grid_layout_store.gd")
@@ -15,7 +17,8 @@ const DEFAULT_STARTING_DEFENSE_BLOCKS: int = 4
 
 enum ShipMovement { STATIONARY, CLOCKWISE, COUNTERCLOCKWISE }
 enum PlacementMode { IDLE, PLACING }
-enum PlaceableType { ALLY_SHIP, DEFENSE_BLOCK }
+enum PlaceableType { ALLY_SHIP, DEFENSE_BLOCK, RING }
+const PLACEABLE_NAMES := ["ally_ship", "defense_block", "ring"]
 
 signal layout_restored(restored_actor_count: int, restored_turret_count: int)
 
@@ -31,6 +34,7 @@ signal layout_restored(restored_actor_count: int, restored_turret_count: int)
 @onready var inventory_label: Label = $"../CanvasLayer/GridPrototypeUI/TopPanel/Margin/VBox/InventoryLabel"
 @onready var ally_ship_button: Button = $"../CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons/AllyShipButton"
 @onready var defense_block_button: Button = $"../CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons/DefenseBlockButton"
+@onready var ring_button: Button = $"../CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons/RingButton"
 @onready var reset_button: Button = $"../CanvasLayer/GridPrototypeUI/Commands/ResetButton"
 @onready var start_button: Button = $"../CanvasLayer/GridPrototypeUI/Commands/StartButton"
 @onready var return_button: Button = $"../CanvasLayer/GridPrototypeUI/Commands/ReturnButton"
@@ -45,9 +49,11 @@ var placement_mode: PlacementMode = PlacementMode.IDLE
 var selected_placeable_type: PlaceableType = PlaceableType.ALLY_SHIP
 var starting_ally_ships: int = DEFAULT_STARTING_ALLY_SHIPS
 var starting_defense_blocks: int = DEFAULT_STARTING_DEFENSE_BLOCKS
+var starting_rotating_barriers: int = 0
 var minimum_ally_ships_to_start: int = 1
 var ally_ships_remaining: int = DEFAULT_STARTING_ALLY_SHIPS
 var defense_blocks_remaining: int = DEFAULT_STARTING_DEFENSE_BLOCKS
+var rotating_barriers_remaining: int = 0
 var preview_actor: Node = null
 var preview_anchor_cell: Vector2i = Vector2i(-1, -1)
 var preview_orientation: int = 0
@@ -61,6 +67,7 @@ var orientation_by_actor: Dictionary = {}
 var type_by_actor: Dictionary = {}
 var _layout_io_suspended: bool = false
 var ship_movement: Dictionary = {}
+var ship_route_extensions: Dictionary = {}
 var active_ship_routes: Dictionary = {}
 var selected_ship: Barrier
 var pending_movement: ShipMovement = ShipMovement.STATIONARY
@@ -68,12 +75,19 @@ var ship_actions: HBoxContainer
 var move_button: Button
 var patrol_button: Button
 var preview_track: MeshInstance3D
+var confirmed_tracks: Dictionary = {}
+var confirmed_patrol_cells: Dictionary = {}
 var moving_route_mode: int = ShipMovement.STATIONARY
 var last_route_preview_pose := Vector3i(-1, -1, -1)
 var patrol_modes: HBoxContainer
 var move_options: ButtonGroup
 var movement_buttons: Array[Button] = []
 var route_preview: ShipRoute
+var route_overlay: Control
+var dragged_route_side := -1
+var route_drag_origin: Vector3
+var route_drag_extension: Vector3i
+var route_drag_path: Array[Vector2i]
 
 
 func _enter_tree() -> void:
@@ -83,11 +97,18 @@ func _enter_tree() -> void:
 		var level_config := GameManager.get_selected_level_config()
 		active = is_instance_valid(level_config) and level_config.grid_combat_enabled
 		if active:
+			var grid_board := $"../GridBoard" as GridBoard
 			if is_instance_valid(level_config.grid_board_config):
-				var grid_board := $"../GridBoard" as GridBoard
 				grid_board.config = level_config.grid_board_config
+			var expansion := UpgradeManager.grid_expansion_for_level(level_config)
+			if expansion > 0.0:
+				grid_board.config = grid_board.config.expanded(expansion)
 			starting_ally_ships = maxi(level_config.starting_ally_ships, 0)
-			starting_defense_blocks = GameManager.starting_barriers if level_config.use_player_inventory else level_config.starting_defense_blocks
+			starting_defense_blocks = level_config.starting_defense_blocks
+			if level_config.use_player_inventory:
+				starting_ally_ships += int(UpgradeManager.get_total_bonus("AllyShipAmount"))
+				var barrier_bonus := int(UpgradeManager.get_total_bonus("BarrierAmount"))
+				starting_defense_blocks = GameManager.starting_barriers + barrier_bonus
 			minimum_ally_ships_to_start = clampi(
 				level_config.minimum_ally_ships_to_start,
 				0,
@@ -95,6 +116,8 @@ func _enter_tree() -> void:
 			)
 			ally_ships_remaining = starting_ally_ships
 			defense_blocks_remaining = starting_defense_blocks
+			starting_rotating_barriers = int(UpgradeManager.get_total_bonus("RotatingBarrierAmount"))
+			rotating_barriers_remaining = starting_rotating_barriers
 			GameManager.change_state(GameManager.GameState.PREPARATION, false)
 
 func _ready() -> void:
@@ -111,6 +134,7 @@ func _ready() -> void:
 	_build_move_menu()
 	ally_ship_button.pressed.connect(begin_ally_ship_placement)
 	defense_block_button.pressed.connect(begin_defense_block_placement)
+	ring_button.pressed.connect(_begin_placement.bind(PlaceableType.RING))
 	reset_button.pressed.connect(reset_prototype)
 	start_button.pressed.connect(start_wave)
 	return_button.visible = is_instance_valid(level_config) and level_config.level_number <= 0
@@ -176,10 +200,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _handle_input_event(event: InputEvent) -> bool:
+	if GameManager.current_state != GameManager.GameState.PREPARATION:
+		return false
 	# PreparationController owns mouse input while a turret is being positioned
 	# or aimed. The grid controller must not select ships or consume that click.
 	if _is_turret_interaction_active():
 		return false
+	if dragged_route_side >= 0 and event is InputEventMouseMotion:
+		_update_route_drag(event.position)
+		return true
 	if event is InputEventKey:
 		var key_event := event as InputEventKey
 		if key_event.pressed and key_event.keycode == KEY_ESCAPE and is_instance_valid(selected_ship):
@@ -196,12 +225,15 @@ func _handle_input_event(event: InputEvent) -> bool:
 	if not event is InputEventMouseButton:
 		return false
 	var mouse_event := event as InputEventMouseButton
+	if mouse_event.button_index == MOUSE_BUTTON_LEFT and dragged_route_side >= 0:
+		if not mouse_event.pressed:
+			_finish_route_drag(mouse_event.position)
+		return true
 	if not mouse_event.pressed or _pointer_over_move_menu(mouse_event.position):
 		return false
-	# A placed turret owns clicks on its own footprint. This lets the
-	# PreparationController select/configure it before the grid can react.
-	if placement_mode == PlacementMode.IDLE and _is_turret_at_screen_position(mouse_event.position):
-		return false
+	if mouse_event.button_index == MOUSE_BUTTON_LEFT and not _is_pointer_over_ui(mouse_event.position):
+		if _begin_route_drag(mouse_event.position):
+			return true
 	if mouse_event.button_index == MOUSE_BUTTON_RIGHT:
 		_close_move_menu()
 		if placement_mode == PlacementMode.PLACING:
@@ -220,12 +252,15 @@ func _handle_input_event(event: InputEvent) -> bool:
 		return true
 	if _is_pointer_over_ui(mouse_event.position):
 		return false
+	if placement_mode == PlacementMode.IDLE and standard_preparation_controller.try_select_placed_turret(mouse_event.position):
+		_close_move_menu()
+		return true
 	var pointer_world: Vector3 = project_screen_to_world(mouse_event.position)
 	if placement_mode == PlacementMode.PLACING:
 		_commit_preview(board.world_to_cell(pointer_world))
 	else:
 		var actor := board.occupied_cells.get(board.world_to_cell(pointer_world)) as Node
-		if is_instance_valid(actor) and type_by_actor.get(actor) == PlaceableType.ALLY_SHIP:
+		if is_instance_valid(actor) and type_by_actor.get(actor) in [PlaceableType.ALLY_SHIP, PlaceableType.RING]:
 			_select_move_ship(actor as Barrier)
 			return true
 		_close_move_menu()
@@ -240,6 +275,7 @@ func _begin_actor_move(actor: Node) -> void:
 	last_route_preview_pose = Vector3i(-1, -1, -1)
 	_close_move_menu()
 	moving_actor = actor
+	_update_confirmed_track_visibility()
 	preview_actor = actor
 	selected_placeable_type = type_by_actor[actor]
 	preview_anchor_cell = anchor_by_actor[actor]
@@ -273,6 +309,8 @@ func _begin_placement(placeable_type: PlaceableType) -> void:
 	preview_anchor_cell = Vector2i(-1, -1)
 	preview_orientation = 0
 	var scene: PackedScene = GridAllyShipScene if placeable_type == PlaceableType.ALLY_SHIP else GridDefenseBlockScene
+	if placeable_type == PlaceableType.RING:
+		scene = GridRingScene
 	preview_actor = scene.instantiate()
 	if not is_instance_valid(preview_actor):
 		_set_status("Could not create the placement preview.")
@@ -281,6 +319,8 @@ func _begin_placement(placeable_type: PlaceableType) -> void:
 	var cells_long := 2.9 if placeable_type == PlaceableType.DEFENSE_BLOCK else 1.9
 	structure.barrier_config = structure.barrier_config.duplicate() as BarrierConfig
 	structure.barrier_config.size = Vector2(0.9, cells_long) * board.config.cell_size
+	if placeable_type == PlaceableType.RING:
+		structure.barrier_config.size = Vector2.ONE * 1.9 * board.config.cell_size
 	structure.placed = false
 	structure.previewing = true
 	ally_ships_root.add_child(structure)
@@ -290,6 +330,8 @@ func _begin_placement(placeable_type: PlaceableType) -> void:
 	_update_rotation_hint_positions()
 	if placeable_type == PlaceableType.ALLY_SHIP:
 		_set_status("Ally Ship occupies two cells. A/D rotates; left-click places; right-click cancels.")
+	elif placeable_type == PlaceableType.RING:
+		_set_status("Barreira circular 2×2. Clique para posicionar.")
 	else:
 		_set_status("Barrier occupies three cells. The center holds one turret. A/D rotates. Left-click places; right-click cancels.")
 	_update_ui()
@@ -308,17 +350,21 @@ func reset_prototype() -> void:
 	orientation_by_actor.clear()
 	type_by_actor.clear()
 	ship_movement.clear()
+	ship_route_extensions.clear()
 	active_ship_routes.clear()
+	_clear_confirmed_tracks()
+	confirmed_patrol_cells.clear()
 	board.clear_occupancy()
 	ally_ships_remaining = starting_ally_ships
 	defense_blocks_remaining = starting_defense_blocks
+	rotating_barriers_remaining = starting_rotating_barriers
 	wave_started = false
-	_set_status("Grid reset. Select an Ally Ship or Barrier to begin.")
+	_set_status("Grid reset. Select a defense to place on the grid.")
 	_update_ui()
 	save_layout()
 
 func start_wave() -> void:
-	if not active:
+	if not active or GameManager.current_state != GameManager.GameState.PREPARATION:
 		return
 	if placed_ally_ships.size() < minimum_ally_ships_to_start:
 		_set_status("Place at least %d Ally Ship(s) before starting the wave." % minimum_ally_ships_to_start)
@@ -342,6 +388,14 @@ func start_wave() -> void:
 		_sync_prototype_runtime_state()
 
 func _on_game_state_changed(new_state: GameManager.GameState) -> void:
+	if active and new_state == GameManager.GameState.TRANSITION:
+		grid_ui.hide()
+		return
+	if active and new_state == GameManager.GameState.PREPARATION:
+		grid_ui.show()
+		_enable_standard_preparation_ui()
+		_update_ui()
+		return
 	if new_state != GameManager.GameState.PLAYING or wave_started:
 		return
 	# Production PreparationController can also start the shared wave. Keep
@@ -355,6 +409,7 @@ func _enter_gameplay_handoff() -> void:
 	_cancel_preview()
 	active = false
 	wave_started = true
+	_clear_confirmed_tracks()
 	_start_ship_routes()
 	spawner.set_start_blocked(false)
 	board.clear_highlight()
@@ -374,7 +429,7 @@ func get_placed_ship_count() -> int:
 func get_placed_defense_block_count() -> int:
 	var count: int = 0
 	for actor in placed_actors:
-		if is_instance_valid(actor) and actor is GridDefenseBlock:
+		if is_instance_valid(actor) and type_by_actor.get(actor) in [PlaceableType.DEFENSE_BLOCK, PlaceableType.RING]:
 			count += 1
 	return count
 
@@ -417,11 +472,16 @@ func _commit_preview(anchor_cell: Vector2i) -> void:
 		_set_status("Peça reposicionada.")
 		if selected_placeable_type == PlaceableType.ALLY_SHIP:
 			var mode := int(ship_movement.get(placed_actor, ShipMovement.STATIONARY))
-			if mode != ShipMovement.STATIONARY and _make_ship_route(placed_actor, mode) == null:
-				ship_movement[placed_actor] = ShipMovement.STATIONARY
-				_align_placed_ship(placed_actor, ShipMovement.STATIONARY)
-				_set_status("Nave reposicionada. A patrulha ficou indisponível nesta posição.")
+			if mode != ShipMovement.STATIONARY:
+				var route := _make_ship_route(placed_actor, mode, anchor_cell, true)
+				var reason := _route_block_reason(route)
+				if not reason.is_empty():
+					ship_movement[placed_actor] = ShipMovement.STATIONARY
+					mode = ShipMovement.STATIONARY
+					_set_status(reason + " Nave posicionada em modo estacionário.")
+			_align_placed_ship(placed_actor, mode)
 			_select_move_ship(placed_actor)
+		_refresh_confirmed_tracks()
 		_update_ui()
 		save_layout()
 		return
@@ -440,8 +500,13 @@ func _commit_preview(anchor_cell: Vector2i) -> void:
 		placed_ally_ships.append(placed_actor)
 		if not _layout_io_suspended:
 			_select_move_ship(placed_actor)
+	elif selected_placeable_type == PlaceableType.RING:
+		rotating_barriers_remaining -= 1
+		if not _layout_io_suspended:
+			_select_move_ship(placed_actor)
 	else:
 		defense_blocks_remaining -= 1
+	_refresh_confirmed_tracks()
 	_set_status("Use MOVE para reposicionar a nave ou PATRULHA para escolher o trajeto.")
 	_update_ui()
 	save_layout()
@@ -463,6 +528,8 @@ func _get_footprint_cells(
 	anchor_cell: Vector2i,
 	orientation: int
 ) -> Array[Vector2i]:
+	if placeable_type == PlaceableType.RING:
+		return [anchor_cell, anchor_cell + Vector2i.RIGHT, anchor_cell + Vector2i.DOWN, anchor_cell + Vector2i.ONE]
 	var direction: Vector2i
 	var hull_orientation := orientation + 1 if placeable_type == PlaceableType.ALLY_SHIP else orientation
 	match posmod(hull_orientation, 4):
@@ -497,6 +564,8 @@ func _ship_heading_offset(mode: int) -> int:
 
 
 func _align_placed_ship(ship: Barrier, mode: int) -> void:
+	if type_by_actor.get(ship) == PlaceableType.RING:
+		return
 	var orientation: int = orientation_by_actor[ship]
 	var yaw := float(posmod(orientation + _ship_heading_offset(mode), 4)) * PI * 0.5
 	ship.set_deployment_world_transform(ship.get_world_position(), yaw)
@@ -531,25 +600,12 @@ func _update_rotation_hint_positions() -> void:
 func _draw_rotation_arrows() -> void:
 	for start_angle: float in [0.0, PI]:
 		var end_angle := start_angle + PI * 0.72
-		arrows.draw_arc(Vector2.ZERO, 13.0, start_angle, end_angle, 16, Color.WHITE, 2.5, true)
+		arrows.draw_arc(Vector2.ZERO, 13.0, start_angle, end_angle, 16, SHIP_ACTION_CYAN, 2.5, true)
 		var tip := Vector2.from_angle(end_angle) * 13.0
 		var back := Vector2.from_angle(end_angle - PI * 0.5) * 6.0
 		var wing := Vector2.from_angle(end_angle) * 4.0
-		arrows.draw_line(tip, tip + back + wing, Color.WHITE, 2.5, true)
-		arrows.draw_line(tip, tip + back - wing, Color.WHITE, 2.5, true)
-
-func _is_turret_at_screen_position(screen_position: Vector2) -> bool:
-	var pointer_world := project_screen_to_world(screen_position)
-	var pointer := Vector2(pointer_world.x, pointer_world.z)
-	for actor in placed_actors:
-		var ship := actor as Barrier
-		if not is_instance_valid(ship):
-			continue
-		for turret_variant in ship.turrets:
-			if is_instance_valid(turret_variant) and turret_variant.has_method("contains_world_point"):
-				if turret_variant.contains_world_point(pointer):
-					return true
-	return false
+		arrows.draw_line(tip, tip + back + wing, SHIP_ACTION_CYAN, 2.5, true)
+		arrows.draw_line(tip, tip + back - wing, SHIP_ACTION_CYAN, 2.5, true)
 
 func _is_pointer_over_ui(screen_position: Vector2) -> bool:
 	var top_panel := grid_ui.get_node("TopPanel") as Control
@@ -587,6 +643,7 @@ func _cancel_preview() -> void:
 	moving_actor = null
 	preview_actor = null
 	placement_mode = PlacementMode.IDLE
+	_update_confirmed_track_visibility()
 	rotation_hints.hide()
 	board.clear_highlight()
 	_update_ui()
@@ -603,7 +660,13 @@ func _destroy_actor(actor: Node) -> void:
 	actor.queue_free()
 
 func _get_remaining(placeable_type: PlaceableType) -> int:
-	return ally_ships_remaining if placeable_type == PlaceableType.ALLY_SHIP else defense_blocks_remaining
+	match placeable_type:
+		PlaceableType.ALLY_SHIP:
+			return ally_ships_remaining
+		PlaceableType.RING:
+			return rotating_barriers_remaining
+		_:
+			return defense_blocks_remaining
 
 func _enable_standard_preparation_ui() -> void:
 	var default_controller := standard_preparation_controller
@@ -647,11 +710,16 @@ func _update_ui() -> void:
 			inventory_label.text += "   |   Deploy %d ally ships to start" % minimum_ally_ships_to_start
 	if ally_ship_button:
 		ally_ship_button.visible = starting_ally_ships > 0
-		ally_ship_button.text = "ALLY SHIP (2 CELLS)  x%d" % ally_ships_remaining
+		ally_ship_button.text = "ALLY SHIP\n2 cells   ×%d" % ally_ships_remaining
 		ally_ship_button.disabled = ally_ships_remaining <= 0 or not active
 	if defense_block_button:
-		defense_block_button.text = "BARRIER (3 CELLS)  x%d" % defense_blocks_remaining
+		defense_block_button.visible = starting_defense_blocks > 0
+		defense_block_button.text = "BARRIER\n3 cells   ×%d" % defense_blocks_remaining
 		defense_block_button.disabled = defense_blocks_remaining <= 0 or not active
+	if ring_button:
+		ring_button.visible = starting_rotating_barriers > 0
+		ring_button.disabled = rotating_barriers_remaining <= 0 or not active
+		ring_button.text = "RING\nRotate   ×%d" % rotating_barriers_remaining
 	if start_button:
 		start_button.disabled = not active or placed_ally_ships.size() < minimum_ally_ships_to_start
 	_update_turret_ui()
@@ -683,9 +751,12 @@ func _update_turret_ui() -> void:
 	var defense_available := standard_preparation_controller.get_available_turrets()
 	var laser_available := standard_preparation_controller.get_available_laser_turrets()
 	var miner_available := standard_preparation_controller.get_available_turret_miners()
-	defense_turret_button.text = ("DEFENSE BLASTER  x%d" % defense_available) if defense_unlocked else "DEFENSE BLASTER  LOCKED"
-	laser_turret_button.text = ("LASER TURRET  x%d" % laser_available) if laser_unlocked else "LASER TURRET  LOCKED"
-	turret_miner_button.text = ("TURRET MINER  x%d" % miner_available) if miner_unlocked else "TURRET MINER  LOCKED"
+	defense_turret_button.visible = defense_unlocked
+	laser_turret_button.visible = laser_unlocked
+	turret_miner_button.visible = miner_unlocked
+	defense_turret_button.text = "BLASTER\n×%d" % defense_available
+	laser_turret_button.text = "LASER\n×%d" % laser_available
+	turret_miner_button.text = "MINES\n×%d" % miner_available
 	defense_turret_button.disabled = not active or not can_mount or not defense_unlocked or defense_available <= 0
 	laser_turret_button.disabled = not active or not can_mount or not laser_unlocked or laser_available <= 0
 	turret_miner_button.disabled = not active or not can_mount or not miner_unlocked or miner_available <= 0
@@ -693,11 +764,26 @@ func _update_turret_ui() -> void:
 func _sync_turret_status() -> void:
 	if not active or not is_instance_valid(standard_preparation_controller):
 		return
+	var placing := placement_mode == PlacementMode.PLACING
+	_mark_tool(ally_ship_button, placing and selected_placeable_type == PlaceableType.ALLY_SHIP)
+	_mark_tool(defense_block_button, placing and selected_placeable_type == PlaceableType.DEFENSE_BLOCK)
+	_mark_tool(ring_button, placing and selected_placeable_type == PlaceableType.RING)
+	var selecting := standard_preparation_controller.placement_mode != PreparationController.PlacementMode.NONE
+	var kind := standard_preparation_controller.selected_turret_type
+	_mark_tool(defense_turret_button, selecting and kind == PreparationController.TurretType.DEFENSE_BLASTER)
+	_mark_tool(laser_turret_button, selecting and kind == PreparationController.TurretType.LASER_TURRET)
+	_mark_tool(turret_miner_button, selecting and kind == PreparationController.TurretType.TURRET_MINER)
 	match standard_preparation_controller.placement_mode:
 		PreparationController.PlacementMode.POSITIONING:
-			_set_status("Click a gold mount on an Ally Ship or Barrier. Right-click cancels.")
+			_set_status("Click a cyan + on an Ally Ship or Barrier. Right-click cancels.")
 		PreparationController.PlacementMode.AIMING:
 			_set_status("Aim the turret cone. Drag the handle; left-click confirms; right-click cancels.")
+
+
+func _mark_tool(button: Button, selected: bool) -> void:
+	var variant := &"Selected" if selected else &""
+	if button.theme_type_variation != variant:
+		button.theme_type_variation = variant
 
 
 func save_layout() -> bool:
@@ -713,17 +799,23 @@ func save_layout() -> bool:
 		var placeable_type: int = int(type_by_actor.get(actor, PlaceableType.DEFENSE_BLOCK))
 		var anchor: Vector2i = anchor_by_actor[actor] as Vector2i
 		var entry := {
-			"type": "ally_ship" if placeable_type == PlaceableType.ALLY_SHIP else "defense_block",
+			"type": PLACEABLE_NAMES[placeable_type],
 			"anchor": {"x": anchor.x, "y": anchor.y},
 			"orientation": int(orientation_by_actor.get(actor, 0)),
 		}
 		if placeable_type == PlaceableType.ALLY_SHIP:
+			entry["movement"] = int(ship_movement.get(actor, ShipMovement.STATIONARY))
+			var extension: Vector3i = ship_route_extensions.get(actor, Vector3i.ZERO)
+			if extension != Vector3i.ZERO:
+				entry["route_extension"] = [extension.x, extension.y, extension.z]
+		if placeable_type == PlaceableType.RING:
 			entry["movement"] = int(ship_movement.get(actor, ShipMovement.STATIONARY))
 		if actor is Barrier:
 			entry["turrets"] = _serialize_ship_turrets(actor as Barrier)
 		actor_entries.append(entry)
 	var layout := {
 		"actors": actor_entries,
+		"grid_columns": board.config.columns,
 		"grid_rows": board.config.rows,
 	}
 	return GridLayoutStoreScript.save_layout(layout_key, layout) == OK
@@ -737,8 +829,23 @@ func _restore_saved_layout() -> bool:
 	if not active or _layout_io_suspended or not GridLayoutStoreScript.is_available():
 		return false
 	var layout_key := _get_layout_key()
-	if layout_key.is_empty() or not GridLayoutStoreScript.has_layout(layout_key):
+	if layout_key.is_empty():
 		return false
+	# A new campaign mission can start with the preceding defense. Each
+	# mission still saves independently, including an explicitly reset grid.
+	var inherited := not GridLayoutStoreScript.has_layout(layout_key)
+	if inherited:
+		var config := GameManager.get_selected_level_config()
+		var previous := config.level_number - 1
+		if config.wave_duration_seconds <= 0.0 or previous < 1 or not GameManager.is_level_completed(previous):
+			return false
+		layout_key = ""
+		for other in LevelConfig.get_campaign_levels():
+			if other.level_number == previous and other.grid_combat_enabled:
+				layout_key = other.resource_path
+				break
+		if not GridLayoutStoreScript.has_layout(layout_key):
+			return false
 	var layout := GridLayoutStoreScript.load_layout(layout_key)
 	var actor_variants: Variant = layout.get("actors", [])
 	if not actor_variants is Array:
@@ -746,16 +853,15 @@ func _restore_saved_layout() -> bool:
 
 	_layout_io_suspended = true
 	_clear_deployed_layout_for_restore()
-	# Legacy layouts used six centered rows. Keep their world positions.
-	var saved_rows := int(layout.get("grid_rows", 6))
-	var row_offset := floori(float(board.config.rows - saved_rows) * 0.5)
+	# Previously only rows were saved. Campaign boards had 11 columns.
+	var saved_size := Vector2i(int(layout.get("grid_columns", 11)), int(layout.get("grid_rows", 6)))
 	var pending_turrets: Array = []
 	var restored_turret_count: int = 0
 	for actor_variant in actor_variants as Array:
 		if not actor_variant is Dictionary:
 			continue
 		var entry := actor_variant as Dictionary
-		var restored_actor := _restore_actor_entry(entry, row_offset)
+		var restored_actor := _restore_actor_entry(entry, saved_size)
 		if not restored_actor is Barrier:
 			continue
 		var turret_variants: Variant = entry.get("turrets", [])
@@ -778,7 +884,11 @@ func _restore_saved_layout() -> bool:
 			):
 				restored_turret_count += 1
 	_layout_io_suspended = false
-	_set_status("Saved defense layout restored. You can edit it or start the wave.")
+	_refresh_confirmed_tracks()
+	if inherited:
+		_set_status("Previous mission's defense copied. Adjust your layout or start the wave.")
+	else:
+		_set_status("Saved defense layout restored. You can edit it or start the wave.")
 	_update_ui()
 	layout_restored.emit(placed_actors.size(), restored_turret_count)
 	return true
@@ -796,18 +906,24 @@ func _clear_deployed_layout_for_restore() -> void:
 	orientation_by_actor.clear()
 	type_by_actor.clear()
 	ship_movement.clear()
+	ship_route_extensions.clear()
 	active_ship_routes.clear()
+	_clear_confirmed_tracks()
+	confirmed_patrol_cells.clear()
 	board.clear_occupancy()
 	ally_ships_remaining = starting_ally_ships
 	defense_blocks_remaining = starting_defense_blocks
+	rotating_barriers_remaining = starting_rotating_barriers
 
 
-func _restore_actor_entry(entry: Dictionary, row_offset: int = 0) -> Node:
+func _restore_actor_entry(entry: Dictionary, saved_size: Vector2i) -> Node:
 	var type_name := String(entry.get("type", ""))
 	var placeable_type: PlaceableType
 	match type_name:
 		"ally_ship":
 			placeable_type = PlaceableType.ALLY_SHIP
+		"ring":
+			placeable_type = PlaceableType.RING
 		"defense_block":
 			placeable_type = PlaceableType.DEFENSE_BLOCK
 		_:
@@ -822,7 +938,7 @@ func _restore_actor_entry(entry: Dictionary, row_offset: int = 0) -> Node:
 	)
 	if anchor.x < 0 or anchor.y < 0:
 		return null
-	anchor.y += row_offset
+	anchor = board.config.remap_cell(anchor, saved_size)
 	var actor_count_before := placed_actors.size()
 	_begin_placement(placeable_type)
 	if not is_instance_valid(preview_actor):
@@ -833,7 +949,17 @@ func _restore_actor_entry(entry: Dictionary, row_offset: int = 0) -> Node:
 		_cancel_preview()
 		return null
 	var actor := placed_actors[-1]
+	if placeable_type == PlaceableType.RING:
+		ship_movement[actor] = clampi(int(entry.get("movement", 0)), 0, 2)
 	if placeable_type == PlaceableType.ALLY_SHIP:
+		var extension: Variant = entry.get("route_extension")
+		if extension is Array and extension.size() == 3:
+			var limit := maxi(board.config.columns, board.config.rows)
+			ship_route_extensions[actor] = Vector3i(
+				clampi(int(extension[0]), 0, limit),
+				clampi(int(extension[1]), 0, limit),
+				clampi(int(extension[2]), ShipRoute.MIN_DEPTH_EXTENSION, limit)
+			)
 		var movement := int(entry.get("movement", ShipMovement.STATIONARY))
 		if movement == ShipMovement.CLOCKWISE or movement == ShipMovement.COUNTERCLOCKWISE:
 			ship_movement[actor] = movement
@@ -893,9 +1019,14 @@ func _on_turret_layout_changed() -> void:
 
 
 func _build_move_menu() -> void:
+	route_overlay = Control.new()
+	route_overlay.name = "RouteOverlay"
+	route_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	route_overlay.draw.connect(_draw_route_overlay)
+	grid_ui.add_child(route_overlay)
+
 	ship_actions = HBoxContainer.new()
 	ship_actions.name = "ShipActions"
-	ship_actions.theme = _make_ship_action_theme()
 	ship_actions.add_theme_constant_override("separation", 6)
 	grid_ui.add_child(ship_actions)
 	ship_actions.add_to_group("placement_panels")
@@ -903,6 +1034,7 @@ func _build_move_menu() -> void:
 
 	move_button = Button.new()
 	move_button.name = "MoveButton"
+	move_button.theme_type_variation = &"Compact"
 	move_button.text = "MOVE"
 	move_button.icon = preload("res://src/assets/UI/ship_move.png")
 	move_button.add_theme_constant_override("icon_max_width", 20)
@@ -912,6 +1044,7 @@ func _build_move_menu() -> void:
 	patrol_button = Button.new()
 	patrol_button.name = "PatrolButton"
 	patrol_button.text = "PATRULHA"
+	patrol_button.theme_type_variation = &"Compact"
 	patrol_button.toggle_mode = true
 	patrol_button.icon = preload("res://src/assets/UI/ship_patrol.png")
 	patrol_button.add_theme_constant_override("icon_max_width", 20)
@@ -924,7 +1057,7 @@ func _build_move_menu() -> void:
 	ship_actions.add_child(patrol_modes)
 	move_options = ButtonGroup.new()
 	var labels: Array[String] = ["Estacionário", "Horário", "Anti-horário"]
-	var symbols: Array[String] = ["■", "↻", "↺"]
+	var symbols: Array[String] = ["Ⅱ", "↻", "↺"]
 	movement_buttons.resize(labels.size())
 	for mode in [ShipMovement.CLOCKWISE, ShipMovement.COUNTERCLOCKWISE, ShipMovement.STATIONARY]:
 		var option := Button.new()
@@ -939,6 +1072,7 @@ func _build_move_menu() -> void:
 
 	var confirm := Button.new()
 	confirm.text = "✓"
+	confirm.theme_type_variation = &"Primary"
 	confirm.tooltip_text = "Confirmar patrulha"
 	confirm.add_theme_font_size_override("font_size", 20)
 	confirm.pressed.connect(_confirm_ship_movement)
@@ -946,51 +1080,15 @@ func _build_move_menu() -> void:
 	patrol_modes.hide()
 
 
-func _make_ship_action_theme() -> Theme:
-	var theme := Theme.new()
-	theme.set_font_size("font_size", "Button", 15)
-	theme.set_constant("h_separation", "Button", 7)
-	theme.set_stylebox("normal", "Button", _ship_action_frame(Color("#202a40"), SHIP_ACTION_CYAN, 10.0, 7.0))
-	theme.set_stylebox("hover", "Button", _ship_action_frame(Color("#294357"), SHIP_ACTION_CYAN, 10.0, 7.0))
-	var selected := _ship_action_frame(SHIP_ACTION_CYAN, SHIP_ACTION_CYAN, 10.0, 7.0)
-	theme.set_stylebox("pressed", "Button", selected)
-	theme.set_stylebox("hover_pressed", "Button", selected)
-	theme.set_stylebox("disabled", "Button", _ship_action_frame(Color("#202637"), Color("#546277"), 10.0, 7.0))
-	var focus := _ship_action_frame(Color.TRANSPARENT, Color("#eafcff"), 0.0, 0.0)
-	focus.draw_center = false
-	focus.set_expand_margin_all(2.0)
-	theme.set_stylebox("focus", "Button", focus)
-	theme.set_color("font_color", "Button", Color("#f5fbff"))
-	theme.set_color("font_hover_color", "Button", Color.WHITE)
-	theme.set_color("font_pressed_color", "Button", SHIP_ACTION_INK)
-	theme.set_color("font_hover_pressed_color", "Button", SHIP_ACTION_INK)
-	theme.set_color("font_disabled_color", "Button", Color("#a4b0c3"))
-	theme.set_color("icon_pressed_color", "Button", SHIP_ACTION_INK)
-	theme.set_color("icon_hover_pressed_color", "Button", SHIP_ACTION_INK)
-	return theme
-
-
-func _ship_action_frame(fill: Color, border: Color, horizontal: float, vertical: float) -> StyleBoxFlat:
-	var frame := StyleBoxFlat.new()
-	frame.bg_color = fill
-	frame.border_color = border
-	frame.set_border_width_all(2)
-	frame.set_corner_radius_all(6)
-	frame.corner_detail = 1
-	frame.content_margin_left = horizontal
-	frame.content_margin_right = horizontal
-	frame.content_margin_top = vertical
-	frame.content_margin_bottom = vertical
-	return frame
-
-
 func _select_move_ship(ship: Barrier) -> void:
 	_close_move_menu()
 	selected_ship = ship
+	patrol_button.text = "GIRO" if type_by_actor.get(ship) == PlaceableType.RING else "PATRULHA"
+	_update_confirmed_track_visibility()
 	ship_actions.show()
 	ship_actions.reset_size()
 	_position_move_menu()
-	_show_route_outline(ship, anchor_by_actor[ship])
+	_show_selected_route()
 
 
 func _open_move_panel() -> void:
@@ -1001,7 +1099,7 @@ func _open_move_panel() -> void:
 		patrol_modes.hide()
 		ship_actions.reset_size()
 		_restore_selected_ship_heading()
-		_show_route_outline(selected_ship, anchor_by_actor[selected_ship])
+		_show_selected_route()
 		return
 	patrol_button.set_pressed_no_signal(true)
 	patrol_modes.show()
@@ -1014,6 +1112,8 @@ func _open_move_panel() -> void:
 func _close_move_menu() -> void:
 	_restore_selected_ship_heading()
 	selected_ship = null
+	_update_confirmed_track_visibility()
+	dragged_route_side = -1
 	_clear_route_preview()
 	if is_instance_valid(ship_actions):
 		ship_actions.hide()
@@ -1023,6 +1123,7 @@ func _close_move_menu() -> void:
 
 func _clear_route_preview() -> void:
 	route_preview = null
+	route_overlay.queue_redraw()
 	if is_instance_valid(preview_track):
 		preview_track.hide()
 		preview_track.queue_free()
@@ -1054,22 +1155,23 @@ func _update_move_menu() -> void:
 			_close_move_menu()
 		return
 	_position_move_menu()
+	route_overlay.queue_redraw()
 
 
 func _preview_ship_movement(mode: int) -> void:
 	if not is_instance_valid(selected_ship):
 		return
-	_clear_route_preview()
 	pending_movement = mode as ShipMovement
 	movement_buttons[mode].set_pressed_no_signal(true)
-	_align_placed_ship(selected_ship, mode)
-	var anchor: Vector2i = anchor_by_actor[selected_ship]
-	if pending_movement == ShipMovement.STATIONARY:
-		_show_route_outline(selected_ship, anchor)
-		_set_status("Nave estacionária.")
+	if type_by_actor.get(selected_ship) == PlaceableType.RING:
+		_set_status("Confirme o sentido de giro da barreira.")
 		return
-	var block_reason := _show_route_preview(selected_ship, anchor, pending_movement)
-	_set_status("Patrulha disponível." if block_reason.is_empty() else block_reason)
+	_align_placed_ship(selected_ship, mode)
+	var block_reason := _show_selected_route()
+	if mode == ShipMovement.STATIONARY:
+		_set_status("Nave estacionária.")
+	else:
+		_set_status("Patrulha disponível." if block_reason.is_empty() else block_reason)
 
 
 func _update_moving_route_preview() -> void:
@@ -1088,34 +1190,121 @@ func _update_moving_route_preview() -> void:
 	var mode := moving_route_mode
 	if mode == ShipMovement.STATIONARY:
 		mode = ShipMovement.CLOCKWISE
-	var block_reason := _show_route_preview(ship, cell, mode, true)
+	route_preview = _make_ship_route(ship, mode, cell, true)
+	var block_reason := _route_block_reason(route_preview)
+	preview_track = _create_route_track(route_preview, Color.WHITE, false, 0.045)
 	_set_status("Clique para posicionar a nave." if block_reason.is_empty() else block_reason)
 
 
 
-func _show_route_outline(ship: Barrier, anchor: Vector2i) -> void:
+func _selected_ship_mode() -> int:
+	return pending_movement if patrol_modes.visible else int(
+		ship_movement.get(selected_ship, ShipMovement.STATIONARY)
+	)
+
+
+func _show_selected_route(extension: Vector3i = Vector3i(-1, -1, -1)) -> String:
 	_clear_route_preview()
-	route_preview = _make_ship_route(ship, ShipMovement.CLOCKWISE, anchor, true)
-	_draw_preview_track(Color.WHITE, false)
+	if type_by_actor.get(selected_ship) == PlaceableType.RING:
+		return ""
+	var mode := _selected_ship_mode()
+	var patrolling := mode != ShipMovement.STATIONARY
+	var route_mode := mode if patrolling else ShipMovement.CLOCKWISE
+	route_preview = _make_ship_route(selected_ship, route_mode, Vector2i(-1, -1), true, extension)
+	preview_track = _create_route_track(route_preview, Color.WHITE, patrolling, 0.045)
+	return _route_block_reason(route_preview)
 
 
-func _show_route_preview(ship: Barrier, anchor: Vector2i, mode: int, moving: bool = false) -> String:
-	route_preview = _make_ship_route(ship, mode, anchor, true)
-	var block_reason := _route_block_reason(route_preview)
-	_draw_preview_track(Color.WHITE if block_reason.is_empty() else SHIP_ROUTE_BLOCKED, not moving)
-	return block_reason
+func _draw_route_overlay() -> void:
+	if route_preview == null or not is_instance_valid(selected_ship):
+		return
+	for side_index in route_preview.resize_centers.size():
+		var center := _route_handle_position(side_index)
+		var direction := route_preview.resize_directions[side_index]
+		var outer_world := route_preview.resize_centers[side_index] + Vector3(direction.x, 0, direction.y)
+		var outward := (camera.unproject_position(outer_world) - center).normalized()
+		var tip := center + outward * 4.0
+		var base := center - outward * 4.0
+		var wing := outward.orthogonal() * 5.0
+		var color := Color.WHITE if side_index == dragged_route_side else SHIP_ACTION_CYAN
+		route_overlay.draw_circle(center, ROUTE_HANDLE_RADIUS, SHIP_ACTION_INK, true, -1.0, true)
+		route_overlay.draw_circle(center, ROUTE_HANDLE_RADIUS, color, false, 2.0, true)
+		route_overlay.draw_polyline(PackedVector2Array([base + wing, tip, base - wing]), color, 2.0, true)
+	if _selected_ship_mode() == ShipMovement.STATIONARY:
+		var center := camera.unproject_position(selected_ship.get_world_position()) + Vector2(0, -24)
+		route_overlay.draw_circle(center, ROUTE_HANDLE_RADIUS, SHIP_ACTION_INK, true, -1.0, true)
+		for x: float in [-5.0, 2.0]:
+			route_overlay.draw_rect(Rect2(center + Vector2(x, -6), Vector2(3, 12)), Color.WHITE)
+
+
+func _route_handle_position(side_index: int) -> Vector2:
+	return camera.unproject_position(route_preview.resize_centers[side_index])
+
+
+func _begin_route_drag(screen_position: Vector2) -> bool:
+	if route_preview == null or not is_instance_valid(selected_ship):
+		return false
+	for side_index in route_preview.resize_centers.size():
+		if screen_position.distance_to(_route_handle_position(side_index)) <= ROUTE_HANDLE_RADIUS:
+			dragged_route_side = side_index
+			route_drag_origin = project_screen_to_world(screen_position)
+			route_drag_extension = route_preview.extension
+			route_drag_path = route_preview.path
+			return true
+	return false
+
+
+func _update_route_drag(screen_position: Vector2) -> void:
+	var offset := project_screen_to_world(screen_position) - route_drag_origin
+	var direction := route_preview.resize_directions[dragged_route_side]
+	var cells := roundi(Vector2(offset.x, offset.z).dot(Vector2(direction)) / board.config.cell_size)
+	var extension := route_drag_extension
+	var limit := maxi(board.config.columns, board.config.rows)
+	var minimum := ShipRoute.MIN_DEPTH_EXTENSION if dragged_route_side == 2 else 0
+	extension[dragged_route_side] = clampi(extension[dragged_route_side] + cells, minimum, limit)
+	if extension == route_preview.extension:
+		return
+	_show_selected_route(extension)
+	var blocker: Variant = route_preview.resize_blocker(dragged_route_side, route_drag_path)
+	var block_reason := _route_cell_block_reason(blocker, route_preview.ship)
+	_set_status("Solte para salvar o tamanho da rota." if block_reason.is_empty() else block_reason)
+
+
+func _finish_route_drag(screen_position: Vector2) -> void:
+	_update_route_drag(screen_position)
+	var blocker: Variant = route_preview.resize_blocker(dragged_route_side, route_drag_path)
+	dragged_route_side = -1
+	var extension := route_preview.extension
+	if extension == route_drag_extension:
+		_show_selected_route()
+		_set_status("Arraste as alças para ajustar a rota.")
+		return
+	if blocker == null:
+		ship_route_extensions[selected_ship] = extension
+		save_layout()
+		_refresh_confirmed_tracks()
+		_set_status("Linha da rota ajustada.")
+	else:
+		_set_status(_route_cell_block_reason(blocker, route_preview.ship))
+		_show_selected_route()
 
 
 func _route_block_reason(route: ShipRoute) -> String:
-	var blocked_cell: Variant = route.first_blocked_cell()
+	return _route_cell_block_reason(route.first_blocked_cell(), route.ship)
+
+
+func _route_cell_block_reason(blocked_cell: Variant, ship: Barrier) -> String:
 	if blocked_cell == null:
 		return ""
 	var cell: Vector2i = blocked_cell
 	if not board.is_cell_inside(cell):
-		return "Patrulha bloqueada: o casco sairia do grid."
+		return "Patrulha bloqueada: o trajeto sai da grade."
 	var location := " (coluna %d, linha %d)." % [cell.x + 1, cell.y + 1]
 	if board.config.is_cell_blocked(cell):
 		return "Patrulha bloqueada: área reservada ao planeta" + location
+	var route_owner: Barrier = confirmed_patrol_cells.get(cell)
+	if is_instance_valid(route_owner) and route_owner != ship:
+		return "Patrulha bloqueada: conflito com outra rota confirmada" + location
 	var occupant: Node = board.occupied_cells.get(cell)
 	if type_by_actor.get(occupant) == PlaceableType.ALLY_SHIP:
 		return "Patrulha bloqueada: outra nave" + location
@@ -1128,29 +1317,80 @@ func _confirm_ship_movement() -> void:
 	if not is_instance_valid(selected_ship):
 		return
 	var mode := pending_movement
-	var blocked := mode != ShipMovement.STATIONARY and _make_ship_route(selected_ship, mode) == null
-	if blocked:
-		mode = ShipMovement.STATIONARY
+	if type_by_actor.get(selected_ship) == PlaceableType.RING:
+		ship_movement[selected_ship] = mode
+		save_layout()
+		_close_move_menu()
+		_set_status("Giro da barreira salvo.")
+		return
+	var status := "Movimento da nave salvo."
+	if mode != ShipMovement.STATIONARY:
+		var route := _make_ship_route(selected_ship, mode, Vector2i(-1, -1), true)
+		var conflict: Variant = route.first_patrol_conflict()
+		if conflict != null:
+			mode = ShipMovement.STATIONARY
+			status = _route_cell_block_reason(conflict, selected_ship) + " Nave mantida em modo estacionário."
+		else:
+			var block_reason := _route_block_reason(route)
+			if not block_reason.is_empty():
+				_set_status(block_reason)
+				return
 	ship_movement[selected_ship] = mode
 	_align_placed_ship(selected_ship, mode)
-	_set_status("Rota bloqueada. Nave mantida na posição original." if blocked else "Movimento da nave salvo.")
+	_set_status(status)
 	save_layout()
 	_close_move_menu()
+	_refresh_confirmed_tracks()
 
 
-func _draw_preview_track(color: Color, show_direction: bool) -> void:
+func _clear_confirmed_tracks() -> void:
+	for track: MeshInstance3D in confirmed_tracks.values():
+		track.hide()
+		track.queue_free()
+	confirmed_tracks.clear()
+
+
+func _refresh_confirmed_tracks() -> void:
+	if _layout_io_suspended:
+		return
+	_clear_confirmed_tracks()
+	confirmed_patrol_cells.clear()
+	for ship in placed_ally_ships:
+		var mode := int(ship_movement.get(ship, ShipMovement.STATIONARY))
+		if mode != ShipMovement.STATIONARY and is_instance_valid(ship):
+			var route := _make_ship_route(ship, mode, Vector2i(-1, -1), true)
+			if route.first_patrol_conflict() != null:
+				# Older layouts could contain overlapping routes. Keep the first ship's claim.
+				ship_movement[ship] = ShipMovement.STATIONARY
+				_align_placed_ship(ship, ShipMovement.STATIONARY)
+				continue
+			for cell in route.path:
+				confirmed_patrol_cells[cell] = ship
+			confirmed_tracks[ship] = _create_route_track(route, SHIP_ACTION_CYAN, true, 0.025)
+	_update_confirmed_track_visibility()
+
+
+func _update_confirmed_track_visibility() -> void:
+	for ship in confirmed_tracks:
+		var track: MeshInstance3D = confirmed_tracks[ship]
+		track.visible = ship != selected_ship and ship != moving_actor
+
+
+func _create_route_track(route: ShipRoute, color: Color, show_direction: bool, width_ratio: float) -> MeshInstance3D:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = color
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	preview_track = MeshInstance3D.new()
-	preview_track.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var track := MeshInstance3D.new()
+	track.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var track_mesh := ImmediateMesh.new()
+	var blocked_edges := route.blocked_edges()
 	track_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, material)
-	var width := board.config.cell_size * 0.045
-	for index in range(route_preview.path.size() - 1):
-		var start := to_local(board.cell_to_world(route_preview.path[index]) + Vector3.UP * 6.0)
-		var finish := to_local(board.cell_to_world(route_preview.path[index + 1]) + Vector3.UP * 6.0)
+	var width := board.config.cell_size * width_ratio
+	for index in range(route.path.size() - 1):
+		var start := to_local(board.cell_to_world(route.path[index]) + Vector3.UP * 6.0)
+		var finish := to_local(board.cell_to_world(route.path[index + 1]) + Vector3.UP * 6.0)
 		if start.is_equal_approx(finish):
 			continue
 		var direction := (finish - start).normalized()
@@ -1158,6 +1398,7 @@ func _draw_preview_track(color: Color, show_direction: bool) -> void:
 		var head := start if index == 0 else start - direction * width
 		var tail := finish + direction * width
 		var corners := [head + side, head - side, tail + side, tail - side]
+		track_mesh.surface_set_color(SHIP_ROUTE_BLOCKED if blocked_edges.has(route.path_edges[index]) else color)
 		for corner_index in [0, 1, 2, 2, 1, 3]:
 			track_mesh.surface_add_vertex(corners[corner_index])
 		if show_direction and index % 3 == 1:
@@ -1167,17 +1408,22 @@ func _draw_preview_track(color: Color, show_direction: bool) -> void:
 			track_mesh.surface_add_vertex(base - side * 2.7)
 			track_mesh.surface_add_vertex(center + direction * width * 3.0)
 	track_mesh.surface_end()
-	preview_track.mesh = track_mesh
-	add_child(preview_track)
+	track.mesh = track_mesh
+	add_child(track)
+	return track
 
 
 func _make_ship_route(
-	ship: Barrier, mode: int, anchor: Vector2i = Vector2i(-1, -1), allow_blocked: bool = false
+	ship: Barrier, mode: int, anchor: Vector2i = Vector2i(-1, -1), allow_blocked: bool = false,
+	extension: Vector3i = Vector3i(-1, -1, -1)
 ) -> ShipRoute:
 	if anchor == Vector2i(-1, -1):
 		anchor = anchor_by_actor[ship]
 	var orientation := preview_orientation if ship == preview_actor else int(orientation_by_actor[ship])
-	var route := ShipRoute.new(board, ship, anchor, orientation, mode == ShipMovement.CLOCKWISE)
+	if extension.x < 0:
+		extension = ship_route_extensions.get(ship, Vector3i.ZERO)
+	var route := ShipRoute.new(board, ship, anchor, orientation, mode == ShipMovement.CLOCKWISE, extension)
+	route.confirmed_patrol_cells = confirmed_patrol_cells
 	return route if allow_blocked or route.is_clear() else null
 
 
@@ -1192,6 +1438,14 @@ func _start_ship_routes() -> void:
 
 
 func _advance_ship_routes(delta: float) -> void:
+	for actor in placed_actors:
+		if not is_instance_valid(actor) or type_by_actor.get(actor) != PlaceableType.RING:
+			continue
+		var ring := actor as Barrier
+		var mode := int(ship_movement.get(ring, ShipMovement.STATIONARY))
+		if ring.active and mode != ShipMovement.STATIONARY:
+			var speed := -PI / 4.0 if mode == ShipMovement.CLOCKWISE else PI / 4.0
+			ring.set_deployment_world_transform(ring.get_world_position(), ring.world_yaw + speed * delta)
 	for actor in active_ship_routes.keys():
 		var ship := actor as Barrier if is_instance_valid(actor) else null
 		if not is_instance_valid(ship) or not ship.active:

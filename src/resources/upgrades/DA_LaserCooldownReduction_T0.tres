@@ -5,13 +5,12 @@
 
 [resource]
 script = ExtResource("2_script")
-upgrade_id = "DA_LaserCooldownReduction"
-upgrade_name = "Laser Cooldown Reduction"
-description = "Reduces Laser Turret cooldown by 1 second per rank, from 10 seconds down to 7 seconds."
+upgrade_id = "DA_LaserCooldownReduction_T0"
+upgrade_name = "Laser Cooldown"
+description = "Reduces Laser Turret cooldown by 2 seconds per rank, from 10 seconds to 6."
 icon = ExtResource("1_icon")
 category = "LaserCooldownReduction"
-base_cost = 85.0
-rank_costs = PackedFloat32Array(85, 135, 190)
-max_level = 3
-value_increment = 1.0
-unlocks = Array[String]([])
+base_cost = 400.0
+max_level = 2
+rank_costs = PackedFloat32Array(400, 800)
+value_increment = 2.0

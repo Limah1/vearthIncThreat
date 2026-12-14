@@ -87,7 +87,7 @@ func _on_state_changed(new_state: int) -> void:
 		if barriers.is_empty():
 			_set_status("No Basic Ally Ships found. Add them to the level's AllyShips node.")
 		else:
-			_set_status("Select a turret, click a gold mount on a barrier or Ally Ship, then configure its cone.")
+			_set_status("Select a turret, click a cyan + on a barrier or Ally Ship, then configure its cone.")
 	else:
 		_cancel_placement()
 		_set_footer_visible(false)
@@ -102,6 +102,7 @@ func _process(_delta: float) -> void:
 		var pointer := Vector2(pointer_world.x, pointer_world.z)
 		var preview_height: float = preview_turret.turret_height
 		var target_barrier := _find_barrier_at(pointer)
+		preview_turret.fit_visual_to_mount(target_barrier)
 		if target_barrier:
 			preview_height = target_barrier.get_turret_height()
 			var mount_position: Variant = target_barrier.get_available_mount_world_position_near(pointer)
@@ -156,6 +157,8 @@ func _handle_mouse_event(mouse_event: InputEventMouseButton) -> bool:
 				aim_gizmo.update_from_pointer(Vector2(release_world.x, release_world.z))
 		_set_status("Cone updated. Left-click outside the handle to confirm; right-click cancels.")
 		return true
+	if placement_mode == PlacementMode.NONE and mouse_event.pressed:
+		return try_select_placed_turret(mouse_event.position)
 	if _is_pointer_over_footer(mouse_event.position):
 		return false
 
@@ -171,11 +174,6 @@ func _handle_mouse_event(mouse_event: InputEventMouseButton) -> bool:
 				aim_gizmo.update_from_pointer(pointer)
 			else:
 				_confirm_turret_aim()
-			return true
-	if placement_mode == PlacementMode.NONE and mouse_event.pressed:
-		var selected_turret := _find_turret_at(pointer)
-		if selected_turret:
-			_begin_turret_aim(selected_turret, false)
 			return true
 	return false
 
@@ -209,7 +207,7 @@ func begin_turret_placement(turret_type: TurretType = TurretType.DEFENSE_BLASTER
 	preview_turret.set_footprint_radius(barriers[0].get_turret_radius())
 	preview_turret.set_preview(true)
 	placement_mode = PlacementMode.POSITIONING
-	_set_status("%s attached to cursor. Click a gold mount on an Ally Ship or Barrier; right-click cancels." % get_turret_type_name(turret_type))
+	_set_status("%s attached to cursor. Click a cyan + on an Ally Ship or Barrier; right-click cancels." % get_turret_type_name(turret_type))
 
 func begin_laser_turret_placement() -> void:
 	begin_turret_placement(TurretType.LASER_TURRET)
@@ -306,16 +304,17 @@ func _commit_turret(world_point: Vector2) -> void:
 		return
 	var target_barrier := _find_barrier_at(world_point)
 	if not target_barrier:
-		_set_status("Click a gold mount on an Ally Ship or Barrier to place the %s." % get_turret_type_name(selected_turret_type))
+		_set_status("Click a cyan + on an Ally Ship or Barrier to place the %s." % get_turret_type_name(selected_turret_type))
 		return
 	if not target_barrier.attach_turret(preview_turret, world_point):
-		_set_status("Click a free gold mount on this defense.")
+		_set_status("Click a free slot marked with a cyan + on this defense.")
 		return
 
 	available_by_type[selected_turret_type] = get_available_turrets_for_type(selected_turret_type) - 1
 	available_turrets = get_available_turrets()
 	var placed_turret: DefenseBlaster = preview_turret
 	preview_turret = null
+	GameManager.combat_feedback.confirm_mount(placed_turret.global_position)
 	var outward_direction := Vector2(placed_turret.global_position.x, placed_turret.global_position.z).normalized()
 	if outward_direction.is_zero_approx():
 		outward_direction = Vector2(0.0, 1.0)
@@ -406,15 +405,31 @@ func _find_barrier_at(world_point: Vector2) -> Barrier:
 			return current_barrier
 	return null
 
-func _find_turret_at(world_point: Vector2) -> DefenseBlaster:
+func try_select_placed_turret(screen_position: Vector2) -> bool:
+	if not active or placement_mode != PlacementMode.NONE or _is_pointer_over_footer(screen_position):
+		return false
+	if not camera:
+		camera = get_viewport().get_camera_3d()
+	if not camera:
+		return false
+	var ray_origin := camera.project_ray_origin(screen_position)
+	var ray_direction := camera.project_ray_normal(screen_position)
+	_refresh_barriers()
+	var selected_turret: DefenseBlaster
+	var closest_distance := INF
 	for current_barrier in barriers:
-		if not is_instance_valid(current_barrier):
-			continue
 		for turret_variant in current_barrier.turrets:
 			var turret := turret_variant as DefenseBlaster
-			if is_instance_valid(turret) and turret.contains_world_point(world_point):
-				return turret
-	return null
+			if not is_instance_valid(turret) or not turret.is_visible_in_tree():
+				continue
+			var distance := turret.get_selection_hit_distance_squared(ray_origin, ray_direction)
+			if distance < closest_distance:
+				closest_distance = distance
+				selected_turret = turret
+	if not is_instance_valid(selected_turret):
+		return false
+	_begin_turret_aim(selected_turret, false)
+	return true
 
 func _cancel_placement() -> void:
 	if is_instance_valid(preview_turret):
@@ -444,7 +459,7 @@ func _cancel_placement() -> void:
 	placement_mode = PlacementMode.NONE
 
 func _reset_inventory() -> void:
-	available_by_type[TurretType.DEFENSE_BLASTER] = starting_turrets if is_turret_type_unlocked(TurretType.DEFENSE_BLASTER) else 0
+	available_by_type[TurretType.DEFENSE_BLASTER] = _get_maximum_for_type(TurretType.DEFENSE_BLASTER) if is_turret_type_unlocked(TurretType.DEFENSE_BLASTER) else 0
 	available_by_type[TurretType.LASER_TURRET] = STARTING_LASER_TURRETS if is_turret_type_unlocked(TurretType.LASER_TURRET) else 0
 	available_by_type[TurretType.TURRET_MINER] = STARTING_TURRET_MINERS if is_turret_type_unlocked(TurretType.TURRET_MINER) else 0
 	available_turrets = get_available_turrets()
@@ -461,9 +476,9 @@ func _get_scene_for_type(turret_type: TurretType) -> PackedScene:
 func _get_unlock_upgrade_id(turret_type: TurretType) -> String:
 	match turret_type:
 		TurretType.LASER_TURRET:
-			return "DA_UnlockLaserTurret"
+			return "DA_UnlockLaserTurret_T0"
 		TurretType.TURRET_MINER:
-			return "DA_UnlockTurretMiner"
+			return "DA_UnlockTurretMiner_T0"
 		_:
 			return "DA_UnlockTurret"
 
@@ -474,7 +489,7 @@ func _get_maximum_for_type(turret_type: TurretType) -> int:
 		TurretType.TURRET_MINER:
 			return STARTING_TURRET_MINERS
 		_:
-			return starting_turrets
+			return starting_turrets + int(UpgradeManager.get_total_bonus("TurretAmount"))
 
 func _get_type_for_turret(turret: DefenseBlaster) -> TurretType:
 	if not is_instance_valid(turret):

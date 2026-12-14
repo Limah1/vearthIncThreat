@@ -4,6 +4,12 @@ class_name Spawner
 
 const DEFAULT_LEVEL_CONFIG_PATH: String = "res://src/resources/levels/FirstLevelConfig.tres"
 const SPAWN_INTERVAL_SECONDS: float = 1.0
+# Normalized time and cumulative share of the wave. The quiet section
+# between 40% and 50% lets the player recover before the final surge.
+const WAVE_CURVE := [
+	Vector2(0.0, 0.0), Vector2(0.2, 0.12), Vector2(0.4, 0.37),
+	Vector2(0.5, 0.41), Vector2(0.75, 0.66), Vector2(0.9, 0.90), Vector2(1.0, 1.0)
+]
 
 @export var level_config: LevelConfig
 @export var start_blocked: bool = false
@@ -51,21 +57,26 @@ func _process(delta: float) -> void:
 		return
 
 	_spawn_timer += delta
+	if level_config.wave_duration_seconds > 0.0:
+		_process_wave()
+		return
 	if _spawn_timer < SPAWN_INTERVAL_SECONDS:
 		return
 
 	_spawn_timer = 0.0
 	_spawn_batch()
 
-func _has_active_threats() -> bool:
-	var master: BaseMasterPool
+func _get_actor_pool() -> BaseMasterPool:
 	match level_config.actor_type:
 		"enemy":
-			master = _enemy_master as BaseMasterPool
+			return _enemy_master as BaseMasterPool
 		"garbage":
-			master = _garbage_master
+			return _garbage_master
 		_:
-			master = _asteroid_master
+			return _asteroid_master as BaseMasterPool
+
+func _has_active_threats() -> bool:
+	var master := _get_actor_pool()
 	return is_instance_valid(master) and master.active_count > 0
 
 func _cache_masters() -> void:
@@ -182,11 +193,85 @@ func _start_configured_level() -> void:
 		return
 
 	_cache_masters()
+	if level_config.wave_duration_seconds > 0.0:
+		# First pulse at t=0. The last is exactly at the cleanup boundary.
+		var window := level_config.get_wave_spawn_duration()
+		_spawn_rounds_total = 1 + ceili(window / maxf(level_config.spawn_interval_seconds, 0.01))
+		_spawning_batches = true
+		_process_wave()
+		return
 	_spawn_batch_size = spawn_points.size()
 	# Example: 500 actors / 50 points = 10 planned rounds.
 	_spawn_rounds_total = int(ceil(float(total) / float(_spawn_batch_size)))
 	_spawn_batch()
 	_spawning_batches = _level_spawned_count < total
+
+func _process_wave() -> void:
+	var due := level_config.get_wave_spawn_duration() * _spawn_rounds_completed / maxi(1, _spawn_rounds_total - 1)
+	if _spawn_timer < due:
+		return
+	var total := level_config.get_total_configured_enemies()
+	var progress := float(_spawn_rounds_completed + 1) / _spawn_rounds_total
+	var target := roundi(total * _wave_share(progress))
+	var pending := target - _level_spawned_count
+	if pending > 0:
+		# BaseMasterPool normally reclaims a live actor on overflow. Wait for
+		# free slots and retry this same cumulative target on the next frame.
+		var pool := _get_actor_pool()
+		if not is_instance_valid(pool) or pool.active_count >= pool.pool_size:
+			return
+		var points := _wave_points(due, progress, pending)
+		var count := mini(pending, mini(points.size(), pool.pool_size - pool.active_count))
+		for i in range(count):
+			if _spawn_actor_at_point(level_config.actor_type, points[i]):
+				_level_spawned_count += 1
+	if _level_spawned_count >= target:
+		_spawn_rounds_completed += 1
+	_spawning_batches = _level_spawned_count < total
+
+func _wave_share(progress: float) -> float:
+	for i in range(1, WAVE_CURVE.size()):
+		var end_point: Vector2 = WAVE_CURVE[i]
+		if progress <= end_point.x:
+			var start_point: Vector2 = WAVE_CURVE[i - 1]
+			return remap(progress, start_point.x, end_point.x, start_point.y, end_point.y)
+	return 1.0
+
+func _wave_points(seconds: float, progress: float, pending: int) -> Array[Node2D]:
+	# One or more equally spaced sectors around the planet. Advance their
+	# heading over time without relying on the scene's child ordering.
+	var heading := floorf(seconds / 6.0) * PI / 2.0
+	var fronts := 1
+	var coverage := 1.0
+	match level_config.wave_pattern:
+		LevelConfig.WavePattern.DIRECTIONAL:
+			coverage = 0.35
+		LevelConfig.WavePattern.SWARM:
+			coverage = 0.14
+			heading = floorf(seconds / 4.0) * TAU / 5.0
+		LevelConfig.WavePattern.ALTERNATING:
+			coverage = 0.25
+			heading += PI * (_spawn_rounds_completed % 2)
+		LevelConfig.WavePattern.CROSS_FIRE:
+			fronts = 2
+			coverage = 0.4
+		LevelConfig.WavePattern.SIEGE:
+			fronts = 3
+			coverage = 0.5 if progress < 0.9 else 1.0
+			heading = seconds * 0.08
+
+	var points: Array[Node2D] = []
+	# Widen crowded sectors instead of stacking enemies on one position.
+	coverage = maxf(coverage, float(pending + fronts) / spawn_points.size())
+	var sector := TAU / fronts
+	for point in spawn_points:
+		var angle := wrapf(point.global_position.angle() - heading, -sector * 0.5, sector * 0.5)
+		if absf(angle) <= sector * coverage * 0.5:
+			points.append(point)
+	if points.is_empty():
+		points.assign(spawn_points)
+	points.shuffle()
+	return points
 
 func is_level_spawn_complete() -> bool:
 	if is_instance_valid(mass_runtime) and level_config.use_mass_enemies:
@@ -264,7 +349,9 @@ func _spawn_asteroid(spawn_point: Node2D, asteroid_type: String) -> bool:
 	var dir_2d: Vector2 = (Vector2.ZERO - spawn_point.global_position).normalized()
 	var dir_3d: Vector3 = Vector3(dir_2d.x, 0.0, dir_2d.y)
 	var spawn_pos_3d: Vector3 = Vector3(spawn_point.global_position.x, 0.0, spawn_point.global_position.y)
-	return is_instance_valid(_asteroid_master.spawn_asteroid(spawn_pos_3d, dir_3d, asteroid_type, level_config.enemy_hp_range))
+	return is_instance_valid(_asteroid_master.spawn_asteroid(
+		spawn_pos_3d, dir_3d, asteroid_type, level_config.enemy_hp_range, level_config.swarm_variants
+	))
 
 func _on_state_changed(new_state: GameManager.GameState) -> void:
 	if not start_blocked and new_state == GameManager.GameState.PLAYING and not _level_started:

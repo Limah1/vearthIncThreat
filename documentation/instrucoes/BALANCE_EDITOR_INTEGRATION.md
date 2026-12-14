@@ -98,15 +98,15 @@ O botão **New Upgrade** do Skill Tree Designer cria o `.tres` em
 `src/resources/upgrades/` e gera automaticamente um ID no formato:
 
 ```text
-UPG_<TIPO_NORMALIZADO>_<SEQUÊNCIA>
+DA_<TipoNormalizado>_T<n>
 ```
 
-Exemplo: `UPG_LASERDAMAGE_001`.
+Por exemplo, `DA_LaserDamage_T0`.
 
-A sequência é calculada recursivamente a partir dos upgrades existentes. IDs já
-salvos nunca são substituídos, pois são usados pela árvore e pelo progresso do
-jogador. Ao selecionar uma categoria diretamente no inspector de um recurso
-novo, `UpgradeData` também preenche um ID vazio automaticamente no editor.
+A sequência começa em `T0` e procura IDs livres nos recursos existentes e nas
+suas subpastas. O ID permanece estável quando o nome exibido muda. Ao selecionar
+uma categoria no Inspector de um recurso novo, `UpgradeData` preenche um ID
+vazio automaticamente.
 
 ## Arquitetura
 

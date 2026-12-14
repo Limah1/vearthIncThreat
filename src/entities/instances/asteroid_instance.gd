@@ -5,6 +5,15 @@ class_name AsteroidInstance
 const AvoidanceMathUtil = preload("res://src/core/avoidance_math.gd")
 const DamageSystemScript = preload("res://src/core/damage_system.gd")
 const AVOIDANCE_STALL_LIMIT := 4.0
+enum Larva { LIGHT, VOLATILE, HEAVY }
+const BURST_RADIUS := 130.0
+static var _burst_mesh: TorusMesh
+var larva_variant: Larva = Larva.LIGHT
+var _larva_model: MeshInstance3D
+var _can_burst := false
+const HIT_MATERIAL := preload("res://src/assets/shaders/enemy_hit.tres")
+var _hit_remaining := 0.0
+var _hit_parts: Array[MeshInstance3D] = []
 
 @export var base_speed: float = 85.0 # --- VELOCIDADE DE MOVIMENTO (MAIS ALTO = MAIS RAPIDO)
 @export var base_value: float = 1.0 # --- CRÉDITOS CONCEDIDOS NA DESTRUIÇÃO
@@ -57,6 +66,7 @@ func _ready() -> void:
 	fbx_small = get_node_or_null("meteoro_small") as Node3D
 	if fbx_small:
 		fbx_small.visible = false
+		_larva_model = fbx_small.get_node_or_null("Model") as MeshInstance3D
 
 func on_pool_activate(spawn_pos_3d: Vector3, dir_3d: Vector3) -> void:
 	global_position = spawn_pos_3d
@@ -86,6 +96,7 @@ func on_pool_activate(spawn_pos_3d: Vector3, dir_3d: Vector3) -> void:
 		fbx_large.rotation = Vector3.ZERO
 
 func on_pool_deactivate() -> void:
+	_clear_hit()
 	active = false
 	visible = false
 	GameManager.unregister_movement(self)
@@ -95,7 +106,8 @@ func on_pool_deactivate() -> void:
 	_avoidance_query_timer = 0.0
 	_barrier_contact = null
 
-func set_asteroid_type(type: String, hp_range: Vector2i = Vector2i.ZERO) -> void:
+func set_asteroid_type(type: String, hp_range: Vector2i = Vector2i.ZERO, swarm_variants: bool = false) -> void:
+	_clear_hit()
 	asteroid_type = type
 	_ensure_visual_for_type(type)
 	var zone_scale = 1.0 + (GameManager.current_zone - 1) * 0.1
@@ -104,7 +116,22 @@ func set_asteroid_type(type: String, hp_range: Vector2i = Vector2i.ZERO) -> void
 	if hp_range != Vector2i.ZERO:
 		health_minimum = maxi(1, mini(hp_range.x, hp_range.y))
 		health_maximum = maxi(health_minimum, maxi(hp_range.x, hp_range.y))
-	max_hp = float(randi_range(health_minimum, health_maximum))
+	larva_variant = Larva.LIGHT
+	_can_burst = false
+	if swarm_variants and type == "small" and health_maximum - health_minimum >= 2:
+		# The two endpoints stay distinct even when the band widens.
+		var roll := randi_range(1, 100)
+		if roll <= 60:
+			max_hp = float(health_minimum)
+		elif roll <= 85:
+			larva_variant = Larva.VOLATILE
+			max_hp = float(randi_range(health_minimum + 1, health_maximum - 1))
+			_can_burst = true
+		else:
+			larva_variant = Larva.HEAVY
+			max_hp = float(health_maximum)
+	else:
+		max_hp = float(randi_range(health_minimum, health_maximum))
 	
 	match type:
 		"small":
@@ -126,6 +153,18 @@ func set_asteroid_type(type: String, hp_range: Vector2i = Vector2i.ZERO) -> void
 	# Toggle visibility instead of queue_free & load/instantiate at runtime
 	if fbx_small:
 		fbx_small.visible = (type == "small")
+	if type == "small":
+		var body_scale := 1.0
+		if larva_variant == Larva.VOLATILE:
+			body_scale = 1.15
+		elif larva_variant == Larva.HEAVY:
+			body_scale = 1.35
+			current_move_speed *= 0.86
+		radius *= body_scale
+		if fbx_small:
+			fbx_small.scale = Vector3.ONE * body_scale
+		if _larva_model:
+			_larva_model.set_instance_shader_parameter(&"swarm_variant", float(larva_variant))
 	if fbx_medium:
 		fbx_medium.visible = (type == "medium")
 	if fbx_large:
@@ -173,12 +212,38 @@ func _apply_damage(amount: float) -> void:
 		return
 	slowdown_timer = 0.4
 	hp -= amount
-	
-	var damage_text = str(int(round(amount)))
-	GameManager.spawn_popup_3d(damage_text, Color(1.0, 1.0, 1.0), global_position)
-	
+	if amount > 0.0 and hp > 0.0:
+		_show_hit()
+	GameManager.combat_feedback.enemy_hit(global_position, hp <= 0.0)
 	if hp <= 0.0:
 		die()
+
+func _show_hit() -> void:
+	if _hit_remaining <= 0.0:
+		if asteroid_type == "small" and _larva_model:
+			_larva_model.set_instance_shader_parameter(&"hit_overlay", 1.0)
+		else:
+			var model := fbx_medium if asteroid_type == "medium" else fbx_large
+			if model:
+				if model is MeshInstance3D:
+					_hit_parts.append(model as MeshInstance3D)
+				for part in model.find_children("*", "MeshInstance3D", true, false):
+					_hit_parts.append(part as MeshInstance3D)
+				for part in _hit_parts:
+					part.material_overlay = HIT_MATERIAL
+	_hit_remaining = 0.5
+
+
+func _clear_hit() -> void:
+	if _hit_remaining <= 0.0:
+		return
+	_hit_remaining = 0.0
+	if _larva_model:
+		_larva_model.set_instance_shader_parameter(&"hit_overlay", 0.0)
+	for part in _hit_parts:
+		part.material_overlay = null
+	_hit_parts.clear()
+
 
 func take_player_damage(amount: float) -> void:
 	# Compatibility entry point: player damage belongs to the ALLY team.
@@ -188,6 +253,11 @@ func _manager_move(delta: float) -> void:
 	if not is_inside_tree() or not active:
 		return
 
+	if _hit_remaining > 0.0:
+		if delta >= _hit_remaining:
+			_clear_hit()
+		else:
+			_hit_remaining -= delta
 	_update_avoidance(delta)
 
 	var speed: float = current_move_speed
@@ -364,8 +434,18 @@ func die() -> void:
 
 func _on_death() -> void:
 	if killed_by_player:
-		GameManager.add_credits_delayed(current_value, global_position)
+		var reward := current_value
+		var config := GameManager.get_selected_level_config()
+		if config.wave_credit_budget > 0:
+			var kills := GameManager.eliminated_threats
+			reward = float(config.get_wave_credits(kills + 1) - config.get_wave_credits(kills))
 		GameManager.register_eliminated_threat()
+		if reward > 0.0:
+			GameManager.add_credits(reward)
+		if _can_burst:
+			# Snapshot before recycling. A deferred query avoids changing the
+			# spatial buffer while the original hit is still being resolved.
+			_burst_at.call_deferred(global_position, max_hp)
 		
 		# Roll debris chance
 		var roll_chance = GameManager.debris_chance
@@ -378,6 +458,46 @@ func _on_death() -> void:
 		if roll_success:
 			_spawn_debris_burst()
 			GameManager.debris_chance = 0.2 + UpgradeManager.get_total_bonus("DebrisChance")
+
+func _burst_at(center: Vector3, amount: float) -> void:
+	if not is_inside_tree() or GameManager.current_state != GameManager.GameState.PLAYING:
+		return
+	_show_burst(center)
+	for candidate in GameManager.get_nearby_entities(center, BURST_RADIUS):
+		var other := candidate as AsteroidInstance
+		if not is_instance_valid(other) or not other.active or other.asteroid_type != "small":
+			continue
+		if center.distance_squared_to(other.global_position) > BURST_RADIUS * BURST_RADIUS:
+			continue
+		# An indirect kill earns credit but cannot detonate another larva.
+		if other.hp <= amount:
+			other._can_burst = false
+		DamageSystemScript.apply(other, amount, DamageSystemScript.Team.ALLY)
+
+func _show_burst(center: Vector3) -> void:
+	if DisplayServer.get_name() == "headless" or not is_instance_valid(master_node):
+		return
+	if _burst_mesh == null:
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.albedo_color = Color(1.0, 0.65, 0.12, 0.8)
+		_burst_mesh = TorusMesh.new()
+		_burst_mesh.outer_radius = 1.0
+		_burst_mesh.inner_radius = 0.94
+		_burst_mesh.rings = 40
+		_burst_mesh.ring_segments = 6
+		_burst_mesh.material = material
+	var ring := MeshInstance3D.new()
+	ring.mesh = _burst_mesh
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	master_node.add_child(ring)
+	ring.global_position = center
+	ring.scale = Vector3.ONE * 18.0
+	var tween := ring.create_tween().set_parallel()
+	tween.tween_property(ring, "scale", Vector3.ONE * BURST_RADIUS, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(ring, "transparency", 1.0, 0.20)
+	tween.chain().tween_callback(ring.queue_free)
 
 func _spawn_debris_burst() -> void:
 	if not is_instance_valid(_debris_master_ref):

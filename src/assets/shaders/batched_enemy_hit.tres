@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Hit"]
+code = "shader_type spatial;
+render_mode unshaded, depth_draw_never;
+void vertex() {
+	// Collapse the overlay on untouched instances before rasterization.
+	if (COLOR.r < 0.9 || COLOR.g >= 0.1) {
+		VERTEX = vec3(0.0);
+	}
+}
+void fragment() {
+	ALBEDO = vec3(1.0, 0.003, 0.006);
+	ALPHA = 0.78;
+}
+"
+
+[resource]
+shader = SubResource("Hit")

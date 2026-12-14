@@ -5,11 +5,12 @@
 
 [resource]
 script = ExtResource("2_script")
-upgrade_id = "DA_UnlockTurretMiner"
+upgrade_id = "DA_UnlockTurretMiner_T0"
 upgrade_name = "Turret Miner"
-description = "Unlocks two Turret Miners for preparation. Each launches bombs that arm after 3 seconds and explode on contact."
+description = "Unlocks two Turret Miners. Their mines arm after 3 seconds and explode on contact."
 icon = ExtResource("1_icon")
 category = "UnlockTurretMiner"
-unlocks = Array[String](["DA_MinerRadius"])
-base_cost = 200.0
+base_cost = 600.0
+max_level = 1
+rank_costs = PackedFloat32Array(600)
 value_increment = 0.0

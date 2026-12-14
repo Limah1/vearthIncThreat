@@ -49,8 +49,8 @@ void main() {
         } else {
             float hp=uintBitsToFloat(enemies[slot].vitals.x)/max(0.001,uintBitsToFloat(enemies[slot].vitals.w));
             color=vec3(0.65+0.35*clamp(hp,0.0,1.0));
-            float flash=clamp(1.0-(p.time-uintBitsToFloat(feedback[slot].x))/0.15,0.0,1.0);
-            color=mix(color,vec3(2.0,1.2,0.6),flash);
+            float age=p.time-uintBitsToFloat(feedback[slot].x);
+            if(age>=0.0 && age<0.5)color=vec3(1.8,0.04,0.04);
         }
         for(uint n=0u;n<3u;n++)output_data[offset+12u+n]=color[n];output_data[offset+15u]=1.0;
     }

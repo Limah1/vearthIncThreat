@@ -4,6 +4,9 @@ extends Node
 signal upgrade_purchased(upgrade_id: String, new_level: int)
 
 const DEFAULT_SKILL_TREE_CONFIG_PATH := "res://src/resources/skill_trees/MainSkillTreeConfig.tres"
+const GRID_EXPANSION_FIRST_LEVEL := 6
+# Temporary test grant. Keep the player's saved purchases and credit balance untouched.
+const TEST_GRID_EXPANSION_PURCHASED := true
 
 # Holds all loaded UpgradeData resources
 var upgrades_list: Array[UpgradeData] = []
@@ -66,7 +69,14 @@ func _load_upgrades_from_directory(directory_path: String) -> void:
 	directory.list_dir_end()
 
 func get_upgrade_level(upgrade_id: String) -> int:
+	if TEST_GRID_EXPANSION_PURCHASED and upgrade_id == "DA_GridExpansion_T0":
+		return 1
 	return purchased_levels.get(upgrade_id, 0)
+
+func grid_expansion_for_level(level: LevelConfig) -> float:
+	if not level or not level.grid_combat_enabled or level.level_number < GRID_EXPANSION_FIRST_LEVEL:
+		return 0.0
+	return get_total_bonus("GridExpansion")
 
 # Checks if the upgrade is revealed/visible in the skill tree
 func is_upgrade_visible(upgrade: UpgradeData) -> bool:
@@ -104,12 +114,7 @@ func is_upgrade_visible(upgrade: UpgradeData) -> bool:
 func can_unlock_upgrade(upgrade_data: UpgradeData) -> bool:
 	if not is_upgrade_visible(upgrade_data):
 		return false
-		
-	var current_level = get_upgrade_level(upgrade_data.upgrade_id)
-	if current_level >= upgrade_data.max_level:
-		return false
-			
-	return true
+	return get_upgrade_level(upgrade_data.upgrade_id) < upgrade_data.max_level
 
 # Try to purchase upgrade. Deducts currency from GameManager.
 func purchase_upgrade(upgrade_data: UpgradeData) -> bool:

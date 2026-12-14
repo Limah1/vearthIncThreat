@@ -56,12 +56,14 @@ func get_handle_distance_for_cone_angle(angle_degrees: float) -> float:
 func contains_offset_in_action_cone(
 	world_offset: Vector2,
 	forward: Vector2,
-	angle_degrees: float
+	angle_degrees: float,
+	range_override: float = -1.0
 ) -> bool:
 	var distance_squared: float = world_offset.length_squared()
 	if distance_squared <= 0.0001:
 		return true
-	if distance_squared > attack_range * attack_range:
+	var action_range := attack_range if range_override < 0.0 else range_override
+	if distance_squared > action_range * action_range:
 		return false
 	var normalized_forward: Vector2 = forward.normalized()
 	if normalized_forward.is_zero_approx():

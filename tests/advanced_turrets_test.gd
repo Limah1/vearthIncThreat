@@ -28,6 +28,7 @@ func _ready() -> void:
 	call_deferred("_run_tests")
 
 func _run_tests() -> void:
+	GameManager.progress_save_path = "user://advanced_turrets_test.json"
 	UpgradeManager.purchased_levels.clear()
 	UpgradeManager.load_all_upgrades()
 	GameManager.current_state = GameManager.GameState.PLAYING
@@ -87,16 +88,16 @@ func _test_first_target_laser() -> void:
 	await get_tree().process_frame
 
 func _test_laser_upgrades() -> void:
-	UpgradeManager.purchased_levels["DA_LaserCooldownReduction"] = 3
-	UpgradeManager.purchased_levels["DA_LaserDamage"] = 1
+	UpgradeManager.purchased_levels["DA_LaserCooldownReduction_T0"] = 2
+	UpgradeManager.purchased_levels["DA_LaserDamage_T0"] = 1
 	var laser := LASER_SCENE.instantiate() as LaserTurret
 	add_child(laser)
 	await get_tree().process_frame
 	_expect(is_equal_approx(laser.effective_damage, 15.0), "Laser damage upgrade must raise DPS from 10 to 15.")
-	_expect(is_equal_approx(laser.effective_beam_cooldown, 7.0), "Three cooldown ranks must reduce cooldown from 10 to 7 seconds.")
+	_expect(is_equal_approx(laser.effective_beam_cooldown, 6.0), "Two cooldown ranks must reduce cooldown from 10 to 6 seconds.")
 	laser.queue_free()
-	UpgradeManager.purchased_levels["DA_LaserCooldownReduction"] = 0
-	UpgradeManager.purchased_levels["DA_LaserDamage"] = 0
+	UpgradeManager.purchased_levels["DA_LaserCooldownReduction_T0"] = 0
+	UpgradeManager.purchased_levels["DA_LaserDamage_T0"] = 0
 
 func _test_bomb_arming_and_contact() -> void:
 	var miner := MINER_SCENE.instantiate() as TurretMiner
@@ -131,21 +132,19 @@ func _test_bomb_arming_and_contact() -> void:
 	await get_tree().process_frame
 
 func _test_miner_upgrades() -> void:
-	UpgradeManager.purchased_levels["DA_MinerDamage"] = 1
-	UpgradeManager.purchased_levels["DA_MinerRadius"] = 1
+	UpgradeManager.purchased_levels["DA_MinerRadius_T0"] = 2
 	var miner := MINER_SCENE.instantiate() as TurretMiner
 	add_child(miner)
 	await get_tree().process_frame
-	_expect(is_equal_approx(miner.effective_damage, 10.0), "Mine damage upgrade must raise damage from 5 to 10.")
-	_expect(is_equal_approx(miner.effective_explosion_radius, 20.0), "Mine radius upgrade must raise radius from 10 to 20.")
+	_expect(is_equal_approx(miner.effective_damage, 5.0), "Mine radius upgrades must keep the base damage of 5.")
+	_expect(is_equal_approx(miner.effective_explosion_radius, 30.0), "Two radius ranks must raise the mine radius from 10 to 30.")
 	miner.queue_free()
-	UpgradeManager.purchased_levels["DA_MinerDamage"] = 0
-	UpgradeManager.purchased_levels["DA_MinerRadius"] = 0
+	UpgradeManager.purchased_levels["DA_MinerRadius_T0"] = 0
 
 func _test_unlocked_preparation_inventory() -> void:
 	UpgradeManager.purchased_levels["DA_UnlockTurret"] = 1
-	UpgradeManager.purchased_levels["DA_UnlockLaserTurret"] = 1
-	UpgradeManager.purchased_levels["DA_UnlockTurretMiner"] = 1
+	UpgradeManager.purchased_levels["DA_UnlockLaserTurret_T0"] = 1
+	UpgradeManager.purchased_levels["DA_UnlockTurretMiner_T0"] = 1
 	var controller := PreparationController.new()
 	add_child(controller)
 	await get_tree().process_frame
@@ -155,8 +154,8 @@ func _test_unlocked_preparation_inventory() -> void:
 	_expect(controller.get_available_turret_miners() == 2, "Turret Miner unlock must provide exactly two units.")
 	controller.queue_free()
 	UpgradeManager.purchased_levels["DA_UnlockTurret"] = 0
-	UpgradeManager.purchased_levels["DA_UnlockLaserTurret"] = 0
-	UpgradeManager.purchased_levels["DA_UnlockTurretMiner"] = 0
+	UpgradeManager.purchased_levels["DA_UnlockLaserTurret_T0"] = 0
+	UpgradeManager.purchased_levels["DA_UnlockTurretMiner_T0"] = 0
 
 func _test_2d_ally_ship_to_3d_mounts() -> void:
 	var ship := BARRIER_SCENE.instantiate() as Barrier

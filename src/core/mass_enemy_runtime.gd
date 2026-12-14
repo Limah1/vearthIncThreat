@@ -30,6 +30,8 @@ func _ready() -> void:
 	renderer.enemy_world = world
 	if combat is EnemyGPUCombat:
 		renderer.gpu_combat = combat
+	else:
+		renderer.cpu_combat = combat
 	renderer.name = "EnemyRenderer"
 	add_child(renderer)
 	var projectiles := EnemyProjectileRenderer.new()
@@ -42,9 +44,7 @@ func _ready() -> void:
 	combat.combat_events.connect(_on_combat_events)
 	combat.feedback_events.connect(_on_feedback_events)
 	if level_config != null and level_config.use_mass_enemy_feedback:
-		feedback = MassEnemyFeedback.new()
-		feedback.name = "EnemyFeedback"
-		add_child(feedback)
+		feedback = GameManager.combat_feedback
 	GameManager.state_changed.connect(_on_state_changed)
 	GameManager.mass_combat = combat
 	configure(level_config)
@@ -126,7 +126,7 @@ func _on_feedback_events(events: Array) -> void:
 	if GameManager.current_state != GameManager.GameState.PLAYING:
 		return
 	if feedback != null:
-		feedback.show_events(events, world)
+		feedback.show_events(events)
 	if not world.use_legacy_rules:
 		return
 	var damage := 3.0 * UpgradeManager.get_multiplier("DebrisDamage")

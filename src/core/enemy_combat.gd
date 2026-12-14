@@ -275,7 +275,7 @@ func _query_bounds(minimum: Vector2, maximum: Vector2) -> PackedInt64Array:
 	return result
 
 
-func find_target(origin: Vector3, attack_range: float, forward: Vector2, cone_degrees: float) -> int:
+func find_target(origin: Vector3, attack_range: float, forward: Vector2, cone_degrees: float, _query_id: int = 0) -> int:
 	var point := Vector2(origin.x, origin.z)
 	var best := -1
 	var nearest := attack_range * attack_range

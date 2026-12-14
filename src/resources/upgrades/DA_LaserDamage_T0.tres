@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("2_script")
-upgrade_id = "DA_LaserDamage"
+upgrade_id = "DA_LaserDamage_T0"
 upgrade_name = "Laser Damage"
 description = "Increases Laser Turret damage from 10 to 15 damage per second."
 icon = ExtResource("1_icon")

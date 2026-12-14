@@ -1,15 +1,22 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/Torre.glb" id="tower"]
+[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/MineCradle.gltf" id="tower"]
+[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/OrbitalSocket.gltf" id="base"]
+[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/MineDrum.gltf" id="moving"]
+[ext_resource type="Script" path="res://src/assets/3d/prefabs/turrets/turret_feedback.gd" id="feedback"]
 
 [node name="TurretMinerVisual" type="Node3D"]
+script = ExtResource("feedback")
+
+[node name="Socket" parent="." instance=ExtResource("base")]
 
 [node name="AimPivot" type="Node3D" parent="."]
 
 [node name="Body" parent="AimPivot" instance=ExtResource("tower")]
-position = Vector3(0, -1.5, 0)
-rotation = Vector3(0, 3.14159265, 0)
-scale = Vector3(60, 36, 60)
+
+[node name="Drum" parent="AimPivot" instance=ExtResource("moving")]
+position = Vector3(0, 19, 0)
+rotation = Vector3(-0.22, 0, 0)
 
 [node name="Muzzle" type="Marker3D" parent="AimPivot"]
-position = Vector3(0, 2, 5)
+position = Vector3(0, 25, 26)

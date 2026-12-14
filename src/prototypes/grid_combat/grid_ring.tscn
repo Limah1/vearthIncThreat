@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/entities/barrier.tscn" id="base"]
+[ext_resource type="Script" path="res://src/prototypes/grid_combat/grid_ring.gd" id="ring_script"]
+[ext_resource type="PackedScene" path="res://src/prototypes/grid_combat/grid_ring_visual.tscn" id="visual"]
+[ext_resource type="Script" path="res://src/resources/barrier_config.gd" id="config"]
+
+[sub_resource type="Resource" id="BlockConfig"]
+script = ExtResource("config")
+max_hp = 200.0
+size = Vector2(190, 190)
+depth = 8.0
+
+[node name="GridRing" instance=ExtResource("base")]
+script = ExtResource("ring_script")
+visual_reference_size = Vector2(190, 190)
+hull_tint = Color(0.29, 0.53, 0.78, 1)
+turret_visual_scale = 1.5
+barrier_config = SubResource("BlockConfig")
+visual_3d_scene = ExtResource("visual")
+mount_slot_offsets = Array[Vector2]([Vector2(0, -61), Vector2(61, 0), Vector2(0, 61), Vector2(-61, 0)])

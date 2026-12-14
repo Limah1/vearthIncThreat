@@ -54,11 +54,11 @@ func _add_cursor_layer(outline: bool) -> StandardMaterial3D:
 
 	var mesh := ImmediateMesh.new()
 	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, material)
-	var ink := Color("#10091e")
-	mesh.surface_set_color(ink if outline else Color.WHITE)
+	var ink := Color("#06152e")
+	mesh.surface_set_color(ink if outline else Color("79efff"))
 	var base := 1.02 if outline else 0.95
-	var half_width := 0.32 if outline else 0.21
-	var tip := 0.22 if outline else 0.37
+	var half_width := 0.26 if outline else 0.16
+	var tip := 0.45 if outline else 0.55
 	const TRIANGLE_COUNT := 6
 	const VISUAL_SCALE := 1.5
 	for i in range(TRIANGLE_COUNT):
@@ -68,7 +68,7 @@ func _add_cursor_layer(outline: bool) -> StandardMaterial3D:
 		mesh.surface_add_vertex(radial * base + side)
 		mesh.surface_add_vertex(radial * tip)
 
-	mesh.surface_set_color(ink if outline else Color.CYAN)
+	mesh.surface_set_color(ink if outline else Color("ffda5a"))
 	var radius := 0.19 if outline else 0.12
 	for i in range(32):
 		mesh.surface_add_vertex(Vector3.ZERO)

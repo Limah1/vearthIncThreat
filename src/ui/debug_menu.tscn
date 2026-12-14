@@ -2,6 +2,14 @@
 
 [ext_resource type="Script" path="res://src/ui/debug_menu.gd" id="1_script"]
 
+[ext_resource type="Texture2D" path="res://src/ui/orbital/pause.svg" id="art_pause"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/play.svg" id="art_play"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/settings.svg" id="art_settings"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/upgrades.svg" id="art_upgrades"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/reset.svg" id="art_reset"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/clear.svg" id="art_clear"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/danger.svg" id="art_danger"]
+
 [node name="DebugMenu" type="Control"]
 process_mode = 3
 layout_mode = 3
@@ -19,7 +27,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.0313726, 0.0470588, 0.0784314, 0.85)
+color = Color(0.005, 0.02, 0.065, 0.80)
 
 [node name="PanelContainer" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -28,12 +36,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -600.0
-offset_top = -400.0
-offset_right = 600.0
-offset_top = -400.0
-offset_right = 600.0
-offset_bottom = 400.0
+offset_left = -690
+offset_top = -455
+offset_right = 690
+offset_bottom = 455
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -55,9 +61,10 @@ theme_override_constants/separation = 20
 
 [node name="Title" type="Label" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 32
 text = "DEBUG PANEL"
 horizontal_alignment = 1
+theme_type_variation = &"Heading"
 
 [node name="HSeparator" type="HSeparator" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
 layout_mode = 2
@@ -66,11 +73,13 @@ layout_mode = 2
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "GAME STATUS"
+theme_type_variation = &"Eyebrow"
 
 [node name="CreditsLabel" type="Label" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Credits: $0"
+theme_type_variation = &"Credits"
 
 [node name="CreditsButtons" type="HBoxContainer" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
 layout_mode = 2
@@ -99,6 +108,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Reset"
+theme_type_variation = &"Alert"
 
 [node name="Spacer" type="Control" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
 custom_minimum_size = Vector2(0, 10)
@@ -138,6 +148,7 @@ layout_mode = 2
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "GLOBAL ACTIONS"
+theme_type_variation = &"Eyebrow"
 
 [node name="MaxAllButton" type="Button" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
 unique_name_in_owner = true
@@ -150,6 +161,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "RESET ALL UPGRADES"
+theme_type_variation = &"Alert"
 
 [node name="Spacer2" type="Control" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
 layout_mode = 2
@@ -157,9 +169,10 @@ size_flags_vertical = 3
 
 [node name="CloseButton" type="Button" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 45)
+custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
 text = "CLOSE [F12]"
+theme_type_variation = &"Primary"
 
 [node name="VSeparator" type="VSeparator" parent="PanelContainer/MarginContainer/MainSplit"]
 layout_mode = 2
@@ -173,10 +186,13 @@ theme_override_constants/separation = 15
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "ALL UPGRADES (OVERRIDE)"
+theme_type_variation = &"Eyebrow"
 
 [node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/MarginContainer/MainSplit/RightColumn"]
 layout_mode = 2
 size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
 
 [node name="UpgradesList" type="VBoxContainer" parent="PanelContainer/MarginContainer/MainSplit/RightColumn/ScrollContainer"]
 unique_name_in_owner = true

@@ -5,3 +5,4 @@
 
 [node name="GridAllyShip" instance=ExtResource("1_base_ship")]
 barrier_config = ExtResource("2_config")
+turret_visual_scale = 1.2

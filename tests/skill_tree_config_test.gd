@@ -10,6 +10,7 @@ func _ready() -> void:
 	call_deferred("_run_tests")
 
 func _run_tests() -> void:
+	GameManager.progress_save_path = "user://skill_tree_config_test.json"
 	var config := load(CONFIG_PATH) as SkillTreeConfig
 	_expect(is_instance_valid(config), "Main SkillTreeConfig must load.")
 	if is_instance_valid(config):
@@ -26,42 +27,58 @@ func _test_config(config: SkillTreeConfig) -> void:
 	var validation_errors := config.validate_tree()
 	_expect(validation_errors.is_empty(), "The campaign skill tree must validate: %s" % validation_errors)
 	_expect(config.nodes.size() == 15, "The campaign tree must contain fifteen upgrades.")
+	GameManager.completed_levels.clear()
 	UpgradeManager.purchased_levels.clear()
 	UpgradeManager.load_all_upgrades()
+	var roots := ["DA_DefenseBlasterDamage_T0", "DA_PlanetHP_T0", "DA_ClickDamage_T0"]
 	var total_cost := 0.0
 	var ranks := 0
 	for node: SkillTreeNodeData in config.nodes:
 		var upgrade := node.upgrade
-		var starts_visible := upgrade.upgrade_id == "DA_DefenseBlasterDamage"
-		_expect(UpgradeManager.is_upgrade_visible(upgrade) == starts_visible, "%s has unexpected initial visibility." % upgrade.upgrade_id)
-		_expect(node.prerequisites.is_empty(), "%s must have no prerequisite in the current layout." % upgrade.upgrade_id)
+		var starts_visible := roots.has(upgrade.upgrade_id)
+		_expect(UpgradeManager.is_upgrade_visible(upgrade) == starts_visible, "%s initial visibility" % upgrade.upgrade_id)
+		_expect(UpgradeManager.can_unlock_upgrade(upgrade) == starts_visible, "%s initial availability" % upgrade.upgrade_id)
 		ranks += upgrade.max_level
 		for rank in upgrade.max_level:
 			total_cost += upgrade.get_cost(rank)
-	_expect(ranks == 33 and is_equal_approx(total_cost, 6300.0), "The campaign budget must cover 33 ranks at 6300 credits.")
+	_expect(ranks == 33 and is_equal_approx(total_cost, 13280.0), "The 33 campaign ranks must cost 13280 credits.")
 
-	_test_upgrade(config, "DA_ClickSpeed_T0", [90.0, 150.0, 220.0])
-	_test_upgrade(config, "DA_ClickRadius_T0", [90.0, 140.0, 190.0])
-	_test_upgrade(config, "DA_DefenseBlasterDamage", [130.0, 320.0, 550.0])
-	_test_upgrade(config, "DA_LaserCooldownReduction", [85.0, 135.0, 190.0])
-	_test_upgrade(config, "DA_LaserDamage", [150.0])
-	_test_upgrade(config, "DA_MinerRadius", [120.0, 150.0])
-	_test_upgrade(config, "DA_PlanetHP_T1", [180.0, 270.0])
-	_test_upgrade(config, "DA_UnlockDebrie_T0", [210.0])
-	_test_upgrade(config, "DebrisAmount", [120.0, 180.0])
-	_test_upgrade(config, "DebrisPiercing", [130.0, 220.0])
+	_test_upgrade(config, "DA_DefenseBlasterDamage_T0", [80, 380, 1100])
+	_test_upgrade(config, "DA_TurrentRange_T0", [120, 380])
+	_test_upgrade(config, "DA_DefenseBlasterAttackSpeed_T0", [120, 300, 650])
+	_test_upgrade(config, "DA_PlanetHP_T0", [70, 180, 400])
+	_test_upgrade(config, "DA_BarrierQTD_T0", [100, 220, 420])
+	_test_upgrade(config, "DA_TurretAmmount_T0", [150, 350, 750])
+	_test_upgrade(config, "DA_RotBarrier_T0", [850])
+	_test_upgrade(config, "DA_AllyShipsQtd_T0", [1200])
+	_test_upgrade(config, "DA_ClickDamage_T0", [90, 280, 650])
+	_test_upgrade(config, "DA_ClickRadius_T0", [90, 200, 400])
+	_test_upgrade(config, "DA_ClickSpeed_T0", [100, 250])
+	_test_upgrade(config, "DA_UnlockLaserTurret_T0", [650])
+	_test_upgrade(config, "DA_LaserCooldownReduction_T0", [400, 800])
+	_test_upgrade(config, "DA_UnlockTurretMiner_T0", [600])
+	_test_upgrade(config, "DA_MinerRadius_T0", [300, 650])
+	UpgradeManager.purchased_levels.clear()
+	GameManager.completed_levels.clear()
 
-func _test_upgrade(config: SkillTreeConfig, id: String, prices: Array[float]) -> void:
+func _test_upgrade(config: SkillTreeConfig, id: String, prices: Array[int]) -> void:
 	var node := config.find_node_by_id(id)
 	_expect(is_instance_valid(node), "%s must exist in the tree." % id)
 	if not is_instance_valid(node):
 		return
-	_expect_rank_costs(node.upgrade, prices)
-
-func _expect_rank_costs(upgrade: UpgradeData, prices: Array[float]) -> void:
-	_expect(upgrade.max_level == prices.size(), "%s must have %d ranks." % [upgrade.upgrade_name, prices.size()])
-	for index in range(prices.size()):
-		_expect(is_equal_approx(upgrade.get_cost(index), prices[index]), "%s rank %d must cost $%d." % [upgrade.upgrade_name, index + 1, prices[index]])
+	var upgrade := node.upgrade
+	_expect(upgrade.max_level == prices.size(), "%s rank count" % id)
+	GameManager.completed_levels.clear()
+	UpgradeManager.purchased_levels.clear()
+	if not upgrade.default_unlocked:
+		_expect(not UpgradeManager.can_unlock_upgrade(upgrade), "%s requires its parent." % id)
+	for parent in node.prerequisites:
+		UpgradeManager.purchased_levels[parent.upgrade_id] = 1
+	for index in prices.size():
+		_expect(is_equal_approx(upgrade.get_cost(index), float(prices[index])), "%s price %d" % [id, index])
+		_expect(UpgradeManager.can_unlock_upgrade(upgrade), "%s rank %d must unlock without completing a mission." % [id, index + 1])
+		UpgradeManager.purchased_levels[id] = index + 1
+	_expect(not UpgradeManager.can_unlock_upgrade(upgrade), "%s must stop at max rank." % id)
 
 func _test_runtime_generation(config: SkillTreeConfig) -> void:
 	var tree := SKILL_TREE_SCENE.instantiate() as SkillTree
@@ -77,12 +94,16 @@ func _test_runtime_generation(config: SkillTreeConfig) -> void:
 	tree.queue_free()
 
 func _test_defense_blaster_upgrades(config: SkillTreeConfig) -> void:
-	var attack_speed := config.find_node_by_id("DA_DefenseBlasterAttackSpeed")
-	var blaster_damage := config.find_node_by_id("DA_DefenseBlasterDamage")
-	if not is_instance_valid(attack_speed) or not is_instance_valid(blaster_damage):
+	var attack_speed := "DA_DefenseBlasterAttackSpeed_T0"
+	var turret_range := config.find_node_by_id("DA_TurrentRange_T0")
+	var blaster_damage := config.find_node_by_id("DA_DefenseBlasterDamage_T0")
+	_expect(config.find_node_by_id(attack_speed) != null, "Attack Speed must be available in the campaign tree.")
+	_expect(UpgradeManager.upgrades_by_id.has(attack_speed), "Attack Speed must remain readable from existing saves.")
+	if not is_instance_valid(turret_range) or not is_instance_valid(blaster_damage):
 		return
-	UpgradeManager.purchased_levels[attack_speed.upgrade.upgrade_id] = 3
+	UpgradeManager.purchased_levels[attack_speed] = 3
 	UpgradeManager.purchased_levels[blaster_damage.upgrade.upgrade_id] = 3
+	UpgradeManager.purchased_levels[turret_range.upgrade.upgrade_id] = 2
 	var blaster := DEFENSE_BLASTER_SCENE.instantiate() as DefenseBlaster
 	add_child(blaster)
 	await get_tree().process_frame
@@ -94,6 +115,12 @@ func _test_defense_blaster_upgrades(config: SkillTreeConfig) -> void:
 		is_equal_approx(blaster.effective_fire_rate, blaster.turret_config.fire_rate * pow(1.1, 3)),
 		"Three Attack Speed ranks must multiply fire rate by 1.1 three times."
 	)
+	_expect(
+		is_equal_approx(blaster.effective_attack_range, blaster.turret_config.attack_range * 1.30),
+		"Two Turret Range ranks must add 30% of the base range."
+	)
+	var upgraded_target := blaster.global_position + Vector3(0.0, 0.0, blaster.turret_config.attack_range * 1.25)
+	_expect(blaster.is_world_position_in_action_cone(upgraded_target), "The action cone must include the extra range.")
 	blaster.queue_free()
 
 func _expect(condition: bool, message: String) -> void:

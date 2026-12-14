@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Texture2D" path="res://src/ui/orbital/upgrades.svg" id="1_icon"]
+[ext_resource type="Script" path="res://src/resources/upgrade_data.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+upgrade_id = "DA_GridExpansion_T0"
+upgrade_name = "Grid Expansion"
+description = "From level 6, expand the defense grid by 10% to 12 × 12 cells. The camera pulls back for a wider view."
+icon = ExtResource("1_icon")
+category = "GridExpansion"
+base_cost = 850.0
+max_level = 1
+value_increment = 0.1
+is_percentage = true

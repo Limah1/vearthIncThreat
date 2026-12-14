@@ -4,7 +4,7 @@ class_name UpgradeData
 extends Resource
 
 const UPGRADE_DIRECTORY := "res://src/resources/upgrades"
-const ID_PREFIX := "UPG"
+const ID_PREFIX := "DA"
 const CATEGORIES: Array[String] = [
 	"ClickDamage",
 	"ClickRadius",
@@ -12,10 +12,14 @@ const CATEGORIES: Array[String] = [
 	"PlanetHealth",
 	"ShieldHP",
 	"BarrierAmount",
+	"GridExpansion",
+	"RotatingBarrierAmount",
 	"AllyShipAmount",
 	"UnlockTurret",
 	"TurretAttackSpeed",
 	"TurretDamage",
+	"TurretAmount",
+	"TurretRange",
 	"UnlockLaserTurret",
 	"LaserCooldownReduction",
 	"LaserDamage",
@@ -56,10 +60,14 @@ const CATEGORIES: Array[String] = [
 	"PlanetHealth",
 	"ShieldHP",
 	"BarrierAmount",
+	"GridExpansion",
+	"RotatingBarrierAmount",
 	"AllyShipAmount",
 	"UnlockTurret",
 	"TurretAttackSpeed",
 	"TurretDamage",
+	"TurretAmount",
+	"TurretRange",
 	"UnlockLaserTurret",
 	"LaserCooldownReduction",
 	"LaserDamage",
@@ -101,26 +109,25 @@ static func get_categories() -> Array[String]:
 static func generate_unique_id(category_name: String, ignored_id: String = "") -> String:
 	var category_key := _normalize_id_component(category_name)
 	if category_key.is_empty():
-		category_key = "UPGRADE"
-	var prefix := "%s_%s_" % [ID_PREFIX, category_key]
+		category_key = "Upgrade"
+	var prefix := "%s_%s_T" % [ID_PREFIX, category_key]
 	var used_ids := _collect_upgrade_ids(UPGRADE_DIRECTORY)
-	var sequence := 1
+	var sequence := 0
 	while true:
-		var candidate := "%s%03d" % [prefix, sequence]
+		var candidate := "%s%d" % [prefix, sequence]
 		if candidate != ignored_id and not used_ids.has(candidate):
 			return candidate
 		sequence += 1
-	return "%s%03d" % [prefix, sequence]
+	return "%s%d" % [prefix, sequence]
 
 static func _normalize_id_component(value: String) -> String:
-	var normalized := value.strip_edges().to_upper()
 	var result := ""
-	for character in normalized:
-		if (character >= "A" and character <= "Z") or (character >= "0" and character <= "9"):
+	for character in value.strip_edges():
+		if (character >= "A" and character <= "Z") or (character >= "a" and character <= "z") or (character >= "0" and character <= "9"):
 			result += character
 		elif not result.ends_with("_"):
 			result += "_"
-	return result.trim_prefix("_").trim_suffix("_")
+	return result.to_pascal_case()
 
 static func _collect_upgrade_ids(directory_path: String) -> Dictionary:
 	var ids: Dictionary = {}

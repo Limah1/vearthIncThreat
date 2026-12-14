@@ -7,12 +7,11 @@
 script = ExtResource("2_ck7o2")
 upgrade_id = "DA_ClickSpeed_T0"
 upgrade_name = "Ring Speed"
-description = "Increases the ring's automatic click rate by 10% each rank."
+description = "Increases the ring's automatic click rate by 20% per rank."
 icon = ExtResource("1_grtv7")
 category = "AutoClickRate"
-base_cost = 90.0
-rank_costs = PackedFloat32Array(90, 150, 220)
-max_level = 3
-value_increment = 0.1
+base_cost = 100.0
+max_level = 2
+rank_costs = PackedFloat32Array(100, 250)
+value_increment = 0.2
 is_percentage = true
-unlocks = Array[String]([])

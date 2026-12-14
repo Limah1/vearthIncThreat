@@ -6,7 +6,14 @@ const DamageSystemScript = preload("res://src/core/damage_system.gd")
 enum MineState { AVAILABLE, FLYING, ARMED }
 
 const MINE_POOL_SIZE: int = 4
-const CONTACT_RADIUS: float = 2.2
+const CONTACT_RADIUS_FACTOR := 1.10
+const MINE_MESH: Mesh = preload("res://src/assets/3d/orbita/OrbitalMine.obj")
+const MINE_PAINT: ShaderMaterial = preload("res://src/assets/3d/orbita/orbital_mine.tres")
+const BLINK_HZ := 1.5
+
+static var _mesh_radius_xz: float = _get_mesh_radius_xz()
+
+@export_range(1.0, 40.0, 0.5) var mine_visual_radius: float = 16.0
 
 @export_range(0.1, 10.0, 0.1) var launch_duration: float = 0.45
 @export_range(0.1, 10.0, 0.1) var arming_time: float = 3.0
@@ -16,11 +23,18 @@ const CONTACT_RADIUS: float = 2.2
 
 var effective_explosion_radius: float = 10.0
 var mine_visuals: Array[MeshInstance3D] = []
+var _launch_pose_time := 0.0
 var mine_states: Array[int] = []
 var mine_timers: Array[float] = []
 var mine_start_positions: Array[Vector3] = []
 var mine_end_positions: Array[Vector3] = []
-var gpu_destinations: Dictionary = {}
+
+static func _get_mesh_radius_xz() -> float:
+	# Measure the shared model once, including its corners but ignoring height.
+	var radius_squared := 0.0
+	for vertex in MINE_MESH.get_faces():
+		radius_squared = maxf(radius_squared, vertex.x * vertex.x + vertex.z * vertex.z)
+	return sqrt(radius_squared)
 
 func _ready() -> void:
 	super._ready()
@@ -53,10 +67,15 @@ func _process(delta: float) -> void:
 	_update_mines(delta)
 
 	sweep_phase = fmod(sweep_phase + delta * turret_config.sweep_speed * TAU, TAU)
-	current_aim_yaw = center_yaw + sin(sweep_phase) * deg_to_rad(get_cone_angle() * 0.5)
+	_launch_pose_time = maxf(0.0, _launch_pose_time - delta)
+	if _launch_pose_time <= 0.0:
+		var sweep := center_yaw + sin(sweep_phase) * deg_to_rad(get_cone_angle() * 0.5)
+		current_aim_yaw = lerp_angle(current_aim_yaw, sweep, minf(1.0, delta * 9.0))
 	_sync_aim_visual()
 
 	cooldown -= delta
+	if shot_feedback:
+		shot_feedback.prepare_launch(cooldown)
 	if cooldown <= 0.0:
 		_launch_mine_at_random_cone_position()
 		cooldown = 1.0 / maxf(effective_fire_rate, 0.05)
@@ -67,17 +86,9 @@ func _create_mine_pool() -> void:
 	for mine_index in range(MINE_POOL_SIZE):
 		var visual := MeshInstance3D.new()
 		visual.name = "Mine%d" % mine_index
-		var mine_mesh := SphereMesh.new()
-		mine_mesh.radius = CONTACT_RADIUS
-		mine_mesh.height = 4.4
-		mine_mesh.radial_segments = 8
-		mine_mesh.rings = 4
-		var mine_material := StandardMaterial3D.new()
-		mine_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mine_material.albedo_color = Color(0.95, 0.72, 0.12, 1.0)
-		mine_material.emission_enabled = false
-		mine_mesh.material = mine_material
-		visual.mesh = mine_mesh
+		visual.mesh = MINE_MESH
+		visual.material_override = MINE_PAINT
+		visual.scale = Vector3.ONE * mine_visual_radius
 		visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		visual.visible = false
 		add_child(visual)
@@ -92,7 +103,7 @@ func _launch_mine_at_random_cone_position() -> void:
 	if mine_index < 0 or not turret_config:
 		return
 	var half_angle: float = deg_to_rad(get_cone_angle() * 0.5)
-	var random_yaw: float = center_yaw + randf_range(-half_angle, half_angle)
+	var random_yaw: float = get_center_yaw() + randf_range(-half_angle, half_angle)
 	var minimum_distance: float = minf(
 		turret_config.attack_range,
 		maxf(footprint_radius * 1.5, turret_config.attack_range * 0.2)
@@ -100,23 +111,41 @@ func _launch_mine_at_random_cone_position() -> void:
 	var minimum_ratio: float = minimum_distance / maxf(turret_config.attack_range, 0.001)
 	var distance: float = sqrt(randf_range(minimum_ratio * minimum_ratio, 1.0)) * turret_config.attack_range
 	var direction := Vector2(sin(random_yaw), cos(random_yaw))
+	current_aim_yaw = random_yaw - _get_mount_yaw()
+	_launch_pose_time = 0.22
+	_sync_aim_visual()
 	var start := get_shot_origin()
 	var destination := Vector3(
 		global_position.x + direction.x * distance,
 		global_position.y + 0.5,
 		global_position.z + direction.y * distance
 	)
-	if GameManager.mass_combat is EnemyGPUCombat:
-		# GPU target queries retain their keys for the wave. Reuse each pool slot’s landing point.
-		if not gpu_destinations.has(mine_index):
-			gpu_destinations[mine_index] = destination
-		destination = gpu_destinations[mine_index]
+	destination = _clip_mine_path(start, destination)
 	mine_states[mine_index] = MineState.FLYING
 	mine_timers[mine_index] = 0.0
 	mine_start_positions[mine_index] = start
 	mine_end_positions[mine_index] = destination
 	mine_visuals[mine_index].global_position = start
 	mine_visuals[mine_index].visible = true
+	if shot_feedback:
+		shot_feedback.play_launch()
+
+func _contact_radius() -> float:
+	return _mesh_radius_xz * mine_visual_radius * CONTACT_RADIUS_FACTOR
+
+func _clip_mine_path(start: Vector3, destination: Vector3) -> Vector3:
+	var origin := Vector2(start.x, start.z)
+	var target := Vector2(destination.x, destination.z)
+	var radius := _contact_radius()
+	var first := 1.0
+	for node in GameManager.get_barriers():
+		var barrier := node as Barrier
+		# The launch point can be inside the supporting hull.
+		if not is_instance_valid(barrier) or barrier == barrier_ref or not barrier.active:
+			continue
+		first = minf(first, barrier.sweep_circle_fraction(origin, target, radius))
+	var landing := origin.lerp(target, first)
+	return Vector3(landing.x, destination.y, landing.y)
 
 func _update_mines(delta: float) -> void:
 	for mine_index in range(mine_states.size()):
@@ -128,34 +157,40 @@ func _update_mines(delta: float) -> void:
 		var progress := clampf(age / launch_duration, 0.0, 1.0)
 		var position := mine_start_positions[mine_index].lerp(destination, progress)
 		position.y += sin(progress * PI) * launch_arc_height
-		mine_visuals[mine_index].global_position = position
+		var visual := mine_visuals[mine_index]
+		visual.global_position = position
+		# Orthographic projection hides altitude. Apparent size carries the arc.
 		if age < arming_time:
+			visual.scale = Vector3.ONE * mine_visual_radius * (1.0 + 0.25 * sin(progress * PI))
 			continue
-		mine_states[mine_index] = MineState.ARMED
-		var pulse := 1.0 + 0.12 * sin(age * TAU * 4.0)
-		mine_visuals[mine_index].scale = Vector3.ONE * pulse
-		if _is_touching_enemy(position):
+		if mine_states[mine_index] != MineState.ARMED:
+			mine_states[mine_index] = MineState.ARMED
+			visual.scale = Vector3.ONE * mine_visual_radius
+		var pulse := cos((age - arming_time) * TAU * BLINK_HZ)
+		visual.set_instance_shader_parameter(&"blink", smoothstep(-0.25, 0.65, pulse))
+		if _is_touching_enemy(position, visual.get_instance_id()):
 			_explode_mine(mine_index)
 		elif age >= arming_time + armed_lifetime:
 			_recycle_mine(mine_index)
 
-func _is_touching_enemy(position: Vector3) -> bool:
+func _is_touching_enemy(position: Vector3, query_id: int) -> bool:
 	var combat := GameManager.mass_combat as EnemyCombat
-	var extent := CONTACT_RADIUS + GameManager.MAX_DAMAGEABLE_RADIUS
+	var contact_radius := _contact_radius()
+	var extent := contact_radius + GameManager.MAX_DAMAGEABLE_RADIUS
 	if is_instance_valid(combat):
-		var handle := combat.find_target(position, extent, Vector2.RIGHT, 360.0)
+		var handle := combat.find_target(position, extent, Vector2.RIGHT, 360.0, query_id)
 		if handle < 0:
 			return false
 		var slot := handle & EnemyWorld.SLOT_MASK
 		var radius := combat.enemy_world.get_archetype(combat.enemy_world.archetype_indices[slot]).radius
 		var offset := combat.enemy_world.positions[slot] - position
-		return Vector2(offset.x, offset.z).length() <= radius + CONTACT_RADIUS
+		return Vector2(offset.x, offset.z).length() <= radius + contact_radius
 	for candidate: Node in GameManager.get_nearby_entities(position, extent):
 		if not _is_hostile_candidate(candidate) or not bool(candidate.get("active")):
 			continue
 		var radius := float(candidate.get("radius")) if "radius" in candidate else 0.0
 		var offset: Vector3 = candidate.global_position - position
-		if Vector2(offset.x, offset.z).length() <= radius + CONTACT_RADIUS:
+		if Vector2(offset.x, offset.z).length() <= radius + contact_radius:
 			return true
 	return false
 
@@ -163,6 +198,7 @@ func _explode_mine(mine_index: int) -> void:
 	if mine_index < 0 or mine_index >= mine_visuals.size():
 		return
 	var explosion_position: Vector3 = mine_visuals[mine_index].global_position
+	GameManager.combat_feedback.pulse(explosion_position, Color("ff9a23"), effective_explosion_radius, 0.24)
 	if is_instance_valid(GameManager.mass_combat):
 		GameManager.mass_combat.damage_circle(explosion_position, effective_explosion_radius, effective_damage)
 		_recycle_mine(mine_index)
@@ -185,8 +221,10 @@ func _recycle_mine(mine_index: int) -> void:
 	mine_states[mine_index] = MineState.AVAILABLE
 	mine_timers[mine_index] = 0.0
 	mine_visuals[mine_index].visible = false
-	mine_visuals[mine_index].scale = Vector3.ONE
+	mine_visuals[mine_index].set_instance_shader_parameter(&"blink", 0.0)
+	mine_visuals[mine_index].scale = Vector3.ONE * mine_visual_radius
 
 func _recycle_all_mines() -> void:
+	_launch_pose_time = 0.0
 	for mine_index in range(mine_states.size()):
 		_recycle_mine(mine_index)

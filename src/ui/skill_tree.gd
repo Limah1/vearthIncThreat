@@ -2,6 +2,9 @@
 extends Control
 class_name SkillTree
 
+const LOCK_ICON := preload("res://src/ui/orbital/lock.svg")
+const CLEAR_ICON := preload("res://src/ui/orbital/clear.svg")
+const NEXT_ICON := preload("res://src/ui/orbital/arrow.svg")
 const UPGRADE_SLOT_SCENE := preload("res://src/ui/upgrade_slot_ui.tscn")
 
 @export var start_in_mission_select := false
@@ -26,12 +29,15 @@ const UPGRADE_SLOT_SCENE := preload("res://src/ui/upgrade_slot_ui.tscn")
 @onready var level_list: VBoxContainer = $LevelSelectionPanel/Margin/VBox/LevelScroll/LevelList
 @onready var level_cancel_button: Button = $LevelSelectionPanel/Margin/VBox/CancelButton
 
-const LEVEL_CONFIG_DIRECTORY: String = "res://src/resources/levels"
+@onready var brief: Label = $LevelSelectionOverlay/Brief
+@onready var progress_label: Label = $LevelSelectionPanel/Margin/VBox/Progress
+@onready var campaign: ProgressBar = $LevelSelectionPanel/Margin/VBox/Campaign
 
 var active_line_animations: Array = []
 var connection_progress: Dictionary = {}
 var children_by_parent_id: Dictionary = {}
 
+var _tooltip_anchor := Vector2.ZERO
 var is_dragging: bool = false
 var drag_start_mouse_pos: Vector2 = Vector2.ZERO
 var drag_start_scroll_pos: Vector2 = Vector2.ZERO
@@ -40,10 +46,12 @@ func _ready() -> void:
 	visible = false
 	if tooltip_popup:
 		tooltip_popup.visible = false
+		tooltip_popup.resized.connect(_place_tooltip)
 	
 	# Connect to GameManager state
 	var game_mgr = get_node("/root/GameManager")
 	game_mgr.state_changed.connect(_on_state_changed)
+	game_mgr.credits_changed.connect(_on_credits_changed)
 	
 	# Redraw when upgrades are purchased (to update affordability of others)
 	get_node("/root/UpgradeManager").upgrade_purchased.connect(_on_upgrade_purchased)
@@ -53,6 +61,7 @@ func _ready() -> void:
 	level_cancel_button.pressed.connect(_on_level_selection_cancelled)
 	
 	# Connect options actions
+	options_panel.draw.connect(_draw_options_frame)
 	options_button.pressed.connect(_on_options_pressed)
 	back_button.pressed.connect(_on_options_back_pressed)
 	volume_slider.value_changed.connect(_on_volume_changed)
@@ -118,10 +127,12 @@ func _on_state_changed(state: int) -> void:
 	if state == game_mgr.GameState.MISSION_SELECT:
 		visible = true
 		$MarginContainer.hide()
-		level_cancel_button.hide()
+		level_cancel_button.text = "UPGRADE CENTER"
+		level_cancel_button.show()
 		_on_next_zone_pressed()
 	elif state == game_mgr.GameState.UPGRADE_SCREEN:
 		$MarginContainer.show()
+		level_cancel_button.text = "BACK TO UPGRADES"
 		level_cancel_button.show()
 		visible = true
 		_hide_level_selection()
@@ -146,6 +157,11 @@ func _on_state_changed(state: int) -> void:
 		if scroll_container:
 			scroll_container.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 			scroll_container.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+
+func _on_credits_changed(_run: float, _bank: float) -> void:
+	if GameManager.current_state == GameManager.GameState.UPGRADE_SCREEN:
+		_update_balance()
+		_populate_slots()
 
 func _update_balance() -> void:
 	balance_label.text = "BANK CREDITS: $" + str(int(get_node("/root/GameManager").lifetime_credits))
@@ -188,6 +204,7 @@ func _on_upgrade_purchased(id: String, _lvl: int) -> void:
 
 func _on_next_zone_pressed() -> void:
 	hide_tooltip()
+	$MarginContainer.hide()
 	_populate_level_list()
 	if scroll_container:
 		scroll_container.visible = false
@@ -201,15 +218,25 @@ func _on_next_zone_pressed() -> void:
 		level_selection_overlay.visible = true
 	if level_selection_panel:
 		level_selection_panel.visible = true
+	# Keep the next playable mission in view even when it is below the fold.
+	var target: Button
 	for button in level_list.get_children():
 		if button is Button and not button.disabled:
-			button.grab_focus()
-			break
+			target = button
+	if target:
+		target.grab_focus()
+		var scroll := level_list.get_parent() as ScrollContainer
+		scroll.ensure_control_visible.call_deferred(target)
 
 func _on_level_selection_cancelled() -> void:
-	_hide_level_selection()
+	if GameManager.current_state == GameManager.GameState.MISSION_SELECT:
+		GameManager.change_state(GameManager.GameState.UPGRADE_SCREEN)
+	else:
+		_hide_level_selection()
 
 func _hide_level_selection() -> void:
+	if visible:
+		$MarginContainer.show()
 	if level_selection_overlay:
 		level_selection_overlay.visible = false
 	if level_selection_panel:
@@ -220,13 +247,14 @@ func _hide_level_selection() -> void:
 		options_button.disabled = false
 	if next_zone_button and visible:
 		next_zone_button.disabled = false
+		next_zone_button.grab_focus()
 
 func _populate_level_list() -> void:
 	for child in level_list.get_children():
 		level_list.remove_child(child)
 		child.queue_free()
 
-	var level_configs = _load_level_configs()
+	var level_configs := _load_level_configs()
 	if level_configs.is_empty():
 		var empty_label := Label.new()
 		empty_label.text = "NO LEVEL CONFIGS FOUND"
@@ -234,63 +262,92 @@ func _populate_level_list() -> void:
 		level_list.add_child(empty_label)
 		return
 
-	for config in level_configs:
-		var game_mgr = get_node("/root/GameManager")
-		var is_unlocked: bool = game_mgr.is_level_unlocked(config.level_number)
-		var level_button := Button.new()
-		level_button.custom_minimum_size = Vector2(0.0, 120.0)
-		level_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		level_button.add_theme_font_size_override("font_size", 20)
-		level_button.text = "LEVEL %d\n%s\n%s | %d TOTAL" % [
-			config.level_number,
-			config.level_name,
-			config.get_actor_display_name(),
-			config.get_total_configured_enemies()
-		]
-		if config.victory_bonus_rate >= 0.0:
-			level_button.text += "\nVictory bonus   +%d%% of combat credits" % roundi(config.victory_bonus_rate * 100.0)
-		else:
-			level_button.text += "\nVictory bonus   $%d" % config.victory_bonus
-		if not is_unlocked:
-			level_button.text += "\nLOCKED — SURVIVE LEVEL %d" % maxi(
-				config.level_number - 1,
-				1
-			)
-			level_button.disabled = true
-		if config.icon:
-			level_button.icon = config.icon
-		level_button.tooltip_text = config.description if is_unlocked else "Survive the wave in the previous level to unlock this level."
-		level_button.pressed.connect(_on_level_selected.bind(config))
-		level_list.add_child(level_button)
+	var completed := 0
+	for config: LevelConfig in level_configs:
+		var unlocked := GameManager.is_level_unlocked(config.level_number)
+		var cleared := GameManager.is_level_completed(config.level_number)
+		if cleared:
+			completed += 1
+		var button := Button.new()
+		button.name = "Mission%02d" % config.level_number
+		button.accessibility_name = "%02d · %s" % [config.level_number, config.level_name]
+		button.custom_minimum_size = Vector2(0, 126)
+		button.disabled = not unlocked
+		button.theme_type_variation = &"Complete" if cleared else (&"Selected" if unlocked else &"Mission")
+		button.tooltip_text = config.description if unlocked else "Clear the previous mission to unlock."
+		var row := HBoxContainer.new()
+		button.add_child(row)
+		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		row.offset_left = 18
+		row.offset_right = -18
+		row.add_theme_constant_override("separation", 18)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var badge := _mission_text("%02d" % config.level_number, 31, Color("70ecff") if unlocked else Color("8399b9"))
+		badge.custom_minimum_size.x = 54
+		row.add_child(badge)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		info.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_child(info)
+		var title := _mission_text(config.level_name, 25, Color("f1fcff") if unlocked else Color("b6c9e0"))
+		title.theme_type_variation = &"Heading"
+		info.add_child(title)
+		var stats := PackedStringArray(["%d %s" % [config.get_total_configured_enemies(), config.get_actor_display_name()]])
+		if config.enemy_hp_range != Vector2i.ZERO:
+			stats.append("%d–%d HP" % [config.enemy_hp_range.x, config.enemy_hp_range.y])
+		var duration := roundi(config.wave_duration_seconds)
+		if duration > 0:
+			stats.append("~%d:%02d" % [floori(duration / 60.0), duration % 60])
+		stats.append("Bonus +%d%%" % roundi(config.victory_bonus_rate * 100.0) if config.victory_bonus_rate >= 0 else "Bonus +$%d" % config.victory_bonus)
+		if config.wave_credit_budget > 0:
+			stats.append("$%d base" % config.wave_credit_budget)
+		info.add_child(_mission_text("   ·   ".join(stats), 18, Color("c0d5eb")))
+		var band := config.enemy_hp_range
+		if config.swarm_variants and band.y - band.x >= 2:
+			var amber := str(band.x + 1) if band.y - band.x == 2 else "%d–%d" % [band.x + 1, band.y - 1]
+			var variants := HBoxContainer.new()
+			variants.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			variants.add_theme_constant_override("separation", 18)
+			variants.add_child(_mission_text("Green %d HP" % band.x, 17, Color("99e698")))
+			variants.add_child(_mission_text("Amber %s HP" % amber, 17, Color("ffd38a")))
+			variants.add_child(_mission_text("Violet %d HP" % band.y, 17, Color("d6aaff")))
+			info.add_child(variants)
+		var state := "COMPLETE" if cleared else ("DEPLOY" if unlocked else "CLEAR %02d" % (config.level_number - 1))
+		var accent := Color("61efbc") if cleared else (Color("ffdb60") if unlocked else Color("a1b4ce"))
+		row.add_child(_mission_text(state, 18, accent))
+		var symbol := TextureRect.new()
+		symbol.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		symbol.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		symbol.texture = CLEAR_ICON if cleared else (NEXT_ICON if unlocked else LOCK_ICON)
+		row.add_child(symbol)
+		button.focus_entered.connect(_show_brief.bind(config))
+		button.mouse_entered.connect(_show_brief.bind(config))
+		button.pressed.connect(_on_level_selected.bind(config))
+		level_list.add_child(button)
+		if unlocked:
+			_show_brief(config)
+	campaign.max_value = level_configs.size()
+	campaign.value = completed
+	progress_label.text = "%02d / %02d COMPLETE      ·      BANK  $%d" % [completed, level_configs.size(), int(GameManager.lifetime_credits)]
+
+
+func _mission_text(value: String, pixels: int, tint: Color) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", pixels)
+	label.add_theme_color_override("font_color", tint)
+	return label
+
+
+func _show_brief(config: LevelConfig) -> void:
+	brief.text = "%02d   /   %s\n%s" % [config.level_number, config.level_name.to_upper(), config.description]
+
 
 func _load_level_configs() -> Array[LevelConfig]:
-	var configs: Array[LevelConfig] = []
-	var directory := DirAccess.open(LEVEL_CONFIG_DIRECTORY)
-	if not directory:
-		return configs
-
-	directory.list_dir_begin()
-	var file_name := directory.get_next()
-	while not file_name.is_empty():
-		if not directory.current_is_dir():
-			# Exported Godot resources are listed inside the PCK as
-			# `.tres.remap`. Loading must still use their logical `.tres` path.
-			var resource_file_name := file_name.trim_suffix(".remap") if file_name.ends_with(".remap") else file_name
-			if not resource_file_name.ends_with(".tres") and not resource_file_name.ends_with(".res"):
-				file_name = directory.get_next()
-				continue
-			var loaded_resource: Resource = load(LEVEL_CONFIG_DIRECTORY + "/" + resource_file_name)
-			if loaded_resource is LevelConfig:
-				var level_config := loaded_resource as LevelConfig
-				if level_config.show_in_level_select and level_config.level_scene:
-					configs.append(level_config)
-		file_name = directory.get_next()
-	directory.list_dir_end()
-	configs.sort_custom(_sort_level_configs)
-	return configs
-
-func _sort_level_configs(first: LevelConfig, second: LevelConfig) -> bool:
-	return first.level_number < second.level_number
+	return LevelConfig.get_campaign_levels()
 
 func _on_level_selected(config: LevelConfig) -> void:
 	var game_mgr = get_node("/root/GameManager")
@@ -307,53 +364,38 @@ func show_tooltip(upgrade: UpgradeData, slot_global_pos: Vector2) -> void:
 	
 	var current_lvl: int = get_node("/root/UpgradeManager").get_upgrade_level(upgrade.upgrade_id)
 	
-	# Cost string
-	var cost_text = ""
-	if current_lvl >= upgrade.max_level:
-		cost_text = "MAXED"
-	else:
-		cost_text = "$%d" % int(upgrade.get_cost(current_lvl))
-		
-	# Bonus string
-	var val = upgrade.value_increment
-	var bonus_text = ""
-	if upgrade.category == "ClickDamage":
-		bonus_text = "x%d" % int(upgrade.calculate_multiplier(1))
-	elif upgrade.is_percentage:
-		bonus_text = "+%d%%" % int(val * 100.0)
-	else:
-		bonus_text = "+%d" % int(val)
-		
-	tooltip_details.text = "COST: %s" % cost_text
-	if not is_zero_approx(upgrade.value_increment):
-		tooltip_details.text += " | BONUS: " + bonus_text
-	if upgrade.max_level > 1 and upgrade.max_level <= 4:
-		var costs := PackedStringArray()
-		var bonuses := PackedStringArray()
-		for rank in range(1, upgrade.max_level + 1):
-			costs.append("$%d" % int(upgrade.get_cost(rank - 1)))
-			if upgrade.is_percentage:
-				var bonus_percent := (upgrade.calculate_multiplier(rank) - 1.0) * 100.0
-				bonuses.append("+%s%%" % String.num(bonus_percent, 1))
-			else:
-				bonuses.append("+%s" % String.num(upgrade.value_increment * rank))
-		var next_rank: String = "MAXED" if current_lvl >= upgrade.max_level else "NEXT: " + cost_text
-		tooltip_details.text = "RANK: %d/%d | %s\nCOST: %s\nBONUS: %s" % [
-			current_lvl, upgrade.max_level, next_rank, " / ".join(costs), " / ".join(bonuses)
-		]
-	
-	# Centered positioning above the slot with edge-of-screen boundary clamps
-	var screen_size = get_viewport_rect().size
+	var details := PackedStringArray()
+	for index in upgrade.max_level:
+		var status := "Available"
+		if index < current_lvl:
+			status = "Purchased"
+		elif index > current_lvl:
+			status = "Requires rank %d" % index
+		elif GameManager.lifetime_credits < upgrade.get_cost(index):
+			status = "Need $%d more" % ceili(upgrade.get_cost(index) - GameManager.lifetime_credits)
+		details.append("Rank %d    •    $%d    •    %s" % [index + 1, int(upgrade.get_cost(index)), status])
+	tooltip_details.text = "\n".join(details)
+
+	_tooltip_anchor = slot_global_pos
+	tooltip_popup.reset_size()
+	tooltip_popup.show()
+	_place_tooltip()
+
+func _place_tooltip() -> void:
+	if not tooltip_popup.visible:
+		return
+	var screen_size := get_viewport_rect().size
 	var popup_size := tooltip_popup.size
 	var target_pos := Vector2(
-		slot_global_pos.x + 40.0 - popup_size.x / 2.0,
-		slot_global_pos.y - popup_size.y - 10.0
+		_tooltip_anchor.x + 40.0 - popup_size.x / 2.0,
+		_tooltip_anchor.y - popup_size.y - 10.0
 	)
 	target_pos.x = clampf(target_pos.x, 10.0, maxf(10.0, screen_size.x - popup_size.x - 10.0))
-	target_pos.y = max(target_pos.y, 10.0)
+	if target_pos.y < 10.0:
+		target_pos.y = _tooltip_anchor.y + 152.0
 	
+	target_pos.y = clampf(target_pos.y, 10.0, maxf(10.0, screen_size.y - popup_size.y - 10.0))
 	tooltip_popup.global_position = target_pos
-	tooltip_popup.visible = true
 
 # Called by child slots when mouse exits
 func hide_tooltip() -> void:
@@ -407,11 +449,27 @@ func _get_furthest_children_by_direction(parent_slot: UpgradeSlotUI, slot_map: D
 	return result
 
 
+func _draw_campaign_root(slots: Array[UpgradeSlotUI]) -> void:
+	if not skill_tree_config or skill_tree_config.canvas_padding < 140.0:
+		return
+	var centers: Array[Vector2] = []
+	for slot in slots:
+		if slot.visible and slot.upgrade_data and slot.upgrade_data.default_unlocked:
+			centers.append(slot.position + slot.size * 0.5)
+	if centers.is_empty():
+		return
+	var origin := Vector2(grid_container.size.x * 0.5, 66.0)
+	var blue := Color("#65d9fa")
+	for center in centers:
+		var bend := Vector2(center.x, origin.y + 57.0)
+		grid_container.draw_polyline(PackedVector2Array([origin, Vector2(origin.x, bend.y), bend, center]), blue, 2.0, true)
+	grid_container.draw_circle(origin, 40.0, Color("#112844"))
+	grid_container.draw_arc(origin, 40.0, 0.0, TAU, 64, blue, 2.0, true)
+	grid_container.draw_string(get_theme_default_font(), origin + Vector2(-40, 6), "EARTH", HORIZONTAL_ALIGNMENT_CENTER, 80, 16, blue)
+
 func _on_grid_container_draw() -> void:
-	var upgrade_mgr = get_node("/root/UpgradeManager")
-	var game_mgr = get_node("/root/GameManager")
-	
-	var slots = _find_slots_recursive(grid_container)
+	var slots := _find_slots_recursive(grid_container)
+	_draw_campaign_root(slots)
 	var slot_map = {}
 	for slot in slots:
 		if slot.visible and slot.upgrade_data:
@@ -442,8 +500,8 @@ func _on_grid_container_draw() -> void:
 			var line_start = parent_center
 			var line_end = line_start.lerp(child_center, progress)
 			
-			var line_color = Color(1.0, 1.0, 1.0, 0.9)
-			var line_width = 3.5
+			var line_color := Color("42deec")
+			var line_width := 3.0
 			
 			# Draw black outline/shadow first for high contrast contrast
 			grid_container.draw_line(line_start, line_end, Color(0.0, 0.0, 0.0, 0.8), line_width + 2.0, true)
@@ -572,6 +630,15 @@ func _on_line_animation_finished(anim: Dictionary) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
+	if event.is_action_pressed("ui_cancel"):
+		if options_panel.visible:
+			_on_options_back_pressed()
+		elif level_selection_panel.visible and GameManager.current_state == GameManager.GameState.UPGRADE_SCREEN:
+			_on_level_selection_cancelled()
+		else:
+			return
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 			if is_dragging:
@@ -602,7 +669,12 @@ func _on_grid_container_gui_input(event: InputEvent) -> void:
 
 func _update_canvas_size() -> void:
 	if is_instance_valid(skill_tree_config):
-		grid_container.custom_minimum_size = skill_tree_config.get_canvas_size(Vector2(80.0, 80.0))
+		var canvas := skill_tree_config.get_canvas_size(Vector2(80.0, 80.0))
+		# The price tag is drawn below the square button.
+		for child in grid_container.get_children():
+			if child is UpgradeSlotUI:
+				canvas.y = maxf(canvas.y, child.position.y + 164.0)
+		grid_container.custom_minimum_size = canvas
 		return
 	var slots = _find_slots_recursive(grid_container)
 	if slots.is_empty():
@@ -644,9 +716,15 @@ func _update_canvas_size() -> void:
 	var padding = 200.0
 	grid_container.custom_minimum_size = Vector2(new_max_x + padding, new_max_y + padding)
 
+func _draw_options_frame() -> void:
+	var frame := Rect2(Vector2.ZERO, options_panel.size).grow_individual(54, 36, 54, 36)
+	options_panel.draw_style_box(get_theme_stylebox("panel", "PanelContainer"), frame)
+
 func _on_options_pressed() -> void:
+	hide_tooltip()
 	scroll_container.visible = false
 	options_panel.visible = true
+	volume_slider.grab_focus()
 	options_button.disabled = true
 	next_zone_button.disabled = true
 	_update_options_ui_states()
@@ -656,8 +734,10 @@ func _on_options_back_pressed() -> void:
 	options_panel.visible = false
 	options_button.disabled = false
 	next_zone_button.disabled = false
+	options_button.grab_focus()
 
 func _on_volume_changed(val: float) -> void:
+	$MarginContainer/VBoxContainer/OptionsPanel/VolumeLabel.text = "Master volume   %d%%" % roundi(val * 100.0)
 	var master_bus_idx = AudioServer.get_bus_index("Master")
 	if master_bus_idx != -1:
 		if val <= 0.0001:
@@ -677,7 +757,8 @@ func _update_options_ui_states() -> void:
 	var master_bus_idx = AudioServer.get_bus_index("Master")
 	if master_bus_idx != -1:
 		var current_vol_db = AudioServer.get_bus_volume_db(master_bus_idx)
-		volume_slider.value = db_to_linear(current_vol_db)
+		volume_slider.set_value_no_signal(db_to_linear(current_vol_db))
+		$MarginContainer/VBoxContainer/OptionsPanel/VolumeLabel.text = "Master volume   %d%%" % roundi(volume_slider.value * 100.0)
 		
 	var current_mode = DisplayServer.window_get_mode()
-	fullscreen_checkbox.button_pressed = (current_mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN or current_mode == DisplayServer.WINDOW_MODE_FULLSCREEN)
+	fullscreen_checkbox.set_pressed_no_signal(current_mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN or current_mode == DisplayServer.WINDOW_MODE_FULLSCREEN)
