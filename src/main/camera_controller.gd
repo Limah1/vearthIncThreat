@@ -4,7 +4,7 @@ class_name CameraController
 
 @export var height_step: float = 15.0
 @export var transition_duration: float = 2.5
-@export var grid_pullback: float = 50.0
+@export var grid_pullback: float = 350.0
 @export var base_height: float = 25.0
 
 var target_height: float = 25.0

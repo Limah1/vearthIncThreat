@@ -6,9 +6,8 @@
 [resource]
 script = ExtResource("2_gxxfv")
 upgrade_id = "DA_ClickSpeed_T1"
-upgrade_name = "Auto Clicker"
-description = "Increases by 5% Click Speed
-"
+upgrade_name = "Cursor Speed"
+description = "Increases cursor attack speed by 5%."
 icon = ExtResource("1_7lx5j")
 category = "AutoClickRate"
 base_cost = 7.0

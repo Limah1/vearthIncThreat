@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("2_w7tfm")
 upgrade_id = "DA_ClickDamage_T2"
-upgrade_name = "Click Damage x3"
-description = "Multiply click damage by 3."
+upgrade_name = "Cursor Damage x3"
+description = "Multiply cursor damage by 3."
 icon = ExtResource("1_h0vyk")
 category = "ClickDamage"
 base_cost = 20.0

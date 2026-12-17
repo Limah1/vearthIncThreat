@@ -3,6 +3,12 @@ extends Area2D
 class_name PlayerPlanet
 
 const DamageSystemScript = preload("res://src/core/damage_system.gd")
+const CRITICAL_HP_RATIO := 0.25
+const IMPACT_RING_RADIUS := 0.65
+const IMPACT_RING_WIDTH := 0.075
+const IMPACT_PULSE_SECONDS := 0.28
+
+signal hp_lost(previous_hp: float, current_hp: float)
 
 @export var visual_3d_scene: PackedScene
 var visual_3d: Node3D
@@ -18,6 +24,9 @@ var hp: float = 50.0
 
 var max_shield: float = 50.0
 var shield: float = 50.0
+var _impact_ring: MeshInstance3D
+var _impact_material: StandardMaterial3D
+var _impact_tween: Tween
 
 func _ready() -> void:
 	global_position = Vector2.ZERO
@@ -74,17 +83,17 @@ func recalculate_stats(reset_current: bool = false) -> void:
 			
 	_sync_shield_visual()
 
-func receive_damage(amount: float, source_team: int) -> bool:
+func receive_damage(amount: float, source_team: int, impact_position := Vector3.INF) -> bool:
 	if source_team != DamageSystemScript.Team.ENEMY:
 		return false
-	_apply_damage(amount)
+	_apply_damage(amount, impact_position)
 	return true
 
 func take_damage(amount: float) -> void:
 	# Compatibility for older enemy sources.
 	receive_damage(amount, DamageSystemScript.Team.ENEMY)
 
-func _apply_damage(amount: float) -> void:
+func _apply_damage(amount: float, impact_position: Vector3) -> void:
 	var game_mgr = get_node("/root/GameManager")
 	if game_mgr.current_state != game_mgr.GameState.PLAYING:
 		return
@@ -97,13 +106,67 @@ func _apply_damage(amount: float) -> void:
 			amount -= shield
 			shield = 0.0
 	
+	var previous_hp := hp
 	if amount > 0.0:
 		hp = max(0.0, hp - amount)
 		
 	_sync_shield_visual()
+	if hp < previous_hp:
+		_show_impact_pulse(impact_position)
+		CombatAudio.play_event(CombatAudio.Event.PLANET_DAMAGE)
+		hp_lost.emit(previous_hp, hp)
 	
 	if hp <= 0.0:
 		game_mgr.planet_destroyed()
+
+func is_health_critical() -> bool:
+	return max_hp > 0.0 and hp / max_hp <= CRITICAL_HP_RATIO
+
+func _show_impact_pulse(impact_position: Vector3) -> void:
+	if not is_instance_valid(visual_3d) or not visual_3d.is_inside_tree():
+		return
+	if _impact_tween and _impact_tween.is_running():
+		return
+	if not is_instance_valid(_impact_ring):
+		_impact_ring = MeshInstance3D.new()
+		_impact_ring.name = "AtmosphericImpact"
+		_impact_ring.mesh = ImmediateMesh.new()
+		_impact_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_impact_material = StandardMaterial3D.new()
+		_impact_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_impact_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_impact_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		visual_3d.add_child(_impact_ring)
+
+	var arc_start := 0.0
+	var arc_length := TAU
+	if impact_position.is_finite():
+		var local_impact := visual_3d.to_local(impact_position)
+		var direction := Vector2(local_impact.x, local_impact.z)
+		if not direction.is_zero_approx():
+			arc_length = PI / 2.0
+			arc_start = direction.angle() - arc_length * 0.5
+	var ring_mesh := _impact_ring.mesh as ImmediateMesh
+	ring_mesh.clear_surfaces()
+	ring_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, _impact_material)
+	for index in range(33):
+		var angle := arc_start + arc_length * index / 32.0
+		var radial := Vector3(cos(angle), 0.0, sin(angle))
+		ring_mesh.surface_add_vertex(radial * IMPACT_RING_RADIUS)
+		ring_mesh.surface_add_vertex(radial * (IMPACT_RING_RADIUS + IMPACT_RING_WIDTH))
+	ring_mesh.surface_end()
+
+	var tint := Color("ff795d") if is_health_critical() else Color("ffbf70")
+	tint.a = 0.78
+	if is_instance_valid(GameManager.combat_feedback) and GameManager.combat_feedback.reduce_flashes:
+		tint.a = 0.36
+	_impact_material.albedo_color = tint
+	_impact_ring.scale = Vector3.ONE
+	_impact_ring.show()
+	_impact_tween = create_tween().set_parallel(true)
+	_impact_tween.tween_property(_impact_ring, "scale", Vector3(1.12, 1.0, 1.12), IMPACT_PULSE_SECONDS)
+	_impact_tween.tween_property(_impact_material, "albedo_color:a", 0.0, IMPACT_PULSE_SECONDS)
+	_impact_tween.chain().tween_callback(_impact_ring.hide)
 
 func repair_shield(amount: float) -> void:
 	shield = min(max_shield, shield + amount)

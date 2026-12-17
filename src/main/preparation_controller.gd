@@ -2,6 +2,9 @@ extends Node3D
 class_name PreparationController
 
 signal layout_changed
+signal status_changed(message: String)
+signal return_shortcut_pressed
+signal turret_mounted
 
 const TurretAimGizmoScript = preload("res://src/main/turret_aim_gizmo.gd")
 const DefenseBlasterScene = preload("res://src/entities/defense_blaster.tscn")
@@ -19,6 +22,7 @@ var ally_ships: Node = null
 var footer: Control = null
 var camera: Camera3D = null
 var game_manager: Node = null
+var _construction_audio: ConstructionAudio
 var active: bool = false
 var placement_mode: PlacementMode = PlacementMode.NONE
 var preview_turret: DefenseBlaster = null
@@ -35,6 +39,8 @@ var available_by_type: Dictionary = {}
 var barriers: Array[Barrier] = []
 
 func _ready() -> void:
+	_construction_audio = ConstructionAudio.new()
+	add_child(_construction_audio)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group("preparation_controller")
 	game_manager = get_node_or_null("/root/GameManager")
@@ -85,9 +91,9 @@ func _on_state_changed(new_state: int) -> void:
 		Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 		_set_footer_visible(true)
 		if barriers.is_empty():
-			_set_status("No Basic Ally Ships found. Add them to the level's AllyShips node.")
+			_set_status("Instale uma estrutura com vagas para torres.")
 		else:
-			_set_status("Select a turret, click a cyan + on a barrier or Ally Ship, then configure its cone.")
+			_set_status("Selecione uma torre, clique em um + ciano e ajuste o cone.")
 	else:
 		_cancel_placement()
 		_set_footer_visible(false)
@@ -95,7 +101,7 @@ func _on_state_changed(new_state: int) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
 func _process(_delta: float) -> void:
-	if not active:
+	if not active or get_tree().paused:
 		return
 	if placement_mode == PlacementMode.POSITIONING and is_instance_valid(preview_turret):
 		var pointer_world := project_mouse_to_world()
@@ -112,38 +118,41 @@ func _process(_delta: float) -> void:
 		elif not barriers.is_empty() and is_instance_valid(barriers[0]):
 			preview_height = barriers[0].get_turret_height()
 		preview_turret.global_position = Vector3(pointer_world.x, preview_height, pointer_world.z)
-	elif placement_mode == PlacementMode.AIMING and dragging_aim_handle and is_instance_valid(aim_gizmo):
-		var pointer_world := project_mouse_to_world()
-		aim_gizmo.update_from_pointer(Vector2(pointer_world.x, pointer_world.z))
-
+	
 func _input(event: InputEvent) -> void:
-	if not active:
+	if not active or get_tree().paused:
 		return
 	if event is InputEventKey:
 		var key_event := event as InputEventKey
 		if key_event.pressed and not key_event.echo and key_event.keycode == KEY_R:
-			return_all_turrets()
+			if return_shortcut_pressed.get_connections().is_empty():
+				return_all_turrets()
+			else:
+				return_shortcut_pressed.emit()
 			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseButton:
 		if _handle_mouse_event(event as InputEventMouseButton):
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and dragging_aim_handle:
-		var pointer_world := project_mouse_to_world()
-		if is_instance_valid(aim_gizmo):
+		if is_instance_valid(aim_gizmo) and not _is_pointer_over_footer(event.position):
+			var pointer_world := _project_screen_to_world(event.position)
 			aim_gizmo.update_from_pointer(Vector2(pointer_world.x, pointer_world.z))
 		get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not active or not event is InputEventMouseButton:
+	if not active or get_tree().paused or not event is InputEventMouseButton:
 		return
 	if _handle_mouse_event(event as InputEventMouseButton):
 		get_viewport().set_input_as_handled()
 
 func _handle_mouse_event(mouse_event: InputEventMouseButton) -> bool:
 	if mouse_event.button_index == MOUSE_BUTTON_RIGHT and mouse_event.pressed:
+		if placement_mode == PlacementMode.NONE:
+			return false
 		_cancel_placement()
-		_set_status("Action cancelled. Select a turret to continue. R returns all turrets.")
+		play_interaction_sound(ConstructionAudio.Event.CANCEL)
+		_set_status("Ação cancelada. Selecione uma torre para continuar. R devolve todas as torres.")
 		return true
 	if mouse_event.button_index != MOUSE_BUTTON_LEFT:
 		return false
@@ -151,11 +160,13 @@ func _handle_mouse_event(mouse_event: InputEventMouseButton) -> bool:
 	# Otherwise the gizmo would remain attached to the cursor.
 	if placement_mode == PlacementMode.AIMING and not mouse_event.pressed and dragging_aim_handle:
 		dragging_aim_handle = false
+		if is_instance_valid(aim_gizmo):
+			aim_gizmo.set_handle_dragging(false)
 		if not _is_pointer_over_footer(mouse_event.position):
 			var release_world := _project_screen_to_world(mouse_event.position)
 			if is_instance_valid(aim_gizmo):
 				aim_gizmo.update_from_pointer(Vector2(release_world.x, release_world.z))
-		_set_status("Cone updated. Left-click outside the handle to confirm; right-click cancels.")
+		_set_status("Clique fora da alça para confirmar. Botão direito cancela.")
 		return true
 	if placement_mode == PlacementMode.NONE and mouse_event.pressed:
 		return try_select_placed_turret(mouse_event.position)
@@ -169,45 +180,54 @@ func _handle_mouse_event(mouse_event: InputEventMouseButton) -> bool:
 		return true
 	if placement_mode == PlacementMode.AIMING:
 		if mouse_event.pressed:
-			if is_instance_valid(aim_gizmo) and aim_gizmo.is_handle_hit(pointer):
+			if is_instance_valid(aim_gizmo) and aim_gizmo.is_handle_hit(pointer, mouse_event.position):
 				dragging_aim_handle = true
+				aim_gizmo.set_handle_dragging(true)
 				aim_gizmo.update_from_pointer(pointer)
 			else:
 				_confirm_turret_aim()
 			return true
 	return false
 
-func begin_turret_placement(turret_type: TurretType = TurretType.DEFENSE_BLASTER) -> void:
+func begin_turret_placement(turret_type: TurretType = TurretType.DEFENSE_BLASTER) -> bool:
 	if not active:
-		return
+		return false
+	var type_name := get_turret_type_name(turret_type)
 	if not is_turret_type_unlocked(turret_type):
-		_set_status("%s is locked. Purchase its unlock in the skill tree first." % get_turret_type_name(turret_type))
-		return
+		play_interaction_sound(ConstructionAudio.Event.REJECT)
+		_set_status("%s está bloqueada. Libere-a na árvore de melhorias." % type_name)
+		return false
 	if get_available_turrets_for_type(turret_type) <= 0:
-		_set_status("No %s units remaining." % get_turret_type_name(turret_type))
-		return
+		play_interaction_sound(ConstructionAudio.Event.REJECT)
+		_set_status("Sem unidades de %s no inventário." % type_name)
+		return false
 	_refresh_barriers()
-	if barriers.is_empty():
-		_set_status("No Basic Ally Ship found in the level's AllyShips node.")
-		return
-	_cancel_placement()
-	selected_turret_type = turret_type
-
-	var turret_scene: PackedScene = _get_scene_for_type(turret_type)
-	preview_turret = turret_scene.instantiate() as DefenseBlaster if turret_scene else null
-	if not preview_turret:
-		_set_status("Could not create a %s preview." % get_turret_type_name(turret_type))
-		return
+	var mount_source := _get_turret_source_barrier()
+	if not is_instance_valid(mount_source) or not barriers.any(func(barrier: Barrier) -> bool: return barrier.placed and barrier.has_available_mount()):
+		play_interaction_sound(ConstructionAudio.Event.REJECT)
+		_set_status("Instale uma estrutura com vagas livres para torres.")
+		return false
 	var current_scene := get_tree().current_scene
-	if not current_scene:
-		preview_turret.queue_free()
-		preview_turret = null
-		return
+	if not is_instance_valid(current_scene):
+		return false
+	var turret_scene := _get_scene_for_type(turret_type)
+	var next_preview := turret_scene.instantiate() as DefenseBlaster if turret_scene else null
+	if not is_instance_valid(next_preview):
+		play_interaction_sound(ConstructionAudio.Event.REJECT)
+		_set_status("Não foi possível criar a prévia de %s." % type_name)
+		return false
+
+	commit_pending_layout_changes()
+	selected_turret_type = turret_type
+	preview_turret = next_preview
 	current_scene.add_child(preview_turret)
-	preview_turret.set_footprint_radius(barriers[0].get_turret_radius())
+	preview_turret.set_footprint_radius(mount_source.get_turret_radius())
 	preview_turret.set_preview(true)
 	placement_mode = PlacementMode.POSITIONING
-	_set_status("%s attached to cursor. Click a cyan + on an Ally Ship or Barrier; right-click cancels." % get_turret_type_name(turret_type))
+	play_interaction_sound(ConstructionAudio.Event.SELECT)
+	_set_status("%s selecionada. Clique em um + ciano. Botão direito cancela." % type_name)
+	return true
+
 
 func begin_laser_turret_placement() -> void:
 	begin_turret_placement(TurretType.LASER_TURRET)
@@ -218,12 +238,12 @@ func begin_turret_miner_placement() -> void:
 func reset_layout() -> void:
 	if not active:
 		return
-	_return_all_turrets("Turret layout reset. All turrets returned to inventory.")
+	_return_all_turrets("Configuração reiniciada. Todas as torres voltaram ao inventário.")
 
 func return_all_turrets() -> void:
 	if not active:
 		return
-	_return_all_turrets("R pressed: all deployed turrets returned to inventory.")
+	_return_all_turrets("Todas as torres voltaram ao inventário.")
 
 func _return_all_turrets(status_message: String) -> void:
 	_cancel_placement()
@@ -240,7 +260,7 @@ func start_wave() -> void:
 		return
 	_refresh_barriers()
 	if barriers.is_empty():
-		_set_status("Add at least one Basic Ally Ship to AllyShips before starting the wave.")
+		_set_status("Instale pelo menos uma nave antes de iniciar a onda.")
 		return
 	if placement_mode == PlacementMode.AIMING:
 		_confirm_turret_aim()
@@ -304,22 +324,26 @@ func _commit_turret(world_point: Vector2) -> void:
 		return
 	var target_barrier := _find_barrier_at(world_point)
 	if not target_barrier:
-		_set_status("Click a cyan + on an Ally Ship or Barrier to place the %s." % get_turret_type_name(selected_turret_type))
+		play_interaction_sound(ConstructionAudio.Event.REJECT)
+		_set_status("Clique em um + ciano para encaixar %s." % get_turret_type_name(selected_turret_type))
 		return
 	if not target_barrier.attach_turret(preview_turret, world_point):
-		_set_status("Click a free slot marked with a cyan + on this defense.")
+		play_interaction_sound(ConstructionAudio.Event.REJECT)
+		_set_status("Clique em uma vaga livre marcada com um + ciano.")
 		return
 
 	available_by_type[selected_turret_type] = get_available_turrets_for_type(selected_turret_type) - 1
 	available_turrets = get_available_turrets()
 	var placed_turret: DefenseBlaster = preview_turret
 	preview_turret = null
+	play_interaction_sound(ConstructionAudio.Event.INSTALL)
 	GameManager.combat_feedback.confirm_mount(placed_turret.global_position)
 	var outward_direction := Vector2(placed_turret.global_position.x, placed_turret.global_position.z).normalized()
 	if outward_direction.is_zero_approx():
 		outward_direction = Vector2(0.0, 1.0)
 	placed_turret.set_aim_direction(outward_direction)
 	_begin_turret_aim(placed_turret, true)
+	turret_mounted.emit()
 
 func _begin_turret_aim(turret: DefenseBlaster, is_new_turret: bool) -> void:
 	if not is_instance_valid(turret):
@@ -333,7 +357,7 @@ func _begin_turret_aim(turret: DefenseBlaster, is_new_turret: bool) -> void:
 	placement_mode = PlacementMode.AIMING
 	if is_instance_valid(aim_gizmo):
 		aim_gizmo.show_for_turret(turret)
-	_set_status("Drag the center handle: farther is narrower, closer is wider. Left-click outside it to confirm.")
+	_set_status("Arraste a alça para mirar. Afaste para fechar o cone e aproxime para abrir.")
 
 func _confirm_turret_aim() -> void:
 	if placement_mode != PlacementMode.AIMING:
@@ -344,8 +368,13 @@ func _confirm_turret_aim() -> void:
 	aiming_is_new_turret = false
 	dragging_aim_handle = false
 	placement_mode = PlacementMode.NONE
-	_set_status("%s angle confirmed. Select another turret, edit a placed turret, or start the wave." % get_turret_type_name(selected_turret_type))
+	play_interaction_sound(ConstructionAudio.Event.CONFIRM)
+	_set_status("Mira de %s confirmada. Selecione ou edite uma torre, ou inicie a onda." % get_turret_type_name(selected_turret_type))
 	layout_changed.emit()
+
+
+func discard_pending_layout_changes() -> void:
+	_cancel_placement()
 
 
 func commit_pending_layout_changes() -> void:
@@ -546,7 +575,13 @@ func _set_footer_visible(value: bool) -> void:
 		if footer.has_method("set_controller"):
 			footer.set_controller(self)
 
+func play_interaction_sound(event: ConstructionAudio.Event) -> void:
+	if is_instance_valid(_construction_audio):
+		_construction_audio.play_feedback(event)
+
+
 func _set_status(message: String) -> void:
+	status_changed.emit(message)
 	if footer and footer.has_method("set_status"):
 		footer.set_status(message)
 

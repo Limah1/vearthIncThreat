@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/prototypes/grid_combat/grid_ally_ship.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://src/prototypes/grid_combat/ship_visual.tscn" id="visual"]
+[ext_resource type="Script" path="res://src/resources/barrier_config.gd" id="config"]
+
+[sub_resource type="Resource" id="ShipConfig"]
+script = ExtResource("config")
+max_hp = 200.0
+size = Vector2(90, 110)
+depth = 8.0
+
+[sub_resource type="StandardMaterial3D" id="Paint"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+
+[node name="Ship" instance=ExtResource("base")]
+hull_paint = SubResource("Paint")
+barrier_config = SubResource("ShipConfig")
+visual_reference_size = Vector2(90, 110)
+turret_visual_scale = 1.0
+visual_3d_scene = ExtResource("visual")
+mount_slot_offsets = Array[Vector2]([Vector2(0, 6)])

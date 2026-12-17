@@ -7,8 +7,13 @@ class_name PreparationFooter
 @onready var miner_button: Button = $Panel/Margin/VBox/Controls/MinerButton
 @onready var reset_button: Button = $Panel/Margin/VBox/Controls/ResetButton
 @onready var start_button: Button = $Panel/Margin/VBox/Controls/StartButton
+@onready var panel: PanelContainer = $Panel
+@onready var drawer_toggle_button: Button = $DrawerToggleButton
 
 var controller: PreparationController = null
+var drawer_collapsed: bool = false
+var drawer_tween: Tween
+const DRAWER_COLLAPSE_OFFSET: float = 150.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -17,7 +22,9 @@ func _ready() -> void:
 	laser_button.pressed.connect(_on_laser_pressed)
 	miner_button.pressed.connect(_on_miner_pressed)
 	reset_button.pressed.connect(_on_reset_pressed)
-	start_button.pressed.connect(_on_start_pressed)
+	start_button.tooltip_text = "Hold for 1.5 s to start the wave."
+	preload("res://src/ui/mission_hold.gd").new(start_button, _on_start_pressed)
+	drawer_toggle_button.pressed.connect(_on_drawer_toggle_pressed)
 	call_deferred("_find_controller")
 
 func _find_controller() -> void:
@@ -88,3 +95,22 @@ func _on_reset_pressed() -> void:
 func _on_start_pressed() -> void:
 	if is_instance_valid(controller):
 		controller.start_wave()
+
+func _on_drawer_toggle_pressed() -> void:
+	drawer_collapsed = not drawer_collapsed
+	if is_instance_valid(drawer_tween) and drawer_tween.is_running():
+		drawer_tween.kill()
+	var target_offset := DRAWER_COLLAPSE_OFFSET if drawer_collapsed else 0.0
+	drawer_tween = create_tween()
+	drawer_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	drawer_tween.set_trans(Tween.TRANS_CUBIC)
+	drawer_tween.set_ease(Tween.EASE_IN_OUT)
+	drawer_tween.set_parallel(true)
+	drawer_tween.tween_property(panel, "offset_top", -164.0 + target_offset, 0.28)
+	drawer_tween.tween_property(panel, "offset_bottom", -30.0 + target_offset, 0.28)
+	drawer_tween.tween_property(drawer_toggle_button, "offset_top", -194.0 + target_offset, 0.28)
+	drawer_tween.tween_property(drawer_toggle_button, "offset_bottom", -164.0 + target_offset, 0.28)
+	drawer_tween.set_parallel(false)
+	drawer_tween.tween_property(drawer_toggle_button, "rotation_degrees", 180.0 if drawer_collapsed else 0.0, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	drawer_toggle_button.text = "⌃" if drawer_collapsed else "⌄"
+	drawer_toggle_button.tooltip_text = "Abrir gaveta de preparação" if drawer_collapsed else "Recolher gaveta de preparação"

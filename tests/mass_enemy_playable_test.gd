@@ -23,7 +23,7 @@ func _run() -> void:
 	_expect(controller.get_ships_remaining() == 10, "Playtest must provide ten Ally Ships.")
 	_expect(preparation.get_available_turrets() == 20, "Playtest must provide twenty unlocked Defense Blasters.")
 	controller.begin_ally_ship_placement()
-	controller._commit_preview(Vector2i(7, 2))
+	controller._commit_preview(Vector2(190, -170))
 	controller.start_button.pressed.emit()
 	var spawner := level.get_node("Spawner") as Spawner
 	var runtime := spawner.mass_runtime

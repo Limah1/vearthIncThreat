@@ -12,17 +12,18 @@ const UPGRADE_SLOT_SCENE := preload("res://src/ui/upgrade_slot_ui.tscn")
 
 @onready var balance_label: Label = $MarginContainer/VBoxContainer/Header/RightContainer/BalanceLabel
 @onready var next_zone_button: Button = $MarginContainer/VBoxContainer/Header/RightContainer/NextZoneButton
-@onready var grid_container: Control = $MarginContainer/VBoxContainer/ScrollContainer/GridContainer
+@onready var grid_container: Control = $MarginContainer/VBoxContainer/ScrollContainer/Canvas/GridContainer
 @onready var scroll_container: ScrollContainer = $MarginContainer/VBoxContainer/ScrollContainer
 @onready var options_button: Button = $MarginContainer/VBoxContainer/Header/RightContainer/OptionsButton
 @onready var options_panel: VBoxContainer = $MarginContainer/VBoxContainer/OptionsPanel
 @onready var volume_slider: HSlider = $MarginContainer/VBoxContainer/OptionsPanel/VolumeSlider
 @onready var fullscreen_checkbox: CheckBox = $MarginContainer/VBoxContainer/OptionsPanel/FullscreenCheckbox
+@onready var reduced_flashes_checkbox: CheckBox = $MarginContainer/VBoxContainer/OptionsPanel/ReducedFlashesCheckbox
 @onready var back_button: Button = $MarginContainer/VBoxContainer/OptionsPanel/BackButton
 
 @onready var tooltip_popup: Control = $TooltipPopup
-@onready var tooltip_title: Label = $TooltipPopup/Margin/VBox/TooltipTitle
-@onready var tooltip_details: Label = $TooltipPopup/Margin/VBox/TooltipDetails
+@onready var tooltip_title: Label = $TooltipPopup/Margin/VBox/TitleRow/TooltipTitle
+@onready var tooltip_details: Label = $TooltipPopup/Margin/VBox/TitleRow/TooltipDetails
 @onready var tooltip_desc: Label = $TooltipPopup/Margin/VBox/TooltipDesc
 @onready var level_selection_overlay: ColorRect = $LevelSelectionOverlay
 @onready var level_selection_panel: PanelContainer = $LevelSelectionPanel
@@ -33,12 +34,23 @@ const UPGRADE_SLOT_SCENE := preload("res://src/ui/upgrade_slot_ui.tscn")
 @onready var progress_label: Label = $LevelSelectionPanel/Margin/VBox/Progress
 @onready var campaign: ProgressBar = $LevelSelectionPanel/Margin/VBox/Campaign
 
-var active_line_animations: Array = []
-var connection_progress: Dictionary = {}
+const UNLOCK_PATH_HIGHLIGHT_SECONDS := 0.65
+const DEFAULT_ZOOM := 2.0
+const MIN_ZOOM := 0.5
+const MAX_ZOOM := DEFAULT_ZOOM * 2.0
+const ZOOM_STEP := 0.1
+
+var _new_path_highlights: Dictionary[String, float] = {}
 var children_by_parent_id: Dictionary = {}
 
 var _tooltip_anchor := Vector2.ZERO
-var is_dragging: bool = false
+@onready var canvas: Control = grid_container.get_parent()
+@onready var tools_bar: HBoxContainer = $MarginContainer/VBoxContainer/TreeTools
+@onready var search: LineEdit = tools_bar.get_node("Search")
+var drag_button := 0
+var zoom := DEFAULT_ZOOM
+var _initial_view_positioned := false
+var matches: Array[UpgradeSlotUI] = []
 var drag_start_mouse_pos: Vector2 = Vector2.ZERO
 var drag_start_scroll_pos: Vector2 = Vector2.ZERO
 
@@ -57,7 +69,7 @@ func _ready() -> void:
 	get_node("/root/UpgradeManager").upgrade_purchased.connect(_on_upgrade_purchased)
 	
 	# Level selection button
-	next_zone_button.pressed.connect(_on_next_zone_pressed)
+	preload("res://src/ui/mission_hold.gd").new(next_zone_button, _on_next_zone_pressed)
 	level_cancel_button.pressed.connect(_on_level_selection_cancelled)
 	
 	# Connect options actions
@@ -66,6 +78,7 @@ func _ready() -> void:
 	back_button.pressed.connect(_on_options_back_pressed)
 	volume_slider.value_changed.connect(_on_volume_changed)
 	fullscreen_checkbox.toggled.connect(_on_fullscreen_toggled)
+	reduced_flashes_checkbox.toggled.connect(GameManager.combat_feedback.set_reduced_flashes)
 	_update_options_ui_states()
 	
 	# Connect to grid container draw for rendering connection lines
@@ -75,12 +88,17 @@ func _ready() -> void:
 		skill_tree_config = game_mgr.get_node("/root/UpgradeManager").skill_tree_config
 	_build_tree_from_config()
 	
-	# Set scrollable canvas size based on slot positions dynamically
-	_update_canvas_size()
-	
-	# Connect drag panning inputs
-	grid_container.gui_input.connect(_on_grid_container_gui_input)
-	
+	grid_container.size = skill_tree_config.get_canvas_size() if skill_tree_config else Vector2.ZERO
+	grid_container.scale = Vector2.ONE * zoom
+	canvas.custom_minimum_size = grid_container.size * zoom
+	canvas.resized.connect(_center_grid)
+	canvas.gui_input.connect(_on_grid_container_gui_input)
+	scroll_container.visibility_changed.connect(_sync_tools)
+	search.text_changed.connect(_update_search)
+	tools_bar.get_node("ZoomOut").pressed.connect(func(): _zoom_at(zoom - ZOOM_STEP, scroll_container.size / 2))
+	tools_bar.get_node("ZoomIn").pressed.connect(func(): _zoom_at(zoom + ZOOM_STEP, scroll_container.size / 2))
+	tools_bar.get_node("Reset").pressed.connect(func(): _zoom_at(DEFAULT_ZOOM, scroll_container.size / 2))
+
 	if start_in_mission_select:
 		game_mgr.change_state(game_mgr.GameState.MISSION_SELECT)
 	else:
@@ -144,19 +162,21 @@ func _on_state_changed(state: int) -> void:
 			options_button.disabled = false
 		if next_zone_button:
 			next_zone_button.disabled = false
+			var is_playtest := GameManager.get_selected_level_config().is_playtest
+			next_zone_button.text = "REINICIAR NÍVEL" if is_playtest else "SELECT MISSION"
+			next_zone_button.tooltip_text = "Segure por 1,5 s para reiniciar com os upgrades." if is_playtest else "Hold for 1.5 s to select a mission."
 		_update_options_ui_states()
-		_initialize_connection_progress()
+		_new_path_highlights.clear()
 		_update_balance()
 		_populate_slots()
+		if not _initial_view_positioned:
+			_position_initial_view()
 	else:
 		visible = false
 		_hide_level_selection()
 		hide_tooltip()
-		active_line_animations.clear()
-		is_dragging = false
-		if scroll_container:
-			scroll_container.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-			scroll_container.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+		_new_path_highlights.clear()
+		drag_button = 0
 
 func _on_credits_changed(_run: float, _bank: float) -> void:
 	if GameManager.current_state == GameManager.GameState.UPGRADE_SCREEN:
@@ -164,7 +184,7 @@ func _on_credits_changed(_run: float, _bank: float) -> void:
 		_populate_slots()
 
 func _update_balance() -> void:
-	balance_label.text = "BANK CREDITS: $" + str(int(get_node("/root/GameManager").lifetime_credits))
+	balance_label.text = "CREDITS: $" + str(int(get_node("/root/GameManager").lifetime_credits))
 
 func _populate_slots() -> void:
 	var upgrade_mgr = get_node("/root/UpgradeManager")
@@ -173,7 +193,7 @@ func _populate_slots() -> void:
 		if slot.upgrade_data:
 			# Show only if unlocked/visible
 			if upgrade_mgr.is_upgrade_visible(slot.upgrade_data):
-				slot.visible = true
+				slot.visible = not _new_path_highlights.has(slot.upgrade_data.upgrade_id)
 				slot._refresh_ui()
 			else:
 				slot.visible = false
@@ -181,7 +201,7 @@ func _populate_slots() -> void:
 			# Hide if no upgrade resource is assigned in the inspector
 			slot.visible = false
 			
-	grid_container.queue_redraw()
+	_update_search(search.text)
 
 func _find_slots_recursive(node: Node) -> Array[UpgradeSlotUI]:
 	var result: Array[UpgradeSlotUI] = []
@@ -191,18 +211,21 @@ func _find_slots_recursive(node: Node) -> Array[UpgradeSlotUI]:
 		result.append_array(_find_slots_recursive(child))
 	return result
 
-func _on_upgrade_purchased(id: String, _lvl: int) -> void:
-	# Refresh balance text immediately
+func _on_upgrade_purchased(_id: String, _level: int) -> void:
+	if GameManager.current_state != GameManager.GameState.UPGRADE_SCREEN:
+		return
+	var upgrade_mgr := get_node("/root/UpgradeManager")
+	var slots := _find_slots_recursive(grid_container)
+	for slot in slots:
+		if slot.upgrade_data and not slot.visible and not _new_path_highlights.has(slot.upgrade_data.upgrade_id) and upgrade_mgr.is_upgrade_visible(slot.upgrade_data):
+			_new_path_highlights[slot.upgrade_data.upgrade_id] = UNLOCK_PATH_HIGHLIGHT_SECONDS
 	_update_balance()
-	
-	# Delay populating slots and starting line animations until the 0.5s slot purchase animation finishes
-	var timer = get_tree().create_timer(0.5)
-	timer.timeout.connect(func():
-		_populate_slots()
-		_start_line_animation_from(id)
-	)
+	_populate_slots()
 
 func _on_next_zone_pressed() -> void:
+	if GameManager.get_selected_level_config().is_playtest:
+		GameManager.restart_current_level(true)
+		return
 	hide_tooltip()
 	$MarginContainer.hide()
 	_populate_level_list()
@@ -274,7 +297,7 @@ func _populate_level_list() -> void:
 		button.custom_minimum_size = Vector2(0, 126)
 		button.disabled = not unlocked
 		button.theme_type_variation = &"Complete" if cleared else (&"Selected" if unlocked else &"Mission")
-		button.tooltip_text = config.description if unlocked else "Clear the previous mission to unlock."
+		button.tooltip_text = config.description + "\nHold for 1.5 s to deploy." if unlocked else "Clear the previous mission to unlock."
 		var row := HBoxContainer.new()
 		button.add_child(row)
 		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -323,7 +346,8 @@ func _populate_level_list() -> void:
 		row.add_child(symbol)
 		button.focus_entered.connect(_show_brief.bind(config))
 		button.mouse_entered.connect(_show_brief.bind(config))
-		button.pressed.connect(_on_level_selected.bind(config))
+		if unlocked:
+			preload("res://src/ui/mission_hold.gd").new(button, _on_level_selected.bind(config))
 		level_list.add_child(button)
 		if unlocked:
 			_show_brief(config)
@@ -355,26 +379,18 @@ func _on_level_selected(config: LevelConfig) -> void:
 		game_mgr.start_level(config)
 
 # Called by child slots when mouse enters
-func show_tooltip(upgrade: UpgradeData, slot_global_pos: Vector2) -> void:
+func show_tooltip(upgrade: UpgradeData, slot_global_pos: Vector2, _value_change: String = "") -> void:
 	if not tooltip_popup:
 		return
 		
 	tooltip_title.text = upgrade.upgrade_name
 	tooltip_desc.text = upgrade.description
+	if upgrade.category == "GridExpansion" and GameManager.get_selected_level_config().is_playtest:
+		tooltip_desc.text = "Aumenta a área de posicionamento em %.1f%% por nível após reiniciar." % (upgrade.value_increment * 100.0)
 	
 	var current_lvl: int = get_node("/root/UpgradeManager").get_upgrade_level(upgrade.upgrade_id)
 	
-	var details := PackedStringArray()
-	for index in upgrade.max_level:
-		var status := "Available"
-		if index < current_lvl:
-			status = "Purchased"
-		elif index > current_lvl:
-			status = "Requires rank %d" % index
-		elif GameManager.lifetime_credits < upgrade.get_cost(index):
-			status = "Need $%d more" % ceili(upgrade.get_cost(index) - GameManager.lifetime_credits)
-		details.append("Rank %d    •    $%d    •    %s" % [index + 1, int(upgrade.get_cost(index)), status])
-	tooltip_details.text = "\n".join(details)
+	tooltip_details.text = "%d/%d" % [current_lvl, upgrade.max_level]
 
 	_tooltip_anchor = slot_global_pos
 	tooltip_popup.reset_size()
@@ -387,12 +403,12 @@ func _place_tooltip() -> void:
 	var screen_size := get_viewport_rect().size
 	var popup_size := tooltip_popup.size
 	var target_pos := Vector2(
-		_tooltip_anchor.x + 40.0 - popup_size.x / 2.0,
+		_tooltip_anchor.x + 40.0 * zoom - popup_size.x / 2.0,
 		_tooltip_anchor.y - popup_size.y - 10.0
 	)
 	target_pos.x = clampf(target_pos.x, 10.0, maxf(10.0, screen_size.x - popup_size.x - 10.0))
-	if target_pos.y < 10.0:
-		target_pos.y = _tooltip_anchor.y + 152.0
+	if target_pos.y < scroll_container.global_position.y:
+		target_pos.y = _tooltip_anchor.y + 80.0 * zoom + 20.0
 	
 	target_pos.y = clampf(target_pos.y, 10.0, maxf(10.0, screen_size.y - popup_size.y - 10.0))
 	tooltip_popup.global_position = target_pos
@@ -402,236 +418,106 @@ func hide_tooltip() -> void:
 	if tooltip_popup:
 		tooltip_popup.visible = false
 
-# Draw connections between prerequisite upgrades and their unlocks
-func _get_furthest_children_by_direction(parent_slot: UpgradeSlotUI, slot_map: Dictionary) -> Dictionary:
-	var result = {} # cluster_index (String) -> child_id (String)
-	var parent_center = parent_slot.position + parent_slot.size / 2.0
-	var clusters: Array = [] # Array of Dictionary: { "angle": float, "child_ids": Array }
-	
-	for child_id in _get_child_ids(parent_slot.upgrade_data.upgrade_id):
-		if slot_map.has(child_id):
-			var child_slot = slot_map[child_id]
-			var child_center = child_slot.position + child_slot.size / 2.0
-			var diff = child_center - parent_center
-			var angle = diff.angle()
-			
-			# Find if there is an existing cluster within 20 degrees
-			var found_cluster = false
-			for cluster in clusters:
-				var diff_angle = abs(angle_difference(cluster.angle, angle))
-				if diff_angle <= deg_to_rad(20.0):
-					cluster.child_ids.append(child_id)
-					found_cluster = true
-					break
-			
-			if not found_cluster:
-				clusters.append({
-					"angle": angle,
-					"child_ids": [child_id]
-				})
-				
-	# Find furthest child in each cluster
-	var cluster_idx = 0
-	for cluster in clusters:
-		var furthest_child_id = ""
-		var max_dist = -1.0
-		for child_id in cluster.child_ids:
-			var child_slot = slot_map[child_id]
-			var child_center = child_slot.position + child_slot.size / 2.0
-			var dist = parent_center.distance_to(child_center)
-			if dist > max_dist:
-				max_dist = dist
-				furthest_child_id = child_id
-		if not furthest_child_id.is_empty():
-			result[str(cluster_idx)] = furthest_child_id
-			cluster_idx += 1
-				
-	return result
-
-
-func _draw_campaign_root(slots: Array[UpgradeSlotUI]) -> void:
-	if not skill_tree_config or skill_tree_config.canvas_padding < 140.0:
-		return
-	var centers: Array[Vector2] = []
-	for slot in slots:
-		if slot.visible and slot.upgrade_data and slot.upgrade_data.default_unlocked:
-			centers.append(slot.position + slot.size * 0.5)
-	if centers.is_empty():
-		return
-	var origin := Vector2(grid_container.size.x * 0.5, 66.0)
-	var blue := Color("#65d9fa")
-	for center in centers:
-		var bend := Vector2(center.x, origin.y + 57.0)
-		grid_container.draw_polyline(PackedVector2Array([origin, Vector2(origin.x, bend.y), bend, center]), blue, 2.0, true)
-	grid_container.draw_circle(origin, 40.0, Color("#112844"))
-	grid_container.draw_arc(origin, 40.0, 0.0, TAU, 64, blue, 2.0, true)
-	grid_container.draw_string(get_theme_default_font(), origin + Vector2(-40, 6), "EARTH", HORIZONTAL_ALIGNMENT_CENTER, 80, 16, blue)
-
 func _on_grid_container_draw() -> void:
 	var slots := _find_slots_recursive(grid_container)
-	_draw_campaign_root(slots)
-	var slot_map = {}
+	var visible_slots: Dictionary[String, UpgradeSlotUI] = {}
 	for slot in slots:
-		if slot.visible and slot.upgrade_data:
-			slot_map[slot.upgrade_data.upgrade_id] = slot
-			
-	for slot in slots:
-		if not slot.visible or not slot.upgrade_data:
+		if slot.upgrade_data and (slot.visible or _new_path_highlights.has(slot.upgrade_data.upgrade_id)):
+			visible_slots[slot.upgrade_data.upgrade_id] = slot
+
+	var upgrade_mgr := get_node("/root/UpgradeManager")
+	for parent_id in visible_slots:
+		if upgrade_mgr.get_upgrade_level(parent_id) <= 0:
 			continue
-			
-		var parent_id = slot.upgrade_data.upgrade_id
-		var parent_center = slot.position + slot.size / 2.0
-		
-		# Draw line to the furthest child in each direction
-		var furthest_children = _get_furthest_children_by_direction(slot, slot_map)
-		for dir in furthest_children:
-			var child_id = furthest_children[dir]
-			var key = parent_id + "->" + child_id
-			if not connection_progress.has(key):
+		var parent_slot := visible_slots[parent_id]
+		var parent_center := parent_slot.position + parent_slot.size * 0.5
+		for child_id: String in _get_child_ids(parent_id):
+			if not visible_slots.has(child_id):
 				continue
-				
-			var progress = connection_progress[key]
-			if progress <= 0.0:
-				continue
-				
-			var child_slot = slot_map[child_id]
-			var child_center = child_slot.position + child_slot.size / 2.0
-			
-			var line_start = parent_center
-			var line_end = line_start.lerp(child_center, progress)
-			
-			var line_color := Color("42deec")
-			var line_width := 3.0
-			
-			# Draw black outline/shadow first for high contrast contrast
-			grid_container.draw_line(line_start, line_end, Color(0.0, 0.0, 0.0, 0.8), line_width + 2.0, true)
-			# Draw foreground colored line
-			grid_container.draw_line(line_start, line_end, line_color, line_width, true)
+			var child_slot := visible_slots[child_id]
+			var child_center := child_slot.position + child_slot.size * 0.5
+			var end := child_center
+			var unlocking := _new_path_highlights.has(child_id)
+			if unlocking:
+				var progress := 1.0 - _new_path_highlights[child_id] / UNLOCK_PATH_HIGHLIGHT_SECONDS
+				end = parent_center.lerp(child_center, progress)
+			grid_container.draw_line(parent_center, end, Color.BLACK, 5.0, true)
+			grid_container.draw_line(parent_center, end, Color("ffd54a") if unlocking else Color("42deec"), 3.0, true)
+			if unlocking:
+				grid_container.draw_circle(end, 5.0, Color("fff2ab"))
 
-func _add_active_animation(anim: Dictionary) -> void:
-	var exists = false
-	for a in active_line_animations:
-		if a.key == anim.key:
-			exists = true
-			break
-	if not exists:
-		active_line_animations.append(anim)
-
-func _initialize_connection_progress() -> void:
-	connection_progress.clear()
-	var upgrade_mgr = get_node("/root/UpgradeManager")
-	var slots = _find_slots_recursive(self)
-	var slot_map = {}
-	for slot in slots:
-		if slot.upgrade_data:
-			slot_map[slot.upgrade_data.upgrade_id] = slot
-			
-	for slot in slots:
-		if not slot.upgrade_data:
-			continue
-		var parent_id = slot.upgrade_data.upgrade_id
-		var parent_lvl = upgrade_mgr.get_upgrade_level(parent_id)
-		
-		# If parent is already purchased on entry, its outgoing lines are fully drawn
-		if parent_lvl > 0:
-			var furthest_children = _get_furthest_children_by_direction(slot, slot_map)
-			for dir in furthest_children:
-				var child_id = furthest_children[dir]
-				var key = parent_id + "->" + child_id
-				connection_progress[key] = 1.0
-
-func _start_line_animation_from(parent_id: String) -> void:
-	var upgrade_mgr = get_node("/root/UpgradeManager")
-	var slots = _find_slots_recursive(self)
-	var slot_map = {}
-	for slot in slots:
-		if slot.upgrade_data:
-			slot_map[slot.upgrade_data.upgrade_id] = slot
-			
-	if not slot_map.has(parent_id):
-		return
-		
-	var parent_slot = slot_map[parent_id]
-	var furthest_children = _get_furthest_children_by_direction(parent_slot, slot_map)
-	for dir in furthest_children:
-		var child_id = furthest_children[dir]
-		var key = parent_id + "->" + child_id
-		connection_progress[key] = 0.0
-		
-		var child_lvl = upgrade_mgr.get_upgrade_level(child_id)
-		var trigger_next = child_lvl > 0
-		
-		var anim = {
-			"parent_id": parent_id,
-			"child_id": child_id,
-			"key": key,
-			"progress": 0.0,
-			"duration": 0.4,
-			"trigger_next_on_finish": trigger_next
-		}
-		_add_active_animation(anim)
+	for slot in matches:
+		if slot.visible:
+			var rect := slot.get_rect().grow(9.0)
+			grid_container.draw_rect(rect.grow(4), Color("ffce3255"), false, 8.0)
+			grid_container.draw_rect(rect, Color("ffdb52"), false, 4.0)
 
 func _process(delta: float) -> void:
-	if not visible:
+	if not visible or _new_path_highlights.is_empty():
 		return
-		
-	var needs_redraw = false
-	var finished_anims = []
-	
-	for anim in active_line_animations:
-		anim.progress = min(anim.progress + delta / anim.duration, 1.0)
-		connection_progress[anim.key] = anim.progress
-		needs_redraw = true
-		if anim.progress >= 1.0:
-			finished_anims.append(anim)
-			
-	for anim in finished_anims:
-		active_line_animations.erase(anim)
-		_on_line_animation_finished(anim)
-		
-	if needs_redraw:
-		grid_container.queue_redraw()
+	for slot in _find_slots_recursive(grid_container):
+		var id := slot.upgrade_data.upgrade_id
+		if not _new_path_highlights.has(id):
+			continue
+		_new_path_highlights[id] -= delta
+		if _new_path_highlights[id] <= 0.0:
+			_new_path_highlights.erase(id)
+			slot.show()
+			slot.scale = Vector2.ONE * 0.45
+			slot.play_bounce_animation()
+			_update_search(search.text)
+	grid_container.queue_redraw()
 
-func _on_line_animation_finished(anim: Dictionary) -> void:
-	var slots = _find_slots_recursive(self)
-	var slot_map = {}
-	for slot in slots:
-		if slot.upgrade_data:
-			slot_map[slot.upgrade_data.upgrade_id] = slot
-			
-	var parent_id = anim.parent_id
-	if slot_map.has(parent_id):
-		var parent_slot = slot_map[parent_id]
-		var parent_center = parent_slot.position + parent_slot.size / 2.0
-		
-		# Find the direction of the animation's target child
-		var child_id = anim.child_id
-		if slot_map.has(child_id):
-			var child_slot = slot_map[child_id]
-			var child_center = child_slot.position + child_slot.size / 2.0
-			var diff = child_center - parent_center
-			var target_angle = diff.angle()
-				
-			# Bounce all children that are in the same direction (within 20 degrees)!
-			for other_id in _get_child_ids(parent_id):
-				if slot_map.has(other_id):
-					var other_slot = slot_map[other_id]
-					var other_center = other_slot.position + other_slot.size / 2.0
-					var other_diff = other_center - parent_center
-					var other_angle = other_diff.angle()
-					
-					if abs(angle_difference(target_angle, other_angle)) <= deg_to_rad(20.0):
-						other_slot.play_bounce_animation()
-					
-	# If trigger_next is true, start next connection in chain
-	if anim.trigger_next_on_finish:
-		_start_line_animation_from(anim.child_id)
+func _update_search(text: String) -> void:
+	var query := text.strip_edges()
+	matches.clear()
+	if not query.is_empty():
+		for slot in _find_slots_recursive(grid_container):
+			if slot.visible and slot.upgrade_data.upgrade_name.findn(query) >= 0:
+				matches.append(slot)
+	tools_bar.get_node("Count").text = str(matches.size()) if not query.is_empty() else ""
+	grid_container.queue_redraw()
+
+func _sync_tools() -> void:
+	tools_bar.visible = scroll_container.visible
+	drag_button = 0
+
+func _center_grid() -> void:
+	grid_container.position = (canvas.size - grid_container.size * zoom) * 0.5
+
+func _position_initial_view() -> void:
+	await get_tree().process_frame
+	if _initial_view_positioned or not scroll_container.is_visible_in_tree():
+		return
+	_initial_view_positioned = true
+	_center_grid()
+	scroll_container.scroll_horizontal = roundi((canvas.size.x - scroll_container.size.x) * 0.5)
+
+func _zoom_at(value: float, anchor: Vector2) -> void:
+	var target := clampf(value, MIN_ZOOM, MAX_ZOOM)
+	if is_equal_approx(target, zoom):
+		return
+	hide_tooltip()
+	var point := (anchor - canvas.position - grid_container.position) / zoom
+	zoom = target
+	grid_container.scale = Vector2.ONE * zoom
+	canvas.custom_minimum_size = grid_container.size * zoom
+	tools_bar.get_node("Reset").text = "%d%%" % roundi(100.0 * zoom / DEFAULT_ZOOM)
+	await get_tree().process_frame
+	_center_grid()
+	var offset := grid_container.position + point * zoom - anchor
+	scroll_container.scroll_horizontal = roundi(offset.x)
+	scroll_container.scroll_vertical = roundi(offset.y)
 
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if event.is_action_pressed("ui_cancel"):
-		if options_panel.visible:
+		if search.has_focus():
+			search.clear()
+			_update_search("")
+			options_button.grab_focus()
+		elif options_panel.visible:
 			_on_options_back_pressed()
 		elif level_selection_panel.visible and GameManager.current_state == GameManager.GameState.UPGRADE_SCREEN:
 			_on_level_selection_cancelled()
@@ -639,82 +525,33 @@ func _input(event: InputEvent) -> void:
 			return
 		get_viewport().set_input_as_handled()
 		return
+	if not scroll_container.is_visible_in_tree():
+		return
 	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-			if is_dragging:
-				is_dragging = false
-				scroll_container.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-				scroll_container.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+		if not event.pressed and event.button_index == drag_button:
+			drag_button = 0
+		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			var anchor: Vector2 = scroll_container.get_global_transform_with_canvas().affine_inverse() * event.position
+			if drag_button == 0 and Rect2(Vector2.ZERO, scroll_container.size).has_point(anchor):
+				_zoom_at(zoom + (ZOOM_STEP if event.button_index == MOUSE_BUTTON_WHEEL_UP else -ZOOM_STEP), anchor)
+				get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion and drag_button != 0:
+		if (event.button_mask & (1 << (drag_button - 1))) == 0:
+			drag_button = 0
+			return
+		var offset: Vector2 = drag_start_scroll_pos - (event.position - drag_start_mouse_pos)
+		scroll_container.scroll_horizontal = roundi(offset.x)
+		scroll_container.scroll_vertical = roundi(offset.y)
+		get_viewport().set_input_as_handled()
 
 func _on_grid_container_gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			if event.pressed:
-				is_dragging = true
-				scroll_container.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-				scroll_container.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-				drag_start_mouse_pos = event.global_position
-				drag_start_scroll_pos = Vector2(scroll_container.scroll_horizontal, scroll_container.scroll_vertical)
-			else:
-				if is_dragging:
-					is_dragging = false
-					scroll_container.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-					scroll_container.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-				
-	elif event is InputEventMouseMotion:
-		if is_dragging:
-			var diff = event.global_position - drag_start_mouse_pos
-			scroll_container.scroll_horizontal = int(drag_start_scroll_pos.x - diff.x)
-			scroll_container.scroll_vertical = int(drag_start_scroll_pos.y - diff.y)
-
-func _update_canvas_size() -> void:
-	if is_instance_valid(skill_tree_config):
-		var canvas := skill_tree_config.get_canvas_size(Vector2(80.0, 80.0))
-		# The price tag is drawn below the square button.
-		for child in grid_container.get_children():
-			if child is UpgradeSlotUI:
-				canvas.y = maxf(canvas.y, child.position.y + 164.0)
-		grid_container.custom_minimum_size = canvas
-		return
-	var slots = _find_slots_recursive(grid_container)
-	if slots.is_empty():
-		grid_container.custom_minimum_size = Vector2(1920.0, 1080.0)
-		return
-		
-	var min_x = INF
-	var min_y = INF
-	var max_x = -INF
-	var max_y = -INF
-	
-	for slot in slots:
-		if slot.position.x < min_x:
-			min_x = slot.position.x
-		if slot.position.y < min_y:
-			min_y = slot.position.y
-		var slot_end_x = slot.position.x + slot.size.x
-		var slot_end_y = slot.position.y + slot.size.y
-		if slot_end_x > max_x:
-			max_x = slot_end_x
-		if slot_end_y > max_y:
-			max_y = slot_end_y
-			
-	# Shift slots so the leftmost and topmost slots sit exactly at the padding margin (200px)
-	var target_min_x = 200.0
-	var target_min_y = 200.0
-	var shift_x = target_min_x - min_x
-	var shift_y = target_min_y - min_y
-	
-	for slot in slots:
-		slot.position.x += shift_x
-		slot.position.y += shift_y
-		
-	# Recalculate max coordinates after shift
-	var new_max_x = max_x + shift_x
-	var new_max_y = max_y + shift_y
-	
-	# Add padding margin so items don't sit right at the right/bottom edge
-	var padding = 200.0
-	grid_container.custom_minimum_size = Vector2(new_max_x + padding, new_max_y + padding)
+	if event is InputEventMouseButton and event.pressed and drag_button == 0:
+		if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+			hide_tooltip()
+			drag_button = event.button_index
+			drag_start_mouse_pos = event.global_position
+			drag_start_scroll_pos = Vector2(scroll_container.scroll_horizontal, scroll_container.scroll_vertical)
+			canvas.accept_event()
 
 func _draw_options_frame() -> void:
 	var frame := Rect2(Vector2.ZERO, options_panel.size).grow_individual(54, 36, 54, 36)
@@ -754,6 +591,7 @@ func _on_fullscreen_toggled(is_fullscreen: bool) -> void:
 	get_node("/root/GameManager").save_game()
 
 func _update_options_ui_states() -> void:
+	reduced_flashes_checkbox.set_pressed_no_signal(GameManager.combat_feedback.reduce_flashes)
 	var master_bus_idx = AudioServer.get_bus_index("Master")
 	if master_bus_idx != -1:
 		var current_vol_db = AudioServer.get_bus_volume_db(master_bus_idx)

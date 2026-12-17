@@ -1,159 +1,174 @@
-# res://src/ui/debug_menu.gd
 extends Control
 
+const AREA_UPGRADE_ID := "DA_GridExpansion_T0"
+
+@onready var credits: SpinBox = %Credits
+@onready var starting_barriers: SpinBox = %StartingBarriers
+@onready var starting_blasters: SpinBox = %StartingBlasters
+@onready var area_settings: HBoxContainer = %AreaSettings
+@onready var area_percent: SpinBox = %AreaPercent
+@onready var area_status: Label = %AreaStatus
 @onready var upgrades_list: VBoxContainer = %UpgradesList
-@onready var credits_label: Label = %CreditsLabel
-@onready var zone_label: Label = %ZoneLabel
-
-@onready var add_1k_button: Button = %Add1kButton
-@onready var add_10k_button: Button = %Add10kButton
-@onready var add_100k_button: Button = %Add100kButton
-@onready var reset_credits_button: Button = %ResetCreditsButton
-
-@onready var add_zone_button: Button = %AddZoneButton
-@onready var sub_zone_button: Button = %SubZoneButton
-@onready var reload_zone_button: Button = %ReloadZoneButton
-
-@onready var max_all_button: Button = %MaxAllButton
-@onready var reset_all_button: Button = %ResetAllButton
+@onready var skill_tree_button: Button = %SkillTreeButton
+@onready var restart_button: Button = %RestartButton
 @onready var close_button: Button = %CloseButton
+@onready var board: GridBoard = get_node_or_null("../../GridBoard") as GridBoard
 
-var previous_pause_state: bool = false
-var upgrade_ui_elements: Dictionary = {}
+var previous_pause_state := false
+var upgrade_labels: Dictionary = {}
+
 
 func _ready() -> void:
-	visible = false
+	hide()
 	if not OS.is_debug_build():
 		process_mode = Node.PROCESS_MODE_DISABLED
 		return
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	
-	# Connect status controls
-	add_1k_button.pressed.connect(func(): _add_credits(1000.0))
-	add_10k_button.pressed.connect(func(): _add_credits(10000.0))
-	add_100k_button.pressed.connect(func(): _add_credits(100000.0))
-	reset_credits_button.pressed.connect(_reset_credits)
-	
-	add_zone_button.pressed.connect(func(): _change_zone(1))
-	sub_zone_button.pressed.connect(func(): _change_zone(-1))
-	reload_zone_button.pressed.connect(_reload_zone)
-	add_zone_button.get_parent().visible = false
-	
-	max_all_button.pressed.connect(_max_all)
-	reset_all_button.pressed.connect(_reset_all)
+	get_parent().move_child.call_deferred(self, -1)
+
+	credits.value_changed.connect(_set_credits)
+	starting_barriers.value_changed.connect(_set_starting_barriers)
+	starting_blasters.value_changed.connect(_set_starting_blasters)
+	area_percent.value_changed.connect(_set_area_percent)
+	%Add1kButton.pressed.connect(func(): credits.value += 1000.0)
+	%Add10kButton.pressed.connect(func(): credits.value += 10000.0)
+	%Add100kButton.pressed.connect(func(): credits.value += 100000.0)
+	%ResetCreditsButton.pressed.connect(func(): credits.value = 0.0)
+	%MaxAllButton.pressed.connect(_set_all_upgrade_levels.bind(true))
+	%ResetAllButton.pressed.connect(_set_all_upgrade_levels.bind(false))
+	skill_tree_button.pressed.connect(_open_skill_tree)
+	restart_button.pressed.connect(GameManager.restart_current_level.bind(true))
 	close_button.pressed.connect(toggle_menu)
-	
-	# Populate dynamically
-	_populate_upgrades()
-	_update_status()
+	for upgrade in UpgradeManager.upgrades_list:
+		_add_upgrade_row(upgrade)
+
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.keycode == KEY_F12 and not event.echo:
-		get_viewport().set_input_as_handled()
-		toggle_menu()
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F12 or (visible and event.keycode == KEY_ESCAPE):
+			get_viewport().set_input_as_handled()
+			toggle_menu()
+
 
 func toggle_menu() -> void:
-	visible = !visible
 	if visible:
-		close_button.grab_focus()
-		previous_pause_state = get_tree().paused
-		get_tree().paused = true
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		_update_status()
-		_refresh_upgrade_list()
-	else:
+		hide()
 		get_tree().paused = previous_pause_state
 		if GameManager.current_state == GameManager.GameState.PLAYING and not get_tree().paused:
 			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+		return
 
-func _update_status() -> void:
-	credits_label.text = "Credits: $%d" % int(GameManager.lifetime_credits)
-	var sat_count = get_tree().get_nodes_in_group("satellites").size()
-	zone_label.text = "Satellites: %d" % sat_count
+	previous_pause_state = get_tree().paused
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_refresh()
+	show()
+	close_button.grab_focus()
 
-func _populate_upgrades() -> void:
-	for child in upgrades_list.get_children():
-		child.queue_free()
-		
-	upgrade_ui_elements.clear()
-	
+
+func _refresh() -> void:
+	var config := GameManager.get_selected_level_config()
+	var area_upgrade := UpgradeManager.upgrades_by_id.get(AREA_UPGRADE_ID) as UpgradeData
+	credits.set_value_no_signal(GameManager.lifetime_credits)
+	starting_barriers.set_value_no_signal(GameManager.starting_barriers)
+	starting_blasters.set_value_no_signal(GameManager.starting_blasters)
+	area_settings.visible = config.is_playtest and is_instance_valid(area_upgrade)
+	if area_settings.visible:
+		area_percent.set_value_no_signal(area_upgrade.value_increment * 100.0)
+	skill_tree_button.visible = config.is_playtest and GameManager.current_state == GameManager.GameState.PREPARATION
+	restart_button.disabled = GameManager.current_state == GameManager.GameState.TRANSITION
+	_update_area_status()
 	for upgrade in UpgradeManager.upgrades_list:
-		var row = HBoxContainer.new()
-		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_theme_constant_override("separation", 10)
-		
-		var label = Label.new()
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.theme_type_variation = &"Secondary"
-		row.add_child(label)
-		upgrade_ui_elements[upgrade.upgrade_id] = label
-		
-		var btn_sub = Button.new()
-		btn_sub.text = "-"
-		btn_sub.custom_minimum_size = Vector2(40, 30)
-		btn_sub.pressed.connect(func(): _change_level(upgrade, -1))
-		row.add_child(btn_sub)
-		
-		var btn_add = Button.new()
-		btn_add.text = "+"
-		btn_add.theme_type_variation = &"Selected"
-		btn_add.custom_minimum_size = Vector2(40, 30)
-		btn_add.pressed.connect(func(): _change_level(upgrade, 1))
-		row.add_child(btn_add)
-		
-		upgrades_list.add_child(row)
+		_refresh_upgrade_row(upgrade)
 
-func _refresh_upgrade_list() -> void:
+
+func _update_area_status() -> void:
+	var config := GameManager.get_selected_level_config()
+	area_status.visible = is_instance_valid(board) and config.grid_combat_enabled
+	if area_status.visible:
+		area_status.text = "AREA neste nível: +%.1f%%  ·  Ø %.2f u\nApós reiniciar: +%.1f%%" % [
+			board.placement_area_bonus * 100.0,
+			2.0 * board.radius / board.config.cell_size,
+			UpgradeManager.grid_expansion_for_level(config) * 100.0,
+		]
+
+
+func _add_upgrade_row(upgrade: UpgradeData) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	upgrades_list.add_child(row)
+
+	var label := Label.new()
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.theme_type_variation = &"Secondary"
+	row.add_child(label)
+	upgrade_labels[upgrade.upgrade_id] = label
+
+	var subtract := Button.new()
+	subtract.text = "−"
+	subtract.accessibility_name = "Diminuir " + upgrade.upgrade_name
+	subtract.custom_minimum_size = Vector2(48, 34)
+	subtract.pressed.connect(_change_upgrade_level.bind(upgrade, -1))
+	row.add_child(subtract)
+
+	var add := Button.new()
+	add.text = "+"
+	add.accessibility_name = "Aumentar " + upgrade.upgrade_name
+	add.theme_type_variation = &"Selected"
+	add.custom_minimum_size = Vector2(48, 34)
+	add.pressed.connect(_change_upgrade_level.bind(upgrade, 1))
+	row.add_child(add)
+
+
+func _refresh_upgrade_row(upgrade: UpgradeData) -> void:
+	var label: Label = upgrade_labels[upgrade.upgrade_id]
+	label.text = "%s   %d/%d" % [
+		upgrade.upgrade_name, UpgradeManager.get_upgrade_level(upgrade.upgrade_id), upgrade.max_level
+	]
+
+
+func _change_upgrade_level(upgrade: UpgradeData, change: int) -> void:
+	var current := UpgradeManager.get_upgrade_level(upgrade.upgrade_id)
+	_set_upgrade_level(upgrade, clampi(current + change, 0, upgrade.max_level))
+	_update_area_status()
+
+
+func _set_all_upgrade_levels(maximum: bool) -> void:
 	for upgrade in UpgradeManager.upgrades_list:
-		var label = upgrade_ui_elements.get(upgrade.upgrade_id)
-		if label:
-			var current_lvl = UpgradeManager.get_upgrade_level(upgrade.upgrade_id)
-			label.text = "%s: %d/%d" % [upgrade.upgrade_name, current_lvl, upgrade.max_level]
+		_set_upgrade_level(upgrade, upgrade.max_level if maximum else 0)
+	_update_area_status()
 
-func _change_level(upgrade: UpgradeData, diff: int) -> void:
-	var current_lvl = UpgradeManager.get_upgrade_level(upgrade.upgrade_id)
-	var new_lvl = clamp(current_lvl + diff, 0, upgrade.max_level)
-	if new_lvl != current_lvl:
-		UpgradeManager.purchased_levels[upgrade.upgrade_id] = new_lvl
-		UpgradeManager.upgrade_purchased.emit(upgrade.upgrade_id, new_lvl)
-		GameManager.save_game()
-		_update_status()
-		_refresh_upgrade_list()
 
-func _max_all() -> void:
-	for upgrade in UpgradeManager.upgrades_list:
-		UpgradeManager.purchased_levels[upgrade.upgrade_id] = upgrade.max_level
-		UpgradeManager.upgrade_purchased.emit(upgrade.upgrade_id, upgrade.max_level)
+func _set_upgrade_level(upgrade: UpgradeData, level: int) -> void:
+	if level == UpgradeManager.get_upgrade_level(upgrade.upgrade_id):
+		return
+	UpgradeManager.purchased_levels[upgrade.upgrade_id] = level
+	UpgradeManager.upgrade_purchased.emit(upgrade.upgrade_id, level)
+	_refresh_upgrade_row(upgrade)
+
+
+func _set_credits(value: float) -> void:
+	GameManager.lifetime_credits = value
+	GameManager.credits_changed.emit(GameManager.run_credits, value)
 	GameManager.save_game()
-	_update_status()
-	_refresh_upgrade_list()
 
-func _reset_all() -> void:
-	for upgrade in UpgradeManager.upgrades_list:
-		UpgradeManager.purchased_levels[upgrade.upgrade_id] = 0
-		UpgradeManager.upgrade_purchased.emit(upgrade.upgrade_id, 0)
+
+func _set_starting_barriers(value: float) -> void:
+	GameManager.starting_barriers = int(value)
 	GameManager.save_game()
-	_update_status()
-	_refresh_upgrade_list()
 
-func _add_credits(amount: float) -> void:
-	GameManager.lifetime_credits += amount
-	GameManager.credits_changed.emit(GameManager.run_credits, GameManager.lifetime_credits)
+
+func _set_starting_blasters(value: float) -> void:
+	GameManager.starting_blasters = int(value)
 	GameManager.save_game()
-	_update_status()
 
-func _reset_credits() -> void:
-	GameManager.lifetime_credits = 0.0
-	GameManager.credits_changed.emit(GameManager.run_credits, GameManager.lifetime_credits)
-	GameManager.save_game()
-	_update_status()
 
-func _change_zone(diff: int) -> void:
-	GameManager.current_zone = max(1, GameManager.current_zone + diff)
-	GameManager.save_game()
-	_update_status()
+func _set_area_percent(value: float) -> void:
+	var upgrade := UpgradeManager.upgrades_by_id.get(AREA_UPGRADE_ID) as UpgradeData
+	if upgrade and GameManager.get_selected_level_config().is_playtest:
+		upgrade.value_increment = value / 100.0
+		_update_area_status()
 
-func _reload_zone() -> void:
-	get_tree().paused = false
-	get_tree().reload_current_scene()
-	visible = false
+
+func _open_skill_tree() -> void:
+	toggle_menu()
+	GameManager.change_state(GameManager.GameState.UPGRADE_SCREEN)

@@ -25,6 +25,8 @@ enum WavePattern { PERIMETER, DIRECTIONAL, SWARM, ALTERNATING, CROSS_FIRE, SIEGE
 @export_group("Level Selection")
 ## Debug/test maps can remain loadable without appearing in the player-facing selector.
 @export var show_in_level_select: bool = true
+## A standalone editor playtest uses a fresh bank and skips campaign persistence.
+@export var is_playtest: bool = false
 
 @export_group("Mass Enemy Spawning")
 ## Enables the complete data-runtime bridge for this level; legacy remains a fallback.

@@ -26,22 +26,23 @@ func _run_tests() -> void:
 func _test_config(config: SkillTreeConfig) -> void:
 	var validation_errors := config.validate_tree()
 	_expect(validation_errors.is_empty(), "The campaign skill tree must validate: %s" % validation_errors)
-	_expect(config.nodes.size() == 15, "The campaign tree must contain fifteen upgrades.")
+	_expect(config.nodes.size() == 19, "The campaign tree must contain nineteen upgrades.")
 	GameManager.completed_levels.clear()
 	UpgradeManager.purchased_levels.clear()
 	UpgradeManager.load_all_upgrades()
-	var roots := ["DA_DefenseBlasterDamage_T0", "DA_PlanetHP_T0", "DA_ClickDamage_T0"]
+	var root_id := "DA_ClickDamage_T0"
 	var total_cost := 0.0
 	var ranks := 0
 	for node: SkillTreeNodeData in config.nodes:
 		var upgrade := node.upgrade
-		var starts_visible := roots.has(upgrade.upgrade_id)
+		var starts_visible := upgrade.upgrade_id == root_id
+		_expect(node.prerequisites.is_empty() == starts_visible, "%s root status" % upgrade.upgrade_id)
 		_expect(UpgradeManager.is_upgrade_visible(upgrade) == starts_visible, "%s initial visibility" % upgrade.upgrade_id)
 		_expect(UpgradeManager.can_unlock_upgrade(upgrade) == starts_visible, "%s initial availability" % upgrade.upgrade_id)
 		ranks += upgrade.max_level
 		for rank in upgrade.max_level:
 			total_cost += upgrade.get_cost(rank)
-	_expect(ranks == 33 and is_equal_approx(total_cost, 13280.0), "The 33 campaign ranks must cost 13280 credits.")
+	_expect(ranks == 37 and is_equal_approx(total_cost, 14149.0), "The 37 campaign ranks must cost 14149 credits.")
 
 	_test_upgrade(config, "DA_DefenseBlasterDamage_T0", [80, 380, 1100])
 	_test_upgrade(config, "DA_TurrentRange_T0", [120, 380])

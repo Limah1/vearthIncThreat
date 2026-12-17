@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://src/assets/3d/prefabs/turrets/free_socket.tres" id="socket"]
+[ext_resource type="Script" path="res://src/prototypes/grid_combat/ship_hull.gd" id="hull"]
+
+[sub_resource type="QuadMesh" id="Socket"]
+material = ExtResource("socket")
+orientation = 1
+size = Vector2(36, 36)
+
+[node name="ShipVisual" type="Node3D"]
+
+[node name="MountSpots" type="Node3D" parent="."]
+
+[node name="MountSpot0" type="MeshInstance3D" parent="MountSpots"]
+position = Vector3(0, 4.5, 6)
+cast_shadow = 0
+mesh = SubResource("Socket")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Hull" type="MeshInstance3D" parent="Model"]
+script = ExtResource("hull")

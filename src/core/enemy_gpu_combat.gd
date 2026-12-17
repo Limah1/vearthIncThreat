@@ -206,7 +206,9 @@ func _consume_reports() -> void:
 				_credits += data.credit_value
 				total_credits += data.credit_value
 			elif reason == 2:
-				_feedback.append({"kind": "impact", "position": Vector3(bytes.decode_float(offset + 16), bytes.decode_float(offset + 20), bytes.decode_float(offset + 24))})
+				var impact_position := Vector3(bytes.decode_float(offset + 16), bytes.decode_float(offset + 20), bytes.decode_float(offset + 24))
+				_feedback.append({"kind": "impact", "position": impact_position})
+				_record_planet_impact(data.damage, impact_position)
 				_escaped += 1
 				total_escaped += 1
 			enemy_world.recycle(handle)

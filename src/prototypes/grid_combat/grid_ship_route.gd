@@ -1,159 +1,180 @@
 extends RefCounted
 
-const ROUTE_WIDTH := 3
-const ROUTE_DEPTH := 7
-const MIN_DEPTH_EXTENSION := 2 - ROUTE_DEPTH
-const SPEED_IN_CELLS := 2.0
-const TURN_SPEED := PI * 2.0
+const DIAMETER_IN_UNITS := 7
+const MIN_DIAMETER_EXTENSION := 2 - DIAMETER_IN_UNITS
+const SPEED_IN_UNITS := 2.0
+const TRACK_SEGMENTS := 96
+const SWEEP_SEGMENTS := 64
+const SHAPE_HANDLES := 4
+const SECTOR_ANGLE := TAU / 8.0
 
 var board: GridBoard
 var ship: Barrier
-var confirmed_patrol_cells: Dictionary
-var path: Array[Vector2i] = []
-var path_edges := PackedInt32Array()
+var other_routes: Dictionary
+var path: Array[Vector3] = []
 var extension: Vector3i
-var resize_directions: Array[Vector2i]
-var resize_centers: Array[Vector3]
-var leg: int = 0
-var progress: float = 0.0
-var yaw: float
-var start_yaw: float
-var leg_started: bool = false
+var shape_factors := PackedFloat32Array([1.0, 1.0, 1.0, 1.0])
+var resize_directions: Array[Vector2]
+var resize_centers: Array[Vector3] = []
+var swept: Array[GridBoard.Footprint] = []
+var orbit_center: Vector2
+var half_length: float
+var half_width: float
+var forward: Vector2
+var right: Vector2
+var turn_sign: float
+var phase := 0.0
 
-
-func _init(
-	grid: GridBoard, actor: Barrier, anchor: Vector2i, orientation: int,
-	clockwise: bool, route_extension: Vector3i = Vector3i.ZERO
-) -> void:
+func _init(grid: GridBoard, actor: Barrier, center: Vector2, angle: float,
+		clockwise: bool, route_extension: Vector3i, routes: Dictionary,
+		factors := PackedFloat32Array()) -> void:
 	board = grid
 	ship = actor
 	extension = route_extension
-	var route_yaw := float(posmod(orientation, 4)) * PI * 0.5
-	# Keep the hull centered on the near edge and extend the loop in front of it.
-	var forward := Vector2i(-roundi(sin(route_yaw)), -roundi(cos(route_yaw)))
-	var side := Vector2i(-forward.y, forward.x)
-	var near_left := anchor - side * (1 + extension.x)
-	var near_right := anchor + side * (ROUTE_WIDTH - 1 + extension.y)
-	var depth := forward * (ROUTE_DEPTH + extension.z)
-	var far_left := near_left + depth
-	var far_right := near_right + depth
-	resize_directions = [-side, side, forward]
-	resize_centers = [
-		board.cell_to_world(near_left).lerp(board.cell_to_world(far_left), 0.5),
-		board.cell_to_world(near_right).lerp(board.cell_to_world(far_right), 0.5),
-		board.cell_to_world(far_left).lerp(board.cell_to_world(far_right), 0.5),
-	]
-	var corners: Array[Vector2i] = [
-		anchor, near_left, far_left, far_right, near_right, anchor,
-	]
-	# Match the resize handles, with the fixed side split around the starting cell.
-	var corner_edges := [3, 0, 2, 1, 3]
-	path.append(anchor)
-	for index in range(corners.size() - 1):
-		var target := corners[index + 1]
-		var direction := (target - corners[index]).sign()
-		while path[-1] != target:
-			path.append(path[-1] + direction)
-			path_edges.append(corner_edges[index])
-	if not clockwise:
-		path.reverse()
-		# The opposite end of the hull is now the nose. Both directions keep the same ship center.
-		path.pop_back()
-		path.pop_front()
-		path.append(anchor)
-		path.append(path[0])
-		path_edges.reverse()
-		path_edges.append(path_edges[0])
-		path_edges.remove_at(0)
-	yaw = direction_yaw(path[1] - path[0])
+	other_routes = routes
+	turn_sign = 1.0 if clockwise else -1.0
+	forward = Vector2.UP.rotated(-angle)
+	right = Vector2.RIGHT.rotated(-angle)
+	var half_unit := board.config.cell_size * 0.5
+	half_length = maxi(2, DIAMETER_IN_UNITS + extension.z) * half_unit
+	half_width = maxi(2, DIAMETER_IN_UNITS + extension.x) * half_unit
+	var min_axis := minf(half_width, half_length)
+	var min_factor := board.config.cell_size / min_axis
+	var max_delta := 0.0
+	var min_scale := 1.0
+	var max_scale := 1.0
+	if factors.size() == SHAPE_HANDLES:
+		for index in range(SHAPE_HANDLES):
+			shape_factors[index] = maxf(min_factor, factors[index])
+			max_delta = maxf(max_delta, absf(shape_factors[index] - 1.0))
+			min_scale = minf(min_scale, shape_factors[index])
+			max_scale = maxf(max_scale, shape_factors[index])
+	orbit_center = center + forward * half_length
+	resize_directions = [forward, -right, right]
+	for offset: Vector2 in [forward * half_length, -right * half_width, right * half_width]:
+		var handle := orbit_center + offset
+		resize_centers.append(Vector3(handle.x, 0, handle.y))
+	for index in range(SHAPE_HANDLES):
+		var angle_at_handle := (index * 2 + 1) * SECTOR_ANGLE
+		resize_directions.append(_base_offset(angle_at_handle).normalized())
+		resize_centers.append(_position_at(angle_at_handle * turn_sign))
+	for index in range(TRACK_SEGMENTS):
+		path.append(_position_at(index * TAU / TRACK_SEGMENTS))
+	path.append(path[0])
+	var size := ship.barrier_config.size
+	var max_axis := maxf(half_width, half_length)
+	var samples := SWEEP_SEGMENTS if is_zero_approx(max_delta) else SWEEP_SEGMENTS * 4
+	var half_step := PI / samples
+	# The cosine interpolation gives bounds for its first and second derivatives.
+	var max_acceleration := max_axis * (max_scale + 16.0 * max_delta)
+	var speed_change := max_acceleration * half_step
+	var drift := speed_change * half_step * 0.5
+	for index in range(samples):
+		var sample := index * TAU / samples
+		var speed := _tangent_at(sample).length()
+		var min_speed := maxf(min_axis * min_scale, speed - speed_change)
+		# Bound the tangent's rotation locally. At the sample, travel is along the hull's length.
+		var turn := half_step * half_width * half_length / (min_speed * min_speed)
+		if not is_zero_approx(max_delta):
+			turn = minf(PI, half_step * max_acceleration / min_speed)
+		var corner_shift := size.length() * 0.5 * turn
+		var padding := Vector2(drift, drift + speed * half_step) + Vector2.ONE * corner_shift
+		var point := _position_at(sample)
+		swept.append(GridBoard.Footprint.new(Vector2(point.x, point.z),
+			size + padding * 2.0, _yaw_at(sample)))
 
+func _position_at(angle: float) -> Vector3:
+	var point := orbit_center + _base_offset(angle * turn_sign) * _shape_at(angle * turn_sign).x
+	return Vector3(point.x, 0, point.y)
+
+func _base_offset(angle: float) -> Vector2:
+	return -forward * (cos(angle) * half_length) - right * (sin(angle) * half_width)
+
+func _shape_at(angle: float) -> Vector2:
+	var sector := fposmod(angle / SECTOR_ANGLE, 8.0)
+	var index := mini(floori(sector), 7)
+	var t := sector - index
+	var start_scale := shape_factors[index >> 1] if index % 2 == 1 else 1.0
+	var end_scale := shape_factors[index >> 1] if index % 2 == 0 else 1.0
+	return Vector2(lerpf(start_scale, end_scale, (1.0 - cos(PI * t)) * 0.5),
+		(end_scale - start_scale) * 2.0 * sin(PI * t))
+
+func _tangent_at(angle: float) -> Vector2:
+	var parameter := angle * turn_sign
+	var shape := _shape_at(parameter)
+	var tangent := forward * (sin(parameter) * half_length) - right * (cos(parameter) * half_width)
+	return (tangent * shape.x + _base_offset(parameter) * shape.y) * turn_sign
+
+func _yaw_at(angle: float) -> float:
+	var tangent := _tangent_at(angle)
+	return atan2(-tangent.x, -tangent.y)
+
+func conflict() -> String:
+	for owner in other_routes:
+		if owner == ship:
+			continue
+		for area in swept:
+			for other in other_routes[owner]:
+				if area.overlaps(other):
+					return "Conflito com outra patrulha."
+	return ""
+
+func block_reason() -> String:
+	for area in swept:
+		var reason := board.block_reason(area, ship)
+		if not reason.is_empty():
+			return reason
+	return conflict()
 
 func is_clear() -> bool:
-	return first_blocked_cell() == null
+	return block_reason().is_empty()
 
-
-func first_blocked_cell() -> Variant:
-	for cell in path:
-		if not _is_path_cell_available(cell):
-			return cell
-	return null
-
-
-func first_patrol_conflict() -> Variant:
-	for cell in path:
-		if _has_other_patrol(cell):
-			return cell
-	return null
-
-
-func _has_other_patrol(cell: Vector2i) -> bool:
-	var owner: Barrier = confirmed_patrol_cells.get(cell)
-	return is_instance_valid(owner) and owner != ship
-
-
-func _is_path_cell_available(cell: Vector2i) -> bool:
-	return board.is_cell_available(cell, ship) and not _has_other_patrol(cell)
-
-
-func blocked_edges() -> Dictionary:
-	var blockers := {}
-	for index in range(path_edges.size()):
-		var edge := path_edges[index]
-		if blockers.has(edge):
+func blocking_footprints() -> Array[GridBoard.Footprint]:
+	var blockers: Array[GridBoard.Footprint] = []
+	for owner in board.footprints:
+		if owner == ship:
 			continue
-		for cell in [path[index], path[index + 1]]:
-			if not _is_path_cell_available(cell):
-				blockers[edge] = cell
-				break
+		var footprint: GridBoard.Footprint = board.footprints[owner]
+		if _overlaps_route(footprint):
+			blockers.append(footprint)
+		elif other_routes.has(owner):
+			for area in other_routes[owner]:
+				if _overlaps_route(area):
+					blockers.append(footprint)
+					break
+	for zone in board.reserved:
+		if _overlaps_route(zone):
+			blockers.append(zone)
 	return blockers
 
+func _overlaps_route(footprint: GridBoard.Footprint) -> bool:
+	for area in swept:
+		if area.overlaps(footprint):
+			return true
+	return false
 
-func resize_blocker(edge: int, previous_cells: Array[Vector2i]) -> Variant:
-	var blocker: Variant = blocked_edges().get(edge)
-	if blocker != null:
-		return blocker
-	for cell in path:
-		if not _is_path_cell_available(cell) and not previous_cells.has(cell):
-			return cell
-	return null
-
-
-static func direction_yaw(direction: Vector2i) -> float:
-	# The authored hull faces local -Z. The anchor is its front cell.
-	return atan2(float(-direction.x), float(-direction.y))
+func lap_duration() -> float:
+	var length := 0.0
+	for index in range(1, path.size()):
+		length += path[index - 1].distance_to(path[index])
+	return length / (SPEED_IN_UNITS * board.config.cell_size)
 
 
-func pose(anchor_world: Vector3, yaw: float) -> Vector3:
-	return anchor_world + Vector3(sin(yaw), 0.0, cos(yaw)) * board.config.cell_size * 0.5
+func advance_phase(delta: float) -> void:
+	var speed := SPEED_IN_UNITS * board.config.cell_size
+	var midpoint := phase + speed * delta * 0.5 / _tangent_at(phase).length()
+	phase = fposmod(phase + speed * delta / _tangent_at(midpoint).length(), TAU)
+
+
+func current_position() -> Vector3:
+	return _position_at(phase)
+
+
+func current_yaw() -> float:
+	return _yaw_at(phase)
 
 
 func advance(delta: float) -> bool:
-	if path.size() < 2:
-		return false
-	var origin := path[leg]
-	var target := path[leg + 1]
-	var next_yaw := direction_yaw(target - origin)
-	if not leg_started:
-		if not board.occupy_cells([target, origin], ship):
-			return false
-		progress = 0.0
-		start_yaw = yaw
-		leg_started = true
-	var turn_time := absf(angle_difference(start_yaw, next_yaw)) / TURN_SPEED
-	var travel_time := 1.0 / SPEED_IN_CELLS
-	progress = minf(progress + delta, turn_time + travel_time)
-	var position_on_grid := board.cell_to_world(origin)
-	if progress < turn_time:
-		yaw = lerp_angle(start_yaw, next_yaw, progress / turn_time)
-	else:
-		yaw = next_yaw
-		var fraction := (progress - turn_time) / travel_time
-		position_on_grid = position_on_grid.lerp(board.cell_to_world(target), fraction)
-	ship.set_deployment_world_transform(pose(position_on_grid, yaw), yaw)
-	if progress < turn_time + travel_time:
-		return true
-	leg += 1
-	leg_started = false
-	if leg == path.size() - 1:
-		leg = 0
+	advance_phase(delta)
+	ship.set_deployment_world_transform(current_position(), current_yaw())
 	return true

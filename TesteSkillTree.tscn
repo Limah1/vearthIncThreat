@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/manual_scene.gd" id="1_setup"]
+[ext_resource type="PackedScene" path="res://src/ui/skill_tree_test.tscn" id="2_tree"]
+
+[node name="TesteSkillTree" type="Node"]
+script = ExtResource("1_setup")
+
+[node name="SkillTreeTest" parent="." instance=ExtResource("2_tree")]
+
+[editable path="SkillTreeTest"]
+[editable path="SkillTreeTest/SkillTree"]

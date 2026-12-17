@@ -1,4 +1,4 @@
-[gd_resource type="QuadMesh" format=3]
+[gd_resource type="QuadMesh" format=3 uid="uid://baetiwvjwm15n"]
 
 [sub_resource type="Shader" id="Flash"]
 code = "shader_type spatial;
@@ -17,10 +17,9 @@ void fragment() {
 "
 
 [sub_resource type="ShaderMaterial" id="Glow"]
-shader = SubResource("Flash")
 render_priority = 3
+shader = SubResource("Flash")
 
 [resource]
 material = SubResource("Glow")
 orientation = 1
-size = Vector2(1, 1)

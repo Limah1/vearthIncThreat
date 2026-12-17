@@ -1,6 +1,6 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://d2p5x4v5ftxw"]
 
-[ext_resource type="Texture2D" path="res://src/assets/3d/orbita/orbital_palette.svg" id="palette"]
+[ext_resource type="Texture2D" uid="uid://53rkfpkegupc" path="res://src/assets/3d/orbita/orbital_palette.svg" id="palette"]
 
 [sub_resource type="Shader" id="MineLights"]
 code = "shader_type spatial;
@@ -20,5 +20,6 @@ void fragment() {
 "
 
 [resource]
+render_priority = 0
 shader = SubResource("MineLights")
 shader_parameter/palette = ExtResource("palette")

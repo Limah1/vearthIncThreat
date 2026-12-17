@@ -89,10 +89,10 @@ func _start(total: int) -> void:
 	await get_tree().process_frame
 	controller = level.get_node("GridCombatController")
 	spawner = level.get_node("Spawner")
-	for cell in [Vector2i(1, 1), Vector2i(8, 1), Vector2i(1, 4), Vector2i(8, 4)]:
+	for cell in [Vector2(-180, -240), Vector2(180, -240), Vector2(-180, 240), Vector2(180, 240)]:
 		controller.begin_ally_ship_placement()
 		controller._commit_preview(cell)
-	for cell in [Vector2i(4, 0), Vector2i(5, 5), Vector2i(0, 3)]:
+	for cell in [Vector2(-310, 0), Vector2(310, 0), Vector2(140, 0)]:
 		controller.begin_defense_block_placement()
 		controller._commit_preview(cell)
 	var types := ["defense_blaster", "defense_blaster", "defense_blaster", "defense_blaster", "laser_turret", "laser_turret", "turret_miner", "turret_miner"]

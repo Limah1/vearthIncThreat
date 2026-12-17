@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/manual_scene.gd" id="1_setup"]
+[ext_resource type="PackedScene" path="res://src/prototypes/grid_combat/GridCombatPrototype.tscn" id="2_grid"]
+[ext_resource type="Resource" path="res://src/resources/levels/FirstLevelConfig.tres" id="3_level"]
+
+[node name="TesteGrid" type="Node"]
+script = ExtResource("1_setup")
+grid_level = ExtResource("3_level")
+
+[node name="GridCombatPrototype" parent="." instance=ExtResource("2_grid")]
+
+[editable path="GridCombatPrototype"]
+[editable path="GridCombatPrototype/CanvasLayer/PreparationFooter"]

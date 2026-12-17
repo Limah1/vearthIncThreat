@@ -25,7 +25,7 @@ func _run() -> void:
 	var controller := level.get_node("GridCombatController") as GridCombatController
 	var spawner := level.get_node("Spawner") as Spawner
 	controller.begin_ally_ship_placement()
-	controller._commit_preview(Vector2i(2, 2))
+	controller._commit_preview(Vector2(190, -170))
 	controller.start_button.pressed.emit()
 	await get_tree().process_frame
 	_expect(GameManager.current_state == GameManager.GameState.PLAYING, "Production preparation must start mass gameplay.")

@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("2_jeq0o")
 upgrade_id = "DA_ClickDamage_T0"
-upgrade_name = "Ring Damage"
-description = "Adds 1 damage per rank to manual and automatic ring hits."
+upgrade_name = "Cursor Damage"
+description = "Adds 1 damage per rank to manual and automatic cursor hits."
 icon = ExtResource("1_t4hik")
 category = "RingDamage"
 base_cost = 90.0

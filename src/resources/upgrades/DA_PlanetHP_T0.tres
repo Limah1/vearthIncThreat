@@ -14,4 +14,3 @@ base_cost = 70.0
 max_level = 3
 rank_costs = PackedFloat32Array(70, 180, 400)
 value_increment = 15.0
-default_unlocked = true

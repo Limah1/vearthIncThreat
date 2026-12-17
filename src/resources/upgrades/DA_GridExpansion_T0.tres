@@ -6,11 +6,11 @@
 [resource]
 script = ExtResource("2_script")
 upgrade_id = "DA_GridExpansion_T0"
-upgrade_name = "Grid Expansion"
-description = "From level 6, expand the defense grid by 10% to 12 × 12 cells. The camera pulls back for a wider view."
+upgrade_name = "Deployment Area"
+description = "From mission 6 onward, increases the placement area for barriers and ships by 20%."
 icon = ExtResource("1_icon")
 category = "GridExpansion"
 base_cost = 850.0
 max_level = 1
-value_increment = 0.1
+value_increment = 0.2
 is_percentage = true

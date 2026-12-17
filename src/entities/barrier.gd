@@ -20,6 +20,7 @@ const WRECK_COLOR := Color(0.34, 0.34, 0.34)
 @export var barrier_config: BarrierConfig
 @export var visual_reference_size := Vector2(90, 190)
 @export var hull_tint := Color.WHITE
+@export var hull_paint: StandardMaterial3D = HULL_PAINT
 @export var turret_visual_scale: float = 1.0
 @export var visual_3d_scene: PackedScene
 @export var turret_scene: PackedScene
@@ -34,6 +35,9 @@ var previewing: bool = false
 var world_plane_y: float = PLAYFIELD_Y
 var world_yaw: float = 0.0
 var visual_3d: Node3D = null
+var _install_tween: Tween
+var _install_model: Node3D
+var _install_base_scale := Vector3.ONE
 var turrets: Array[Node3D] = []
 var mount_spot_visuals: Array[MeshInstance3D] = []
 @export var mount_slot_offsets: Array[Vector2] = [Vector2(-12.0, 0.0), Vector2(12.0, 0.0)]
@@ -172,9 +176,34 @@ func set_placed(value: bool) -> void:
 	_sync_placement_state()
 
 func set_preview(value: bool) -> void:
+	if value:
+		_stop_install_feedback()
 	previewing = value
 	_sync_placement_state()
 	_apply_preview_visual()
+
+func play_install_feedback() -> void:
+	_stop_install_feedback()
+	if not is_instance_valid(visual_3d):
+		return
+	_install_model = visual_3d.get_node_or_null("Model") as Node3D
+	if not is_instance_valid(_install_model):
+		return
+	_install_base_scale = _install_model.scale
+	_install_model.scale = _install_base_scale * 0.94
+	_install_tween = create_tween().set_trans(Tween.TRANS_SINE)
+	_install_tween.tween_property(_install_model, "scale", _install_base_scale * 1.05, 0.07)
+	_install_tween.tween_property(_install_model, "scale", _install_base_scale, 0.11)
+	_install_tween.finished.connect(func() -> void: _install_model = null)
+
+
+func _stop_install_feedback() -> void:
+	if _install_tween and _install_tween.is_running():
+		_install_tween.kill()
+	if is_instance_valid(_install_model):
+		_install_model.scale = _install_base_scale
+	_install_model = null
+
 
 func _sync_placement_state() -> void:
 	active = unlocked and placed and not previewing and hp > 0.0
@@ -197,19 +226,19 @@ func _apply_preview_visual() -> void:
 	var model := visual_3d.get_node_or_null("Model")
 	if not model:
 		return
-	var overlay: StandardMaterial3D = HULL_PAINT
+	var overlay: StandardMaterial3D = hull_paint
 	if previewing:
-		overlay = HULL_PAINT.duplicate() as StandardMaterial3D
+		overlay = hull_paint.duplicate() as StandardMaterial3D
 		overlay.albedo_color = Color(0.65, 0.9, 1.0, 0.65)
 		overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	elif hp <= 0.0:
 		overlay = StandardMaterial3D.new()
 		overlay.albedo_color = WRECK_COLOR
 	elif hp <= max_hp * 0.5:
-		overlay = HULL_PAINT.duplicate() as StandardMaterial3D
+		overlay = hull_paint.duplicate() as StandardMaterial3D
 		overlay.albedo_color = Color(0.76, 0.55, 0.47)
 	elif hull_tint != Color.WHITE:
-		overlay = HULL_PAINT.duplicate() as StandardMaterial3D
+		overlay = hull_paint.duplicate() as StandardMaterial3D
 		overlay.albedo_color = hull_tint
 	for part in model.find_children("*", "MeshInstance3D", true, false):
 		(part as MeshInstance3D).material_override = overlay

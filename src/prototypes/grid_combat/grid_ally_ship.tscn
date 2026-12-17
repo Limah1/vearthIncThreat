@@ -1,8 +1,10 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" path="res://src/entities/barrier.tscn" id="1_base_ship"]
 [ext_resource type="Resource" path="res://src/prototypes/grid_combat/resources/GridAllyShipConfig.tres" id="2_config"]
+[ext_resource type="Script" path="res://src/prototypes/grid_combat/grid_ally_ship.gd" id="3_ship"]
 
 [node name="GridAllyShip" instance=ExtResource("1_base_ship")]
+script = ExtResource("3_ship")
 barrier_config = ExtResource("2_config")
 turret_visual_scale = 1.2

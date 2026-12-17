@@ -79,7 +79,6 @@ alignment = 1
 custom_minimum_size = Vector2(150, 48)
 layout_mode = 2
 text = "RESET"
-icon = ExtResource("art_reset")
 
 [node name="StartButton" type="Button" parent="Panel/Margin/VBox/Controls"]
 custom_minimum_size = Vector2(180, 48)
@@ -87,3 +86,20 @@ layout_mode = 2
 text = "START WAVE"
 theme_type_variation = &"Primary"
 icon = ExtResource("art_play")
+
+[node name="DrawerToggleButton" type="Button" parent="."]
+custom_minimum_size = Vector2(44, 30)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -22.0
+offset_top = -194.0
+offset_right = 22.0
+offset_bottom = -164.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "⌄"
+tooltip_text = "Recolher gaveta de preparação"

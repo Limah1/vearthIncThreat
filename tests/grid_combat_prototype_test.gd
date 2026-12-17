@@ -24,14 +24,14 @@ func _ready() -> void:
 	var first_level_config := first_level_resource as LevelConfig
 	_expect(first_level_config.grid_combat_enabled, "Level 1 must enable production grid combat.")
 	_expect(first_level_config.level_scene == FirstLevelScene, "Level 1 must load its own grid-combat scene.")
-	_expect(first_level_config.starting_ally_ships == 0, "Level 1 must start without Ally Ships.")
+	_expect(first_level_config.starting_ally_ships == 2, "Level 1 must start with two Ally Ships.")
 	var second_level_resource: Resource = load("res://src/resources/levels/SecondtLevelConfig.tres")
 	_expect(second_level_resource is LevelConfig, "Level 2 must use a valid LevelConfig.")
 	if second_level_resource is LevelConfig:
 		var second_level_config := second_level_resource as LevelConfig
 		_expect(second_level_config.grid_combat_enabled, "Level 2 must enable production grid combat.")
 		_expect(second_level_config.level_scene == SecondLevelScene, "Level 2 must load its own grid-combat scene.")
-		_expect(second_level_config.starting_ally_ships == 0, "Level 2 must start without Ally Ships.")
+		_expect(second_level_config.starting_ally_ships == 2, "Level 2 must start with two Ally Ships.")
 	GameManager.selected_level_config = first_level_config
 	GameManager.selected_level_config_path = first_level_config.resource_path
 	GameManager.current_zone = first_level_config.level_number
@@ -54,21 +54,25 @@ func _ready() -> void:
 	_expect(not damage_cursor.mouse_circle_visual.visible, "Preparation must use the normal mouse cursor without the damage circle.")
 	_expect(damage_cursor.preparation_cursor_active, "Preparation must use the white triangular placement cursor.")
 	_expect(not prototype_scene_root.get_node("CanvasLayer/PreparationFooter").visible, "The production preparation footer must stay hidden in the grid prototype.")
-	_expect(prototype.get_ships_remaining() == 0, "Campaign preparation must start without Ally Ships.")
+	_expect(prototype.get_ships_remaining() == 2, "Campaign preparation must start with two Ally Ships.")
 	_expect(prototype.get_defense_blocks_remaining() == 4, "Level 1 must begin with four Barriers.")
 	_expect(not is_instance_valid(prototype.preview_actor), "The player must select which object to place first.")
-	_expect(not prototype.ally_ship_button.visible, "Preparation must hide Ally Ships with no starting stock.")
+	_expect(prototype.ally_ship_button.visible, "Preparation must show the starting Ally Ships.")
 	_expect(prototype.defense_block_button.visible and prototype.defense_turret_button.visible,
 		"Preparation must show the starting Barriers and Defense Blasters.")
 	_expect(not prototype.laser_turret_button.visible and not prototype.turret_miner_button.visible,
 		"Preparation must hide locked turrets.")
 	_expect(not prototype.start_button.disabled, "Start Wave must be available without Ally Ships.")
-	_expect(prototype.board.config.columns == 11 and prototype.board.config.rows == 11,
-		"The initial grid must be 11 by 11.")
-	var planet_cell := prototype.board.world_to_cell(Vector3.ZERO)
-	_expect(prototype.board.cell_to_world(planet_cell).is_zero_approx(), "The planet must sit at the center of its cell.")
-	_expect(prototype.board.config.blocked_cells.size() == 1 and not prototype.board.is_cell_available(planet_cell),
-		"Only the planet cell must reject placement.")
+	var unit := prototype.board.config.cell_size
+	_expect(is_equal_approx(prototype.board.radius, 5.5 * unit), "Initial area diameter must be 11 units.")
+	prototype.begin_defense_block_placement()
+	_expect(not prototype._placement_reason(prototype._preview_area(Vector2.ZERO)).is_empty(),
+		"The central planet must reject placement.")
+	prototype.rotate_selected_left()
+	_expect(is_equal_approx(prototype._target_yaw(), deg_to_rad(10.0)), "A single tap must turn ten degrees.")
+	_expect(not prototype._placement_reason(prototype._preview_area(Vector2.DOWN * 4.5 * unit)).is_empty(),
+		"The entire rotated hull must stay inside the circle.")
+	prototype._cancel_preview()
 	var spawner := prototype_scene_root.get_node("Spawner") as Spawner
 	_expect(spawner.start_blocked, "The prototype spawner must be explicitly blocked during preparation.")
 	spawner.start_level(GameManager.get_selected_level_config())
@@ -78,17 +82,17 @@ func _ready() -> void:
 	# Give the fixture ships to exercise mounting and patrols with the campaign board.
 	prototype.starting_ally_ships = 4
 	prototype.reset_prototype()
-	var ship := prototype._restore_actor_entry({"type": "ally_ship", "anchor": {"x": 2, "y": 2}}) as Barrier
+	var ship := prototype._restore_actor_entry({"type": "ally_ship", "anchor": {"x": 2, "y": 2}}, Vector2i(11, 11)) as Barrier
 	_expect(is_instance_valid(ship), "Ally Ships must be placeable when the level supplies them.")
 
 	prototype.defense_block_button.pressed.emit()
 	var barrier_click := InputEventMouseButton.new()
 	barrier_click.button_index = MOUSE_BUTTON_LEFT
 	barrier_click.pressed = true
-	barrier_click.position = prototype.camera.unproject_position(prototype.board.cell_to_world(Vector2i(1, 3)))
+	barrier_click.position = prototype.camera.unproject_position(Vector3(-2.75 * unit, 0, 0.45 * unit))
 	prototype._input(barrier_click)
 	await get_tree().process_frame
-	_expect(prototype.get_placed_defense_block_count() == 1, "A three-cell Barrier must consume a single placement.")
+	_expect(prototype.get_placed_defense_block_count() == 1, "A full Barrier must consume a single placement.")
 	_expect(prototype.get_defense_blocks_remaining() == 3, "Placing a Barrier must consume one inventory unit.")
 	var defense_block: GridDefenseBlock = null
 	for actor in prototype.placed_actors:
@@ -102,22 +106,25 @@ func _ready() -> void:
 			GameManager.get_barrier_collision(defense_block.get_world_position(), 0.0) == defense_block,
 			"Production asteroid collision queries must find the brown Barrier."
 		)
-		for row in range(2, 5):
-			_expect(prototype.board.occupied_cells.get(Vector2i(1, row)) == defense_block, "All three cells must belong to the Barrier.")
+		for offset in [-1, 0, 1]:
+			_expect(prototype.board.pick(defense_block.global_position + Vector2.DOWN * unit * offset) == defense_block,
+				"The entire hull must be selectable.")
+		prototype.begin_defense_block_placement()
+		var next := defense_block.get_world_position() + Vector3.BACK * 2.8 * unit
+		var snapped := prototype._placement_anchor(next)
+		_expect(prototype._snapped and snapped.y > next.z, "Nearby tips should connect without overlapping.")
+		prototype._cancel_preview()
 		var preparation := prototype.standard_preparation_controller
-		_expect(preparation.is_defense_blaster_unlocked() and preparation.get_available_turrets() == 4, "Four Defense Blasters must be ready without an upgrade.")
-		var end_cell := prototype.board.cell_to_world(Vector2i(1, 4))
+		_expect(preparation.is_defense_blaster_unlocked() and preparation.get_available_turrets() == 2, "Two Defense Blasters must be ready without an upgrade.")
+		var end_cell := defense_block.get_world_position() + Vector3.BACK * unit
 		_expect(defense_block.get_available_mount_world_position_near(Vector2(end_cell.x, end_cell.z)) == null, "End cells must reject turrets.")
-		_click_blaster_mount(prototype, defense_block, Vector3.ZERO)
-		_expect(defense_block.turrets.size() == 1, "A Barrier center mount must accept a Defense Blaster anywhere on the board.")
-	if is_instance_valid(defense_block) and defense_block.turrets.size() == 1:
-		_expect(defense_block.get_available_mount_world_position_near(defense_block.global_position) == null, "The occupied center must reject a second turret.")
+		_expect(not defense_block.has_available_mount() and defense_block.mount_spot_visuals.is_empty(), "Barrier must have no socket.")
+		_expect(defense_block.add_turret_at(defense_block.global_position) == null, "Barrier must reject turrets.")
 		defense_block.receive_damage(200.0, DamageSystemScript.Team.ENEMY)
-		var turret := defense_block.turrets[0] as DefenseBlaster
-		_expect(not defense_block.active and defense_block.visual_3d.visible and not turret.active and turret.visible, "Destroyed defenses and their turrets must stay visible and disabled.")
-		_expect(not prototype.board.is_cell_available(Vector2i(1, 3)), "A wreck must retain its grid cells.")
+		_expect(not defense_block.active and defense_block.visual_3d.visible, "Destroyed barriers must stay visible and disabled.")
+		_expect(prototype.board.pick(defense_block.global_position) == defense_block, "A wreck must retain its footprint.")
 		defense_block.restore_defense()
-		_expect(defense_block.hp == defense_block.max_hp and turret.active, "Restoring a wreck must reactivate its turret.")
+		_expect(defense_block.hp == defense_block.max_hp, "Restoring a wreck must restore full HP.")
 
 	if is_instance_valid(ship):
 		_click_blaster_mount(prototype, ship, Vector3(15.0, 0.0, 0.0))
@@ -135,6 +142,15 @@ func _ready() -> void:
 			_expect(not prototype.ship_actions.visible, "A turret click must leave the ship controls closed.")
 			preparation.commit_pending_layout_changes()
 
+	prototype.reset_prototype()
+	var small := prototype._restore_actor_entry({"type": "ship", "center_units": {"x": 2, "y": 0}}, Vector2i(11, 11)) as Barrier
+	await get_tree().process_frame
+	_expect(is_instance_valid(small), "Ship must restore as a distinct type.")
+	if is_instance_valid(small):
+		_expect(small.mount_spot_visuals.size() == 1, "Ship must have one visible socket.")
+		_click_blaster_mount(prototype, small, Vector3.ZERO)
+		_expect(small.turrets.size() == 1 and not small.has_available_mount(), "Ship must accept only one turret.")
+		prototype.standard_preparation_controller.commit_pending_layout_changes()
 	prototype.reset_prototype()
 	_test_ship_route_drag(prototype)
 	prototype.reset_prototype()
@@ -188,8 +204,10 @@ func _ready() -> void:
 
 
 func _test_ship_route_drag(prototype: GridCombatController) -> void:
-	var anchor := Vector2i(4, 9)
+	var unit := prototype.board.config.cell_size
+	var anchor := Vector2(0, 3.5) * unit
 	prototype.begin_ally_ship_placement()
+	prototype.preview_orientation = 27
 	prototype._commit_preview(anchor)
 	var ship := prototype.selected_ship
 	_expect(is_instance_valid(ship), "A placed ship must open its route editor.")
@@ -198,79 +216,105 @@ func _test_ship_route_drag(prototype: GridCombatController) -> void:
 	_expect(prototype._selected_ship_mode() == GridCombatController.ShipMovement.STATIONARY,
 		"A new ship must show its stationary status.")
 	var original_center := ship.get_world_position()
-	var original_path_length := prototype.route_preview.path.size()
-	_drag_route_side(prototype, 2, -2)
-	_expect(prototype.route_preview.extension.z == -2, "The far side must fit a shorter route on the board.")
-	_drag_route_side(prototype, 0, 1)
-	_drag_route_side(prototype, 2, 1)
-	_expect(prototype.route_preview.extension == Vector3i(1, 0, -1),
-		"Dragging two sides must extend the route on both axes.")
-	_expect(prototype.route_preview.path.size() == original_path_length,
-		"Adding a cell to one axis and removing one from the other must keep the patrol length.")
-	_expect(ship.get_world_position().is_equal_approx(original_center),
-		"Resizing the route must keep the ship in place.")
-	_drag_route_side(prototype, 2, 10)
-	_expect(prototype.route_preview.extension == Vector3i(1, 0, -1),
-		"A drag outside the grid must restore the last saved route.")
+	_expect(prototype.route_preview == null, "A stationary ship must not show a hypothetical patrol.")
 	prototype._open_move_panel()
 	prototype._preview_ship_movement(GridCombatController.ShipMovement.COUNTERCLOCKWISE)
+	var original_half_length := prototype.route_preview.half_length
+	_expect(Vector2.UP.rotated(-ship.world_yaw).is_equal_approx(Vector2.RIGHT),
+		"Choosing the right departure must turn the ship immediately.")
+	prototype._preview_ship_movement(GridCombatController.ShipMovement.CLOCKWISE)
+	_expect(Vector2.UP.rotated(-ship.world_yaw).is_equal_approx(Vector2.LEFT),
+		"Choosing the left departure must turn the ship immediately.")
+	_drag_route_side(prototype, 0, -2)
+	_expect(prototype.route_preview.extension.z == -2, "A shorter patrol should fit.")
+	_drag_route_side(prototype, 0, 1)
+	_expect(is_equal_approx(prototype.route_preview.half_length, original_half_length - unit * 0.5),
+		"Dragging the front handle must adjust the length.")
+	_drag_route_side(prototype, 1, -1)
+	_expect(prototype.route_preview.extension == Vector3i(-2, 0, -1),
+		"Dragging a side handle must change the width independently.")
+	_drag_route_side(prototype, 3, 1)
+	_expect(prototype.route_preview.shape_factors[0] > 1.0
+		and is_equal_approx(prototype.route_preview.shape_factors[1], 1.0),
+		"A diagonal handle must deform just its sector.")
+	_expect(not prototype.ship_route_shapes.has(ship), "Dragging must not save the draft.")
+	prototype.draft_route_factors = PackedFloat32Array([1.0, 1.0, 1.0, 1.0])
+	prototype._show_selected_route()
+	_expect(ship.get_world_position().is_equal_approx(original_center), "Resizing must keep the ship in place.")
+	_drag_route_side(prototype, 0, 10)
+	_expect(prototype.route_preview.extension.z > 0 and not prototype.route_preview.is_clear(),
+		"Keep a blocked draft visible after releasing the handle.")
+	prototype._preview_ship_movement(GridCombatController.ShipMovement.CLOCKWISE)
+	prototype._confirm_ship_movement()
+	_expect(prototype.patrol_modes.visible and not prototype.confirmed_tracks.has(ship),
+		"Reject a blocked draft only on confirmation and leave it open for editing.")
+	prototype.draft_route_extension = Vector3i(-2, 0, -1)
+	prototype._show_selected_route()
 	prototype._confirm_ship_movement()
 	var confirmed_track := prototype.confirmed_tracks.get(ship) as MeshInstance3D
 	_expect(is_instance_valid(confirmed_track) and confirmed_track.visible,
 		"A confirmed patrol must appear on the grid after leaving the editor.")
 	prototype._select_move_ship(ship)
+	_expect(is_instance_valid(confirmed_track) and confirmed_track.visible,
+		"A confirmed path must stay visible when selecting its ship.")
+	prototype._open_move_panel()
 	_expect(is_instance_valid(confirmed_track) and not confirmed_track.visible,
 		"The selected route preview must replace the confirmed path while editing.")
-	_expect(prototype._selected_ship_mode() == GridCombatController.ShipMovement.COUNTERCLOCKWISE,
+	_expect(prototype._selected_ship_mode() == GridCombatController.ShipMovement.CLOCKWISE,
 		"Reselecting a ship must show its confirmed direction.")
-	_expect(prototype.route_preview.path[1] - prototype.route_preview.path[0] == Vector2i.RIGHT,
-		"The selected preview must follow the counterclockwise patrol.")
+	var to_orbit := prototype.route_preview.orbit_center - ship.global_position
+	_expect(to_orbit.normalized().is_equal_approx(Vector2.UP),
+		"Turning the hull for departure must leave the route in front of the placement heading.")
+	_expect(Vector2.UP.rotated(-ship.world_yaw).is_equal_approx(Vector2.LEFT),
+		"The confirmed ship must face its patrol tangent before combat starts.")
 	prototype._start_ship_routes()
 	var active_route = prototype.active_ship_routes.get(ship)
-	_expect(active_route != null and active_route.extension == Vector3i(1, 0, -1),
+	_expect(active_route != null and active_route.extension == Vector3i(-2, 0, -1),
 		"Combat patrol must use the resized route.")
 
 
 func _test_patrol_at_grid_edge(prototype: GridCombatController) -> void:
+	var unit := prototype.board.config.cell_size
+	var angle := deg_to_rad(20.0)
+	var anchor := Vector2(0, 3.5).rotated(-angle) * unit
 	prototype.begin_ally_ship_placement()
-	prototype._commit_preview(Vector2i(5, 9))
-	prototype.begin_ally_ship_placement()
-	prototype.preview_orientation = 1
-	var anchor := Vector2i(8, 6)
+	prototype.preview_orientation = 29
 	prototype._commit_preview(anchor)
 	var ship := prototype.selected_ship
-	var extension := Vector3i(0, 0, 1)
-	for mode: int in [GridCombatController.ShipMovement.CLOCKWISE, GridCombatController.ShipMovement.COUNTERCLOCKWISE]:
-		var route := prototype._make_ship_route(ship, mode, anchor, true, extension)
-		var blocked: Variant = route.first_blocked_cell()
-		_expect(blocked == null, "The pictured patrol along column 1 must be clear, got %s." % str(blocked))
-		for step in range(route.path.size() - 1):
-			if not route.advance(1.0):
-				_expect(false, "The pictured patrol must complete a lap. Stopped at %s." % route.path[route.leg])
-				break
-		_expect(route.leg == 0, "A complete lap must return to its first leg.")
-	var clockwise := GridCombatController.ShipMovement.CLOCKWISE
-	var outside := prototype._make_ship_route(ship, clockwise, anchor, true, Vector3i(0, 0, 2))
-	var planet := prototype._make_ship_route(ship, clockwise, anchor + Vector2i.DOWN, true, extension)
-	_expect(outside.first_blocked_cell() == Vector2i(-1, 7), "A route crossing the grid edge must be blocked.")
-	_expect(planet.first_blocked_cell() == prototype.board.world_to_cell(Vector3.ZERO), "A route crossing the planet must be blocked.")
+	var mode := GridCombatController.ShipMovement.CLOCKWISE
+	var route := prototype._make_ship_route(ship, mode, anchor, true)
+	_expect(route.is_clear(), "An angled patrol inside the circle must be clear.")
+	_expect(route.path[0] == route.path[-1], "The patrol preview must be closed.")
+	var quarter_lap := TAU * route.half_length / (8.0 * unit)
+	var reversed := prototype._make_ship_route(ship, GridCombatController.ShipMovement.COUNTERCLOCKWISE,
+		anchor, true)
+	route.advance(quarter_lap)
+	var first_quarter := ship.global_position
+	reversed.advance(quarter_lap)
+	_expect((first_quarter + ship.global_position).distance_to(route.orbit_center * 2.0) < 0.01,
+		"Clockwise and counterclockwise patrols must travel opposite ways around the same circle.")
+	_expect(is_equal_approx(ship.global_position.distance_to(route.orbit_center), route.half_length),
+		"Ships must move on the circle itself.")
+	route.advance(quarter_lap * 3.0)
+	_expect(ship.global_position.distance_to(anchor) < 0.01,
+		"A complete lap must return to the ship's anchor.")
+	var outside := prototype._make_ship_route(ship, mode, anchor, true, Vector3i(0, 0, 2))
+	_expect(outside.block_reason() == "Fora da área circular.",
+		"The circular boundary must block the extended patrol even if the anchor fits.")
+	var planet_anchor := Vector2(0, 2.7).rotated(-angle) * unit
+	var planet := prototype._make_ship_route(ship, mode, planet_anchor, true, Vector3i(-4, 0, -4))
+	_expect(planet.block_reason() == "Área reservada ao planeta.", "The planet must block a crossing patrol.")
 	prototype.begin_defense_block_placement()
-	prototype._commit_preview(Vector2i(2, 4))
-	var wall := prototype._make_ship_route(ship, clockwise, anchor, true, extension)
-	_expect(wall.first_blocked_cell() == Vector2i(2, 4), "A route crossing another structure must be blocked.")
-	_expect(wall.blocked_edges() == {1: Vector2i(2, 4)}, "Only the edge crossing the structure must be marked.")
-	var resized := prototype._make_ship_route(ship, clockwise, anchor, true, Vector3i(1, 0, 1))
-	_expect(resized.resize_blocker(0, wall.path) == null,
-		"Resizing a clear edge must work while the opposite edge remains blocked.")
-	_expect(resized.resize_blocker(1, wall.path) == Vector2i(2, 4),
-		"The blocked edge must still reject confirmation.")
+	prototype._commit_preview(-anchor)
+	_expect(not route.is_clear(), "A new barrier must block a crossing patrol.")
 
 
 func _test_conflicting_patrols(prototype: GridCombatController) -> void:
 	var clockwise := GridCombatController.ShipMovement.CLOCKWISE
 	var stationary := GridCombatController.ShipMovement.STATIONARY
 	prototype.begin_ally_ship_placement()
-	prototype._commit_preview(Vector2i(3, 9))
+	prototype.preview_orientation = 27
+	prototype._commit_preview(Vector2(0, 3.5) * prototype.board.config.cell_size)
 	var first_ship := prototype.selected_ship
 	prototype.ship_route_extensions[first_ship] = Vector3i(0, 1, 0)
 	prototype._open_move_panel()
@@ -278,19 +322,22 @@ func _test_conflicting_patrols(prototype: GridCombatController) -> void:
 	prototype._confirm_ship_movement()
 	_expect(prototype.confirmed_tracks.has(first_ship), "The first patrol must be confirmed.")
 
-	prototype.begin_ally_ship_placement()
-	prototype.preview_orientation = 1
-	var anchor := Vector2i(8, 6)
+	prototype._begin_placement(GridCombatController.PlaceableType.SHIP)
+	prototype.preview_orientation = 9
+	var anchor := Vector2(0, -1.5) * prototype.board.config.cell_size
 	prototype._commit_preview(anchor)
 	var second_ship := prototype.selected_ship
+	prototype.ship_route_extensions[second_ship] = Vector3i(-4, 0, -4)
 	prototype._open_move_panel()
 	prototype._preview_ship_movement(clockwise)
-	_expect(prototype.route_preview.first_patrol_conflict() == Vector2i(6, 7),
+	_expect(not prototype.route_preview.conflict().is_empty(),
 		"The second patrol must detect its first crossing with the confirmed route.")
+	_expect(prototype.route_preview.blocking_footprints().has(prototype.board.footprints[first_ship]),
+		"A crossing patrol must highlight the other ship.")
 	prototype._confirm_ship_movement()
-	_expect(prototype.ship_movement.get(second_ship) == stationary,
+	_expect(prototype.ship_movement.get(second_ship, stationary) == stationary,
 		"The second ship must stay stationary after the conflict.")
-	_expect(prototype.board.occupied_cells.get(anchor) == second_ship,
+	_expect(prototype.board.pick(anchor) == second_ship,
 		"The route conflict must keep the second ship deployed.")
 	_expect(prototype.confirmed_tracks.has(first_ship) and not prototype.confirmed_tracks.has(second_ship),
 		"Only the first confirmed route must stay on the grid.")

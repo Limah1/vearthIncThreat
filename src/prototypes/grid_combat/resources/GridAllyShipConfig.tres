@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_config")
 max_hp = 200.0
-size = Vector2(90, 190)
+size = Vector2(100, 210)
 depth = 8.0

@@ -1,34 +1,67 @@
 # Upgrades do jogo
 
-Os IDs são únicos e seguem o formato `DA_<Nome>_T<n>`, com a numeração a partir de `T0`. Os nomes exibidos podem se repetir.
+Os IDs são únicos e seguem o formato `DA_<Nome>_T<n>`, com a numeração a partir de `T0`. Os nomes exibidos podem se repetir. Os custos estão em créditos, na ordem de compra de cada nível.
 
-Catálogo dos 24 upgrades definidos nos [recursos do jogo](../../src/resources/upgrades). Os custos estão em créditos, na ordem de compra de cada nível. A tabela indica a presença na [árvore principal](../../src/resources/skill_trees/MainSkillTreeConfig.tres) e os requisitos configurados para exibição.
+## Árvore principal
 
-| Upgrade                      | ID                                | Efeito descrito no recurso                                                                              | Nível máx. | Custo por nível   | Árvore principal                                 |     |
-| ---------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------: | ----------------- | ------------------------------------------------ | --- |
-| Turret Damage                | `DA_DefenseBlasterDamage_T0`      | +1 de dano por nível aos projéteis do Defense Blaster.                                                  |          2 | 80 (custo fixo)   | Disponível desde o início                        |     |
-| Barrier                      | `DA_BarrierQTD_T0`                | +1 barreira por nível, até 4 adicionais.                                                                |          4 | 120 (custo fixo)  | Requer Turret Damage nv. 1                       |     |
-| Turret Quantity              | `DA_TurretAmmount_T0`             | +1 Defense Blaster no inventário de preparação por nível, até 4 adicionais.                             |          4 | 120 (custo fixo)  | Requer Turret Damage nv. 1                       |     |
-| Turret Range                 | `DA_TurrentRange_T0`              | +15% do alcance base do Defense Blaster por nível, até +45%.                                            |          3 | 150 (custo fixo)  | Requer Turret Damage nv. 1                       |     |
-| Defense Blaster Attack Speed | `DA_DefenseBlasterAttackSpeed_T0` | +10% de velocidade de disparo por nível.                                                                |          3 | 80 / 130 / 210    | Fora da árvore, preservado para saves existentes |     |
-| Barriers T1                  | `DA_BarrierQtd_T1`                | +1 barreira por nível, até 4 adicionais.                                                                |          4 | 80 / 80 / 80 / 80 | Fora da árvore                                   |     |
-| Ally Ships                   | `DA_AllyShipsQtd_T0`              | Libera duas naves aliadas.                                                                              |          1 | 300               | Oculto¹                                          |     |
-| Ring Damage                  | `DA_ClickDamage_T0`               | +1 de dano por nível aos acertos manuais e automáticos do anel.                                         |          3 | 100 / 330 / 690   | Requer Turret Damage nv. 1                       |     |
-| Ring Radius                  | `DA_ClickRadius_T0`               | +3 unidades no raio do anel por nível.                                                                  |          3 | 90 / 140 / 190    | Requer Ring Damage nv. 1                         |     |
-| Ring Speed                   | `DA_ClickSpeed_T0`                | +10% na frequência de cliques automáticos do anel por nível.                                            |          3 | 90 / 150 / 220    | Requer Ring Radius nv. 1                         |     |
-| Click Damage x3              | `DA_ClickDamage_T1`               | Multiplica o dano do clique por 3.                                                                      |          1 | 5                 | Requer Ring Speed nv. 1                          |     |
-| Click Damage x3              | `DA_ClickDamage_T2`               | Multiplica o dano do clique por 3.                                                                      |          1 | 20                | Fora da árvore                                   |     |
-| Click Radius                 | `DA_ClickRadius_T1`               | +20% no raio do clique.                                                                                 |          1 | 7                 | Fora da árvore                                   |     |
-| Click Radius                 | `DA_ClickRadius_T2`               | +20% no raio do clique.                                                                                 |          1 | 18                | Fora da árvore                                   |     |
-| Ring Speed                   | `DA_ClickSpeed_T1`                | +5% na velocidade de clique.                                                                            |          1 | 7                 | Fora da árvore                                   |     |
-| Planet HP                    | `DA_PlanetHP_T0`                  | +5 PV máximos do planeta por nível.                                                                     |          3 | 70 / 110 / 170    | Fora da árvore                                   |     |
-| Planet Fortification         | `DA_PlanetHP_T1`                  | +15 PV máximos do planeta por nível.                                                                    |          2 | 180 / 270         | Fora da árvore                                   |     |
-| Laser Turret                 | `DA_UnlockLaserTurret_T0`         | Libera uma torreta laser cujo feixe atinge o primeiro inimigo na linha por até 5 segundos.              |          1 | 190               | Fora da árvore                                   |     |
-| Laser Cooldown Reduction     | `DA_LaserCooldownReduction_T0`    | Reduz a recarga da torreta laser em 1 segundo por nível, de 10 para até 7 segundos.                     |          3 | 85 / 135 / 190    | Fora da árvore                                   |     |
-| Laser Damage                 | `DA_LaserDamage_T0`               | Aumenta o dano da torreta laser de 10 para 15 por segundo.                                              |          1 | 150               | Fora da árvore                                   |     |
-| Turret Miner                 | `DA_UnlockTurretMiner_T0`         | Libera duas torretas mineiras para a preparação. As bombas armam após 3 segundos e explodem ao contato. |          1 | 200               | Fora da árvore                                   |     |
-| Mine Radius                  | `DA_MinerRadius_T0`               | +10 unidades no raio de explosão da bomba por nível, até um raio de 30.                                 |          2 | 120 / 150         | Fora da árvore                                   |     |
-| Rotating Barrier             | `DA_RotBarrier_T0`                | Desbloqueia duas barreiras rotativas no inventário de preparação.                                       |          1 | 1000              | Requer Barrier nv. 1                             |     |
-| Rotating Barrier             | `DA_RotBarrier_T1`                | Acrescenta duas barreiras rotativas ao inventário, totalizando quatro.                                  |          1 | 1300              | Requer `DA_RotBarrier_T0` nv. 1                  |     |
+A [configuração da árvore](../../src/resources/skill_trees/MainSkillTreeConfig.tres) tem 16 nós e três raízes disponíveis desde o início. Cada filho é revelado após comprar o primeiro nível do nó imediatamente acima.
 
-¹ O nó existe na árvore, mas fica oculto enquanto o nível comprado for zero porque o recurso começa bloqueado e o nó não tem pré-requisitos configurados. A [regra de visibilidade](../../src/autoloads/upgrade_manager.gd) usa os pré-requisitos da árvore para esses nós.
+```text
+Turret Damage
+├── Turret Range
+│   └── Laser Turret
+│       └── Laser Cooldown
+└── Turret Fire Rate
+    └── Turret Miner
+        └── Mine Radius
+
+Planet HP
+└── Barriers
+    ├── Turret Quantity
+    │   └── Deployment Area
+    └── Rotating Barrier
+        └── Ally Ships
+
+Cursor Damage
+├── Cursor Radius
+└── Cursor Speed
+```
+
+`Deployment Area` é liberado após o primeiro nível de `Turret Quantity`. Depois da compra, a expansão entra em vigor na preparação das fases com combate na grade, a partir da fase 6. Na primeira ativação, o tamanho da visão ortográfica aumenta em 150 unidades ao longo de 2,5 segundos.
+
+### Upgrades da árvore
+
+| Upgrade          | ID                                | Efeito descrito no recurso                                                                 | Nível máx. | Custo por nível |
+| ---------------- | --------------------------------- | ------------------------------------------------------------------------------------------ | ---------: | --------------- |
+| Turret Damage    | `DA_DefenseBlasterDamage_T0`      | +1 de dano por nível aos projéteis do Defense Blaster.                                     |          3 | 80 / 380 / 1100 |
+| Turret Range     | `DA_TurrentRange_T0`              | +15% do alcance base do Defense Blaster por nível, até +30%.                               |          2 | 120 / 380       |
+| Laser Turret     | `DA_UnlockLaserTurret_T0`         | Libera uma torreta laser cujo feixe atinge o primeiro inimigo na linha por até 5 segundos. |          1 | 650             |
+| Laser Cooldown   | `DA_LaserCooldownReduction_T0`    | Reduz a recarga da torreta laser em 2 segundos por nível, de 10 para até 6 segundos.       |          2 | 400 / 800       |
+| Turret Fire Rate | `DA_DefenseBlasterAttackSpeed_T0` | +10% de velocidade de disparo do Defense Blaster por nível.                                |          3 | 120 / 300 / 650 |
+| Turret Miner     | `DA_UnlockTurretMiner_T0`         | Libera duas torretas mineiras. As minas armam após 3 segundos e explodem ao contato.       |          1 | 600             |
+| Mine Radius      | `DA_MinerRadius_T0`               | +10 unidades no raio de explosão das minas por nível, até 30.                              |          2 | 300 / 650       |
+| Planet HP        | `DA_PlanetHP_T0`                  | +15 PV máximos do planeta por nível.                                                       |          3 | 70 / 180 / 400  |
+| Barriers         | `DA_BarrierQTD_T0`                | +2 barreira com suporte para torreta por nível.                                            |          3 | 100 / 220 / 420 |
+| Turret Quantity  | `DA_TurretAmmount_T0`             | +2 Defense Blaster por nível. Cada unidade precisa de um suporte livre.                    |          3 | 150 / 350 / 750 |
+| Deployment Area  | `DA_GridExpansion_T0`             | Aumenta em 20% a área circular de posicionamento de barreiras e naves.                     |          1 | 850             |
+| Rotating Barrier | `DA_RotBarrier_T0`                | Libera uma barreira rotativa com quatro suportes para torretas.                            |          1 | 850             |
+| Ally Ships       | `DA_AllyShipsQtd_T0`              | Libera duas naves aliadas com rotas de patrulha personalizáveis.                           |          1 | 1200            |
+| Cursor Damage      | `DA_ClickDamage_T0`               | +1 de dano por nível aos acertos manuais e automáticos do cursor.                            |          3 | 90 / 280 / 650  |
+| Cursor Radius      | `DA_ClickRadius_T0`               | +3 unidades no raio do cursor por nível.                                                     |          3 | 90 / 200 / 400  |
+| Cursor Speed       | `DA_ClickSpeed_T0`                | +20% na frequência de ataques automáticos do cursor por nível.                               |          2 | 100 / 250       |
+
+## Upgrades fora da árvore principal
+
+O [catálogo de recursos](../../src/resources/upgrades) também contém estes nove upgrades.
+
+| Upgrade              | ID                  | Efeito descrito no recurso                                       | Nível máx. | Custo por nível |
+| -------------------- | ------------------- | ---------------------------------------------------------------- | ---------: | --------------- |
+| Barriers T1          | `DA_BarrierQtd_T1`  | +2 barreira por nível, até 4 adicionais.                         |          2 | 80 / 80         |
+| Cursor Damage x3      | `DA_ClickDamage_T1` | Multiplica o dano do cursor por 3.                               |          1 | 5               |
+| Cursor Damage x3      | `DA_ClickDamage_T2` | Multiplica o dano do cursor por 3.                               |          1 | 20              |
+| Cursor Radius         | `DA_ClickRadius_T1` | +20% no raio do cursor.                                          |          1 | 7               |
+| Cursor Radius         | `DA_ClickRadius_T2` | +20% no raio do cursor.                                          |          1 | 18              |
+| Cursor Speed         | `DA_ClickSpeed_T1`  | +5% na velocidade de ataque do cursor.                                     |          1 | 7               |
+| Planet Fortification | `DA_PlanetHP_T1`    | +15 PV máximos do planeta por nível.                             |          2 | 180 / 270       |
+| Laser Damage         | `DA_LaserDamage_T0` | Aumenta o dano da torreta laser de 10 para 15 por segundo.       |          1 | 150             |
+| Rotating Barrier     | `DA_RotBarrier_T1`  | Acrescenta duas barreiras rotativas ao inventário de preparação. |          1 | 1300            |

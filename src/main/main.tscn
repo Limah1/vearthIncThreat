@@ -165,351 +165,351 @@ script = ExtResource("18_spawn_path")
 circle_radius = 1500.0
 spawner_count = 50
 
-[node name="@PathFollow2D@21047" type="PathFollow2D" parent="SpawnPath" unique_id=1985403603]
+[node name="@PathFollow2D@20995" type="PathFollow2D" parent="SpawnPath" unique_id=1704118355]
 position = Vector2(1500, 0)
 rotates = false
 
-[node name="SpawnerPoint_0" type="Node2D" parent="SpawnPath/@PathFollow2D@21047" unique_id=2041125856]
+[node name="SpawnerPoint_0" type="Node2D" parent="SpawnPath/@PathFollow2D@20995" unique_id=847575393]
 
-[node name="@PathFollow2D@21049" type="PathFollow2D" parent="SpawnPath" unique_id=2074074423]
+[node name="@PathFollow2D@20997" type="PathFollow2D" parent="SpawnPath" unique_id=1927414263]
 position = Vector2(1440.4711, 158.68884)
 progress = 222.91843
 rotates = false
 
-[node name="SpawnerPoint_1" type="Node2D" parent="SpawnPath/@PathFollow2D@21049" unique_id=1798476963]
+[node name="SpawnerPoint_1" type="Node2D" parent="SpawnPath/@PathFollow2D@20997" unique_id=1369577152]
 
-[node name="@PathFollow2D@21051" type="PathFollow2D" parent="SpawnPath" unique_id=22771561]
+[node name="@PathFollow2D@20999" type="PathFollow2D" parent="SpawnPath" unique_id=1824940722]
 position = Vector2(1396.427, 377.20154)
 progress = 445.83685
 rotates = false
 
-[node name="SpawnerPoint_2" type="Node2D" parent="SpawnPath/@PathFollow2D@21051" unique_id=849929583]
+[node name="SpawnerPoint_2" type="Node2D" parent="SpawnPath/@PathFollow2D@20999" unique_id=1243276395]
 
-[node name="@PathFollow2D@21053" type="PathFollow2D" parent="SpawnPath" unique_id=1972189983]
+[node name="@PathFollow2D@21001" type="PathFollow2D" parent="SpawnPath" unique_id=209779638]
 position = Vector2(1371.3732, 597.2009)
 progress = 668.7553
 rotates = false
 
-[node name="SpawnerPoint_3" type="Node2D" parent="SpawnPath/@PathFollow2D@21053" unique_id=127893410]
+[node name="SpawnerPoint_3" type="Node2D" parent="SpawnPath/@PathFollow2D@21001" unique_id=1742674502]
 
-[node name="@PathFollow2D@21055" type="PathFollow2D" parent="SpawnPath" unique_id=55883872]
+[node name="@PathFollow2D@21003" type="PathFollow2D" parent="SpawnPath" unique_id=1926047718]
 position = Vector2(1286.1887, 675.1083)
 progress = 891.6737
 rotates = false
 
-[node name="SpawnerPoint_4" type="Node2D" parent="SpawnPath/@PathFollow2D@21055" unique_id=1862562341]
+[node name="SpawnerPoint_4" type="Node2D" parent="SpawnPath/@PathFollow2D@21003" unique_id=149586246]
 
-[node name="@PathFollow2D@21057" type="PathFollow2D" parent="SpawnPath" unique_id=1090889985]
+[node name="@PathFollow2D@21005" type="PathFollow2D" parent="SpawnPath" unique_id=49616017]
 position = Vector2(1160.9185, 859.484)
 progress = 1114.5922
 rotates = false
 
-[node name="SpawnerPoint_5" type="Node2D" parent="SpawnPath/@PathFollow2D@21057" unique_id=1550956167]
+[node name="SpawnerPoint_5" type="Node2D" parent="SpawnPath/@PathFollow2D@21005" unique_id=1250925193]
 
-[node name="@PathFollow2D@21059" type="PathFollow2D" parent="SpawnPath" unique_id=257146543]
+[node name="@PathFollow2D@21007" type="PathFollow2D" parent="SpawnPath" unique_id=2007328732]
 position = Vector2(1046.0803, 1050.4586)
 progress = 1337.5106
 rotates = false
 
-[node name="SpawnerPoint_6" type="Node2D" parent="SpawnPath/@PathFollow2D@21059" unique_id=1339209155]
+[node name="SpawnerPoint_6" type="Node2D" parent="SpawnPath/@PathFollow2D@21007" unique_id=1710465647]
 
-[node name="@PathFollow2D@21061" type="PathFollow2D" parent="SpawnPath" unique_id=1950636587]
+[node name="@PathFollow2D@21009" type="PathFollow2D" parent="SpawnPath" unique_id=896948046]
 position = Vector2(953.6148, 1101.2441)
 progress = 1560.4291
 rotates = false
 
-[node name="SpawnerPoint_7" type="Node2D" parent="SpawnPath/@PathFollow2D@21061" unique_id=1196491258]
+[node name="SpawnerPoint_7" type="Node2D" parent="SpawnPath/@PathFollow2D@21009" unique_id=668368017]
 
-[node name="@PathFollow2D@21063" type="PathFollow2D" parent="SpawnPath" unique_id=1742368001]
+[node name="@PathFollow2D@21011" type="PathFollow2D" parent="SpawnPath" unique_id=2127772626]
 position = Vector2(766.65753, 1222.6208)
 progress = 1783.3474
 rotates = false
 
-[node name="SpawnerPoint_8" type="Node2D" parent="SpawnPath/@PathFollow2D@21063" unique_id=863168144]
+[node name="SpawnerPoint_8" type="Node2D" parent="SpawnPath/@PathFollow2D@21011" unique_id=1890126437]
 
-[node name="@PathFollow2D@21065" type="PathFollow2D" parent="SpawnPath" unique_id=1072000463]
+[node name="@PathFollow2D@21013" type="PathFollow2D" parent="SpawnPath" unique_id=1831089100]
 position = Vector2(585.7972, 1352.86)
 progress = 2006.266
 rotates = false
 
-[node name="SpawnerPoint_9" type="Node2D" parent="SpawnPath/@PathFollow2D@21065" unique_id=1724860814]
+[node name="SpawnerPoint_9" type="Node2D" parent="SpawnPath/@PathFollow2D@21013" unique_id=1899043857]
 
-[node name="@PathFollow2D@21067" type="PathFollow2D" parent="SpawnPath" unique_id=1319634057]
+[node name="@PathFollow2D@21015" type="PathFollow2D" parent="SpawnPath" unique_id=2038728173]
 position = Vector2(487.1408, 1378.1088)
 progress = 2229.1843
 rotates = false
 
-[node name="SpawnerPoint_10" type="Node2D" parent="SpawnPath/@PathFollow2D@21067" unique_id=259947262]
+[node name="SpawnerPoint_10" type="Node2D" parent="SpawnPath/@PathFollow2D@21015" unique_id=1591887084]
 
-[node name="@PathFollow2D@21069" type="PathFollow2D" parent="SpawnPath" unique_id=271864050]
+[node name="@PathFollow2D@21017" type="PathFollow2D" parent="SpawnPath" unique_id=1017874689]
 position = Vector2(267.72513, 1417.3762)
 progress = 2452.1028
 rotates = false
 
-[node name="SpawnerPoint_11" type="Node2D" parent="SpawnPath/@PathFollow2D@21069" unique_id=1789077256]
+[node name="SpawnerPoint_11" type="Node2D" parent="SpawnPath/@PathFollow2D@21017" unique_id=1906324660]
 
-[node name="@PathFollow2D@21071" type="PathFollow2D" parent="SpawnPath" unique_id=1936235708]
+[node name="@PathFollow2D@21019" type="PathFollow2D" parent="SpawnPath" unique_id=2059548423]
 position = Vector2(50.334576, 1466.5879)
 progress = 2675.0212
 rotates = false
 
-[node name="SpawnerPoint_12" type="Node2D" parent="SpawnPath/@PathFollow2D@21071" unique_id=1108404850]
+[node name="SpawnerPoint_12" type="Node2D" parent="SpawnPath/@PathFollow2D@21019" unique_id=1983654115]
 
-[node name="@PathFollow2D@21073" type="PathFollow2D" parent="SpawnPath" unique_id=497219475]
+[node name="@PathFollow2D@21021" type="PathFollow2D" parent="SpawnPath" unique_id=1961995941]
 position = Vector2(-50.34006, 1466.5867)
 progress = 2897.9397
 rotates = false
 
-[node name="SpawnerPoint_13" type="Node2D" parent="SpawnPath/@PathFollow2D@21073" unique_id=776738706]
+[node name="SpawnerPoint_13" type="Node2D" parent="SpawnPath/@PathFollow2D@21021" unique_id=1362728732]
 
-[node name="@PathFollow2D@21075" type="PathFollow2D" parent="SpawnPath" unique_id=3176879]
+[node name="@PathFollow2D@21023" type="PathFollow2D" parent="SpawnPath" unique_id=738105242]
 position = Vector2(-267.73215, 1417.3749)
 progress = 3120.8582
 rotates = false
 
-[node name="SpawnerPoint_14" type="Node2D" parent="SpawnPath/@PathFollow2D@21075" unique_id=877847326]
+[node name="SpawnerPoint_14" type="Node2D" parent="SpawnPath/@PathFollow2D@21023" unique_id=1942975836]
 
-[node name="@PathFollow2D@21077" type="PathFollow2D" parent="SpawnPath" unique_id=1284359837]
+[node name="@PathFollow2D@21025" type="PathFollow2D" parent="SpawnPath" unique_id=219161561]
 position = Vector2(-487.14774, 1378.1079)
 progress = 3343.7766
 rotates = false
 
-[node name="SpawnerPoint_15" type="Node2D" parent="SpawnPath/@PathFollow2D@21077" unique_id=1316678439]
+[node name="SpawnerPoint_15" type="Node2D" parent="SpawnPath/@PathFollow2D@21025" unique_id=523653619]
 
-[node name="@PathFollow2D@21079" type="PathFollow2D" parent="SpawnPath" unique_id=1404665350]
+[node name="@PathFollow2D@21027" type="PathFollow2D" parent="SpawnPath" unique_id=527578173]
 position = Vector2(-585.8019, 1352.8564)
 progress = 3566.6948
 rotates = false
 
-[node name="SpawnerPoint_16" type="Node2D" parent="SpawnPath/@PathFollow2D@21079" unique_id=1292063967]
+[node name="SpawnerPoint_16" type="Node2D" parent="SpawnPath/@PathFollow2D@21027" unique_id=811852460]
 
-[node name="@PathFollow2D@21081" type="PathFollow2D" parent="SpawnPath" unique_id=607133314]
+[node name="@PathFollow2D@21029" type="PathFollow2D" parent="SpawnPath" unique_id=1107865594]
 position = Vector2(-766.66364, 1222.6168)
 progress = 3789.6135
 rotates = false
 
-[node name="SpawnerPoint_17" type="Node2D" parent="SpawnPath/@PathFollow2D@21081" unique_id=1134685495]
+[node name="SpawnerPoint_17" type="Node2D" parent="SpawnPath/@PathFollow2D@21029" unique_id=2057596969]
 
-[node name="@PathFollow2D@21083" type="PathFollow2D" parent="SpawnPath" unique_id=2060586931]
+[node name="@PathFollow2D@21031" type="PathFollow2D" parent="SpawnPath" unique_id=1543435281]
 position = Vector2(-953.6208, 1101.2406)
 progress = 4012.532
 rotates = false
 
-[node name="SpawnerPoint_18" type="Node2D" parent="SpawnPath/@PathFollow2D@21083" unique_id=1505781927]
+[node name="SpawnerPoint_18" type="Node2D" parent="SpawnPath/@PathFollow2D@21031" unique_id=114782766]
 
-[node name="@PathFollow2D@21085" type="PathFollow2D" parent="SpawnPath" unique_id=1007962699]
+[node name="@PathFollow2D@21033" type="PathFollow2D" parent="SpawnPath" unique_id=1162975531]
 position = Vector2(-1046.084, 1050.451)
 progress = 4235.45
 rotates = false
 
-[node name="SpawnerPoint_19" type="Node2D" parent="SpawnPath/@PathFollow2D@21085" unique_id=1040464590]
+[node name="SpawnerPoint_19" type="Node2D" parent="SpawnPath/@PathFollow2D@21033" unique_id=958373527]
 
-[node name="@PathFollow2D@21087" type="PathFollow2D" parent="SpawnPath" unique_id=1534278101]
+[node name="@PathFollow2D@21035" type="PathFollow2D" parent="SpawnPath" unique_id=296484539]
 position = Vector2(-1160.9229, 859.47723)
 progress = 4458.3687
 rotates = false
 
-[node name="SpawnerPoint_20" type="Node2D" parent="SpawnPath/@PathFollow2D@21087" unique_id=1462648496]
+[node name="SpawnerPoint_20" type="Node2D" parent="SpawnPath/@PathFollow2D@21035" unique_id=1555753020]
 
-[node name="@PathFollow2D@21089" type="PathFollow2D" parent="SpawnPath" unique_id=1548817229]
+[node name="@PathFollow2D@21037" type="PathFollow2D" parent="SpawnPath" unique_id=570944797]
 position = Vector2(-1286.1915, 675.10425)
 progress = 4681.287
 rotates = false
 
-[node name="SpawnerPoint_21" type="Node2D" parent="SpawnPath/@PathFollow2D@21089" unique_id=636341793]
+[node name="SpawnerPoint_21" type="Node2D" parent="SpawnPath/@PathFollow2D@21037" unique_id=1715315171]
 
-[node name="@PathFollow2D@21091" type="PathFollow2D" parent="SpawnPath" unique_id=522352163]
+[node name="@PathFollow2D@21039" type="PathFollow2D" parent="SpawnPath" unique_id=35095122]
 position = Vector2(-1371.3707, 597.2004)
 progress = 4904.2056
 rotates = false
 
-[node name="SpawnerPoint_22" type="Node2D" parent="SpawnPath/@PathFollow2D@21091" unique_id=675825995]
+[node name="SpawnerPoint_22" type="Node2D" parent="SpawnPath/@PathFollow2D@21039" unique_id=1114791596]
 
-[node name="@PathFollow2D@21093" type="PathFollow2D" parent="SpawnPath" unique_id=2019770794]
+[node name="@PathFollow2D@21041" type="PathFollow2D" parent="SpawnPath" unique_id=1955014010]
 position = Vector2(-1396.4275, 377.1996)
 progress = 5127.124
 rotates = false
 
-[node name="SpawnerPoint_23" type="Node2D" parent="SpawnPath/@PathFollow2D@21093" unique_id=397816681]
+[node name="SpawnerPoint_23" type="Node2D" parent="SpawnPath/@PathFollow2D@21041" unique_id=1359440708]
 
-[node name="@PathFollow2D@21095" type="PathFollow2D" parent="SpawnPath" unique_id=816401239]
+[node name="@PathFollow2D@21043" type="PathFollow2D" parent="SpawnPath" unique_id=384339682]
 position = Vector2(-1440.4713, 158.688)
 progress = 5350.0425
 rotates = false
 
-[node name="SpawnerPoint_24" type="Node2D" parent="SpawnPath/@PathFollow2D@21095" unique_id=1234585176]
+[node name="SpawnerPoint_24" type="Node2D" parent="SpawnPath/@PathFollow2D@21043" unique_id=691119235]
 
-[node name="@PathFollow2D@21097" type="PathFollow2D" parent="SpawnPath" unique_id=1011213343]
+[node name="@PathFollow2D@21045" type="PathFollow2D" parent="SpawnPath" unique_id=2141960594]
 position = Vector2(-1500.0001, -0.00061926246)
 progress = 5572.961
 rotates = false
 
-[node name="SpawnerPoint_25" type="Node2D" parent="SpawnPath/@PathFollow2D@21097" unique_id=174389156]
+[node name="SpawnerPoint_25" type="Node2D" parent="SpawnPath/@PathFollow2D@21045" unique_id=791230621]
 
-[node name="@PathFollow2D@21099" type="PathFollow2D" parent="SpawnPath" unique_id=653358048]
+[node name="@PathFollow2D@21047" type="PathFollow2D" parent="SpawnPath" unique_id=128276774]
 position = Vector2(-1440.4714, -158.68726)
 progress = 5795.8794
 rotates = false
 
-[node name="SpawnerPoint_26" type="Node2D" parent="SpawnPath/@PathFollow2D@21099" unique_id=1751527082]
+[node name="SpawnerPoint_26" type="Node2D" parent="SpawnPath/@PathFollow2D@21047" unique_id=1433451911]
 
-[node name="@PathFollow2D@21101" type="PathFollow2D" parent="SpawnPath" unique_id=247067745]
+[node name="@PathFollow2D@21049" type="PathFollow2D" parent="SpawnPath" unique_id=1637556930]
 position = Vector2(-1396.4275, -377.1989)
 progress = 6018.798
 rotates = false
 
-[node name="SpawnerPoint_27" type="Node2D" parent="SpawnPath/@PathFollow2D@21101" unique_id=1611816025]
+[node name="SpawnerPoint_27" type="Node2D" parent="SpawnPath/@PathFollow2D@21049" unique_id=1275266570]
 
-[node name="@PathFollow2D@21103" type="PathFollow2D" parent="SpawnPath" unique_id=1986366843]
+[node name="@PathFollow2D@21051" type="PathFollow2D" parent="SpawnPath" unique_id=200605524]
 position = Vector2(-1371.37, -597.2003)
 progress = 6241.7163
 rotates = false
 
-[node name="SpawnerPoint_28" type="Node2D" parent="SpawnPath/@PathFollow2D@21103" unique_id=945166470]
+[node name="SpawnerPoint_28" type="Node2D" parent="SpawnPath/@PathFollow2D@21051" unique_id=278262392]
 
-[node name="@PathFollow2D@21105" type="PathFollow2D" parent="SpawnPath" unique_id=1387608081]
+[node name="@PathFollow2D@21053" type="PathFollow2D" parent="SpawnPath" unique_id=86836841]
 position = Vector2(-1286.1912, -675.1049)
 progress = 6464.6343
 rotates = false
 
-[node name="SpawnerPoint_29" type="Node2D" parent="SpawnPath/@PathFollow2D@21105" unique_id=864414997]
+[node name="SpawnerPoint_29" type="Node2D" parent="SpawnPath/@PathFollow2D@21053" unique_id=461964578]
 
-[node name="@PathFollow2D@21107" type="PathFollow2D" parent="SpawnPath" unique_id=1807531093]
+[node name="@PathFollow2D@21055" type="PathFollow2D" parent="SpawnPath" unique_id=324698262]
 position = Vector2(-1160.9205, -859.48083)
 progress = 6687.553
 rotates = false
 
-[node name="SpawnerPoint_30" type="Node2D" parent="SpawnPath/@PathFollow2D@21107" unique_id=1667296392]
+[node name="SpawnerPoint_30" type="Node2D" parent="SpawnPath/@PathFollow2D@21055" unique_id=1363810605]
 
-[node name="@PathFollow2D@21109" type="PathFollow2D" parent="SpawnPath" unique_id=644608051]
+[node name="@PathFollow2D@21057" type="PathFollow2D" parent="SpawnPath" unique_id=772452212]
 position = Vector2(-1046.0823, -1050.4551)
 progress = 6910.4717
 rotates = false
 
-[node name="SpawnerPoint_31" type="Node2D" parent="SpawnPath/@PathFollow2D@21109" unique_id=19098248]
+[node name="SpawnerPoint_31" type="Node2D" parent="SpawnPath/@PathFollow2D@21057" unique_id=307846306]
 
-[node name="@PathFollow2D@21111" type="PathFollow2D" parent="SpawnPath" unique_id=579822153]
+[node name="@PathFollow2D@21059" type="PathFollow2D" parent="SpawnPath" unique_id=1762645387]
 position = Vector2(-953.6183, -1101.242)
 progress = 7133.3896
 rotates = false
 
-[node name="SpawnerPoint_32" type="Node2D" parent="SpawnPath/@PathFollow2D@21111" unique_id=227708525]
+[node name="SpawnerPoint_32" type="Node2D" parent="SpawnPath/@PathFollow2D@21059" unique_id=2132459172]
 
-[node name="@PathFollow2D@21113" type="PathFollow2D" parent="SpawnPath" unique_id=830995858]
+[node name="@PathFollow2D@21061" type="PathFollow2D" parent="SpawnPath" unique_id=403338210]
 position = Vector2(-766.6613, -1222.6185)
 progress = 7356.3086
 rotates = false
 
-[node name="SpawnerPoint_33" type="Node2D" parent="SpawnPath/@PathFollow2D@21113" unique_id=254309517]
+[node name="SpawnerPoint_33" type="Node2D" parent="SpawnPath/@PathFollow2D@21061" unique_id=368255692]
 
-[node name="@PathFollow2D@21115" type="PathFollow2D" parent="SpawnPath" unique_id=1046028426]
+[node name="@PathFollow2D@21063" type="PathFollow2D" parent="SpawnPath" unique_id=1272250870]
 position = Vector2(-585.80096, -1352.8572)
 progress = 7579.227
 rotates = false
 
-[node name="SpawnerPoint_34" type="Node2D" parent="SpawnPath/@PathFollow2D@21115" unique_id=1378656068]
+[node name="SpawnerPoint_34" type="Node2D" parent="SpawnPath/@PathFollow2D@21063" unique_id=2064394789]
 
-[node name="@PathFollow2D@21117" type="PathFollow2D" parent="SpawnPath" unique_id=727043717]
+[node name="@PathFollow2D@21065" type="PathFollow2D" parent="SpawnPath" unique_id=588518627]
 position = Vector2(-487.14697, -1378.1079)
 progress = 7802.145
 rotates = false
 
-[node name="SpawnerPoint_35" type="Node2D" parent="SpawnPath/@PathFollow2D@21117" unique_id=455035713]
+[node name="SpawnerPoint_35" type="Node2D" parent="SpawnPath/@PathFollow2D@21065" unique_id=498382417]
 
-[node name="@PathFollow2D@21119" type="PathFollow2D" parent="SpawnPath" unique_id=164271443]
+[node name="@PathFollow2D@21067" type="PathFollow2D" parent="SpawnPath" unique_id=888786139]
 position = Vector2(-267.73273, -1417.3746)
 progress = 8025.064
 rotates = false
 
-[node name="SpawnerPoint_36" type="Node2D" parent="SpawnPath/@PathFollow2D@21119" unique_id=991698895]
+[node name="SpawnerPoint_36" type="Node2D" parent="SpawnPath/@PathFollow2D@21067" unique_id=817519682]
 
-[node name="@PathFollow2D@21121" type="PathFollow2D" parent="SpawnPath" unique_id=401348442]
+[node name="@PathFollow2D@21069" type="PathFollow2D" parent="SpawnPath" unique_id=1736868310]
 position = Vector2(-50.340042, -1466.5865)
 progress = 8247.982
 rotates = false
 
-[node name="SpawnerPoint_37" type="Node2D" parent="SpawnPath/@PathFollow2D@21121" unique_id=1765434475]
+[node name="SpawnerPoint_37" type="Node2D" parent="SpawnPath/@PathFollow2D@21069" unique_id=945462267]
 
-[node name="@PathFollow2D@21123" type="PathFollow2D" parent="SpawnPath" unique_id=1770902372]
+[node name="@PathFollow2D@21071" type="PathFollow2D" parent="SpawnPath" unique_id=913141870]
 position = Vector2(50.330654, -1466.5891)
 progress = 8470.9
 rotates = false
 
-[node name="SpawnerPoint_38" type="Node2D" parent="SpawnPath/@PathFollow2D@21123" unique_id=908703369]
+[node name="SpawnerPoint_38" type="Node2D" parent="SpawnPath/@PathFollow2D@21071" unique_id=1104661713]
 
-[node name="@PathFollow2D@21125" type="PathFollow2D" parent="SpawnPath" unique_id=1060388275]
+[node name="@PathFollow2D@21073" type="PathFollow2D" parent="SpawnPath" unique_id=1603971956]
 position = Vector2(267.72357, -1417.3767)
 progress = 8693.818
 rotates = false
 
-[node name="SpawnerPoint_39" type="Node2D" parent="SpawnPath/@PathFollow2D@21125" unique_id=1645033149]
+[node name="SpawnerPoint_39" type="Node2D" parent="SpawnPath/@PathFollow2D@21073" unique_id=612857905]
 
-[node name="@PathFollow2D@21127" type="PathFollow2D" parent="SpawnPath" unique_id=1829622967]
+[node name="@PathFollow2D@21075" type="PathFollow2D" parent="SpawnPath" unique_id=1928358986]
 position = Vector2(487.13876, -1378.109)
 progress = 8916.737
 rotates = false
 
-[node name="SpawnerPoint_40" type="Node2D" parent="SpawnPath/@PathFollow2D@21127" unique_id=328623955]
+[node name="SpawnerPoint_40" type="Node2D" parent="SpawnPath/@PathFollow2D@21075" unique_id=1855626587]
 
-[node name="@PathFollow2D@21129" type="PathFollow2D" parent="SpawnPath" unique_id=1366648922]
+[node name="@PathFollow2D@21077" type="PathFollow2D" parent="SpawnPath" unique_id=491654403]
 position = Vector2(585.79596, -1352.8613)
 progress = 9139.656
 rotates = false
 
-[node name="SpawnerPoint_41" type="Node2D" parent="SpawnPath/@PathFollow2D@21129" unique_id=379882085]
+[node name="SpawnerPoint_41" type="Node2D" parent="SpawnPath/@PathFollow2D@21077" unique_id=419304987]
 
-[node name="@PathFollow2D@21131" type="PathFollow2D" parent="SpawnPath" unique_id=1955151242]
+[node name="@PathFollow2D@21079" type="PathFollow2D" parent="SpawnPath" unique_id=1105556404]
 position = Vector2(766.65857, -1222.6204)
 progress = 9362.574
 rotates = false
 
-[node name="SpawnerPoint_42" type="Node2D" parent="SpawnPath/@PathFollow2D@21131" unique_id=1939772894]
+[node name="SpawnerPoint_42" type="Node2D" parent="SpawnPath/@PathFollow2D@21079" unique_id=699391506]
 
-[node name="@PathFollow2D@21133" type="PathFollow2D" parent="SpawnPath" unique_id=101027280]
+[node name="@PathFollow2D@21081" type="PathFollow2D" parent="SpawnPath" unique_id=1857879897]
 position = Vector2(953.6146, -1101.2441)
 progress = 9585.493
 rotates = false
 
-[node name="SpawnerPoint_43" type="Node2D" parent="SpawnPath/@PathFollow2D@21133" unique_id=1001946146]
+[node name="SpawnerPoint_43" type="Node2D" parent="SpawnPath/@PathFollow2D@21081" unique_id=229250236]
 
-[node name="@PathFollow2D@21135" type="PathFollow2D" parent="SpawnPath" unique_id=1971010162]
+[node name="@PathFollow2D@21083" type="PathFollow2D" parent="SpawnPath" unique_id=1179100761]
 position = Vector2(1046.0806, -1050.4583)
 progress = 9808.411
 rotates = false
 
-[node name="SpawnerPoint_44" type="Node2D" parent="SpawnPath/@PathFollow2D@21135" unique_id=922838217]
+[node name="SpawnerPoint_44" type="Node2D" parent="SpawnPath/@PathFollow2D@21083" unique_id=1083034989]
 
-[node name="@PathFollow2D@21137" type="PathFollow2D" parent="SpawnPath" unique_id=1727647487]
+[node name="@PathFollow2D@21085" type="PathFollow2D" parent="SpawnPath" unique_id=1302395310]
 position = Vector2(1160.9193, -859.48285)
 progress = 10031.329
 rotates = false
 
-[node name="SpawnerPoint_45" type="Node2D" parent="SpawnPath/@PathFollow2D@21137" unique_id=1107481698]
+[node name="SpawnerPoint_45" type="Node2D" parent="SpawnPath/@PathFollow2D@21085" unique_id=754429643]
 
-[node name="@PathFollow2D@21139" type="PathFollow2D" parent="SpawnPath" unique_id=1253701165]
+[node name="@PathFollow2D@21087" type="PathFollow2D" parent="SpawnPath" unique_id=1180063276]
 position = Vector2(1286.1903, -675.10626)
 progress = 10254.248
 rotates = false
 
-[node name="SpawnerPoint_46" type="Node2D" parent="SpawnPath/@PathFollow2D@21139" unique_id=1826386985]
+[node name="SpawnerPoint_46" type="Node2D" parent="SpawnPath/@PathFollow2D@21087" unique_id=1298454281]
 
-[node name="@PathFollow2D@21141" type="PathFollow2D" parent="SpawnPath" unique_id=1469493252]
+[node name="@PathFollow2D@21089" type="PathFollow2D" parent="SpawnPath" unique_id=556845067]
 position = Vector2(1371.373, -597.20074)
 progress = 10477.167
 rotates = false
 
-[node name="SpawnerPoint_47" type="Node2D" parent="SpawnPath/@PathFollow2D@21141" unique_id=1970618916]
+[node name="SpawnerPoint_47" type="Node2D" parent="SpawnPath/@PathFollow2D@21089" unique_id=1493856737]
 
-[node name="@PathFollow2D@21143" type="PathFollow2D" parent="SpawnPath" unique_id=331297976]
+[node name="@PathFollow2D@21091" type="PathFollow2D" parent="SpawnPath" unique_id=1368643945]
 position = Vector2(1396.4272, -377.20157)
 progress = 10700.085
 rotates = false
 
-[node name="SpawnerPoint_48" type="Node2D" parent="SpawnPath/@PathFollow2D@21143" unique_id=1205473235]
+[node name="SpawnerPoint_48" type="Node2D" parent="SpawnPath/@PathFollow2D@21091" unique_id=1870301843]
 
-[node name="@PathFollow2D@21145" type="PathFollow2D" parent="SpawnPath" unique_id=146153542]
+[node name="@PathFollow2D@21093" type="PathFollow2D" parent="SpawnPath" unique_id=1959720895]
 position = Vector2(1440.4713, -158.68849)
 progress = 10923.004
 rotates = false
 
-[node name="SpawnerPoint_49" type="Node2D" parent="SpawnPath/@PathFollow2D@21145" unique_id=764241843]
+[node name="SpawnerPoint_49" type="Node2D" parent="SpawnPath/@PathFollow2D@21093" unique_id=11936886]

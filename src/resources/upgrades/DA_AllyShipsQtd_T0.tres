@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("2_script")
 upgrade_id = "DA_AllyShipsQtd_T0"
-upgrade_name = "Ally Ships"
-description = "Unlocks two allied ships with customizable patrol routes."
+upgrade_name = "Ships"
+description = "Adds two vessels to the shared Ship and Cruiser Ship inventory."
 icon = ExtResource("1_icon")
 category = "AllyShipAmount"
 base_cost = 1200.0

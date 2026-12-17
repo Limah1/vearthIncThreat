@@ -1,14 +1,8 @@
 [gd_scene format=3 uid="uid://debug_menu_scene_1"]
 
 [ext_resource type="Script" path="res://src/ui/debug_menu.gd" id="1_script"]
-
-[ext_resource type="Texture2D" path="res://src/ui/orbital/pause.svg" id="art_pause"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/play.svg" id="art_play"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/settings.svg" id="art_settings"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/upgrades.svg" id="art_upgrades"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/reset.svg" id="art_reset"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/clear.svg" id="art_clear"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/danger.svg" id="art_danger"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/upgrades.svg" id="2_upgrades"]
+[ext_resource type="Texture2D" path="res://src/ui/orbital/reset.svg" id="3_reset"]
 
 [node name="DebugMenu" type="Control"]
 process_mode = 3
@@ -27,175 +21,204 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.005, 0.02, 0.065, 0.80)
+color = Color(0.005, 0.02, 0.065, 0.8)
 
-[node name="PanelContainer" type="PanelContainer" parent="."]
+[node name="Panel" type="PanelContainer" parent="."]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -690
-offset_top = -455
-offset_right = 690
-offset_bottom = 455
+anchor_left = 0.14
+anchor_top = 0.08
+anchor_right = 0.86
+anchor_bottom = 0.92
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="PanelContainer"]
+[node name="Margin" type="MarginContainer" parent="Panel"]
 layout_mode = 2
-theme_override_constants/margin_left = 20
+theme_override_constants/margin_left = 24
 theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 20
+theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 20
 
-[node name="MainSplit" type="HBoxContainer" parent="PanelContainer/MarginContainer"]
+[node name="Columns" type="HBoxContainer" parent="Panel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 40
+theme_override_constants/separation = 26
 
-[node name="LeftColumn" type="VBoxContainer" parent="PanelContainer/MarginContainer/MainSplit"]
-custom_minimum_size = Vector2(400, 0)
+[node name="Settings" type="VBoxContainer" parent="Panel/Margin/Columns"]
+custom_minimum_size = Vector2(440, 0)
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 14
 
-[node name="Title" type="Label" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
+[node name="Title" type="Label" parent="Panel/Margin/Columns/Settings"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
-text = "DEBUG PANEL"
-horizontal_alignment = 1
+text = "AJUSTES DO JOGO"
 theme_type_variation = &"Heading"
 
-[node name="HSeparator" type="HSeparator" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
+[node name="Values" type="GridContainer" parent="Panel/Margin/Columns/Settings"]
 layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 10
+columns = 2
 
-[node name="StatusHeader" type="Label" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
+[node name="CreditsLabel" type="Label" parent="Panel/Margin/Columns/Settings/Values"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "GAME STATUS"
-theme_type_variation = &"Eyebrow"
+text = "Créditos"
 
-[node name="CreditsLabel" type="Label" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
+[node name="Credits" type="SpinBox" parent="Panel/Margin/Columns/Settings/Values"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Credits: $0"
-theme_type_variation = &"Credits"
+size_flags_horizontal = 3
+max_value = 1000000000.0
+allow_greater = true
+prefix = "$"
+accessibility_name = "Créditos"
 
-[node name="CreditsButtons" type="HBoxContainer" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
+[node name="BarriersLabel" type="Label" parent="Panel/Margin/Columns/Settings/Values"]
 layout_mode = 2
-theme_override_constants/separation = 10
+text = "Barreiras iniciais"
 
-[node name="Add1kButton" type="Button" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn/CreditsButtons"]
+[node name="StartingBarriers" type="SpinBox" parent="Panel/Margin/Columns/Settings/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 64.0
+accessibility_name = "Barreiras iniciais"
+
+[node name="BlastersLabel" type="Label" parent="Panel/Margin/Columns/Settings/Values"]
+layout_mode = 2
+text = "Blasters iniciais"
+
+[node name="StartingBlasters" type="SpinBox" parent="Panel/Margin/Columns/Settings/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 64.0
+accessibility_name = "Blasters iniciais"
+
+[node name="CreditsButtons" type="HBoxContainer" parent="Panel/Margin/Columns/Settings"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Add1kButton" type="Button" parent="Panel/Margin/Columns/Settings/CreditsButtons"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "+$1k"
 
-[node name="Add10kButton" type="Button" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn/CreditsButtons"]
+[node name="Add10kButton" type="Button" parent="Panel/Margin/Columns/Settings/CreditsButtons"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "+$10k"
 
-[node name="Add100kButton" type="Button" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn/CreditsButtons"]
+[node name="Add100kButton" type="Button" parent="Panel/Margin/Columns/Settings/CreditsButtons"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "+$100k"
 
-[node name="ResetCreditsButton" type="Button" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn/CreditsButtons"]
+[node name="ResetCreditsButton" type="Button" parent="Panel/Margin/Columns/Settings/CreditsButtons"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Reset"
+text = "Zerar $"
 theme_type_variation = &"Alert"
 
-[node name="Spacer" type="Control" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
-custom_minimum_size = Vector2(0, 10)
+[node name="Separator" type="HSeparator" parent="Panel/Margin/Columns/Settings"]
 layout_mode = 2
 
-[node name="ZoneLabel" type="Label" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
+[node name="AreaSettings" type="HBoxContainer" parent="Panel/Margin/Columns/Settings"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Zone: 1"
+theme_override_constants/separation = 12
 
-[node name="ZoneButtons" type="HBoxContainer" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
+[node name="AreaLabel" type="Label" parent="Panel/Margin/Columns/Settings/AreaSettings"]
 layout_mode = 2
-theme_override_constants/separation = 10
+text = "Bônus de AREA por nível"
 
-[node name="AddZoneButton" type="Button" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn/ZoneButtons"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "+1 Zone"
-
-[node name="SubZoneButton" type="Button" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn/ZoneButtons"]
+[node name="AreaPercent" type="SpinBox" parent="Panel/Margin/Columns/Settings/AreaSettings"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "-1 Zone"
+max_value = 300.0
+step = 0.1
+suffix = "%"
+accessibility_name = "Bônus de AREA por nível"
 
-[node name="ReloadZoneButton" type="Button" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn/ZoneButtons"]
+[node name="AreaStatus" type="Label" parent="Panel/Margin/Columns/Settings"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-text = "Reload"
+theme_type_variation = &"Secondary"
 
-[node name="HSeparator2" type="HSeparator" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
-layout_mode = 2
-
-[node name="GlobalActionsHeader" type="Label" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "GLOBAL ACTIONS"
-theme_type_variation = &"Eyebrow"
-
-[node name="MaxAllButton" type="Button" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-text = "MAX ALL UPGRADES"
-
-[node name="ResetAllButton" type="Button" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-text = "RESET ALL UPGRADES"
-theme_type_variation = &"Alert"
-
-[node name="Spacer2" type="Control" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
+[node name="Spacer" type="Control" parent="Panel/Margin/Columns/Settings"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="CloseButton" type="Button" parent="PanelContainer/MarginContainer/MainSplit/LeftColumn"]
+[node name="SkillTreeButton" type="Button" parent="Panel/Margin/Columns/Settings"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 55)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
-text = "CLOSE [F12]"
+text = "ABRIR ÁRVORE"
+icon = ExtResource("2_upgrades")
+expand_icon = true
+
+[node name="RestartButton" type="Button" parent="Panel/Margin/Columns/Settings"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "REINICIAR NÍVEL"
+icon = ExtResource("3_reset")
+expand_icon = true
+tooltip_text = "Aplica os ajustes e reinicia a missão atual."
 theme_type_variation = &"Primary"
 
-[node name="VSeparator" type="VSeparator" parent="PanelContainer/MarginContainer/MainSplit"]
+[node name="CloseButton" type="Button" parent="Panel/Margin/Columns/Settings"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "FECHAR [F12]"
+
+[node name="Divider" type="VSeparator" parent="Panel/Margin/Columns"]
 layout_mode = 2
 
-[node name="RightColumn" type="VBoxContainer" parent="PanelContainer/MarginContainer/MainSplit"]
+[node name="Upgrades" type="VBoxContainer" parent="Panel/Margin/Columns"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 15
+theme_override_constants/separation = 14
 
-[node name="RightTitle" type="Label" parent="PanelContainer/MarginContainer/MainSplit/RightColumn"]
+[node name="Title" type="Label" parent="Panel/Margin/Columns/Upgrades"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = "ALL UPGRADES (OVERRIDE)"
+text = "NÍVEIS DOS UPGRADES"
 theme_type_variation = &"Eyebrow"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/MarginContainer/MainSplit/RightColumn"]
+[node name="Scroll" type="ScrollContainer" parent="Panel/Margin/Columns/Upgrades"]
 layout_mode = 2
 size_flags_vertical = 3
 follow_focus = true
 horizontal_scroll_mode = 0
 
-[node name="UpgradesList" type="VBoxContainer" parent="PanelContainer/MarginContainer/MainSplit/RightColumn/ScrollContainer"]
+[node name="UpgradesList" type="VBoxContainer" parent="Panel/Margin/Columns/Upgrades/Scroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Actions" type="HBoxContainer" parent="Panel/Margin/Columns/Upgrades"]
+layout_mode = 2
 theme_override_constants/separation = 10
+
+[node name="MaxAllButton" type="Button" parent="Panel/Margin/Columns/Upgrades/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MAXIMIZAR TODOS"
+
+[node name="ResetAllButton" type="Button" parent="Panel/Margin/Columns/Upgrades/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ZERAR TODOS"
+theme_type_variation = &"Alert"

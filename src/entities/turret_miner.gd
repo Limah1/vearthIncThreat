@@ -198,7 +198,7 @@ func _explode_mine(mine_index: int) -> void:
 	if mine_index < 0 or mine_index >= mine_visuals.size():
 		return
 	var explosion_position: Vector3 = mine_visuals[mine_index].global_position
-	GameManager.combat_feedback.pulse(explosion_position, Color("ff9a23"), effective_explosion_radius, 0.24)
+	GameManager.combat_feedback.mine_explosion(explosion_position, effective_explosion_radius)
 	if is_instance_valid(GameManager.mass_combat):
 		GameManager.mass_combat.damage_circle(explosion_position, effective_explosion_radius, effective_damage)
 		_recycle_mine(mine_index)

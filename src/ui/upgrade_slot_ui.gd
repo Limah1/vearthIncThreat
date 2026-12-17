@@ -15,8 +15,7 @@ class_name UpgradeSlotUI
 var is_newly_unlocked: bool = false
 var glow_rotation: float = 0.0
 var _scale_tween: Tween
-var _rank_text := ""
-var _rank_color := Color.WHITE
+var _purchase_tween: Tween
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -99,24 +98,16 @@ func _refresh_ui() -> void:
 	icon_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon_rect.scale = Vector2.ONE
 	
-	if current_lvl >= upgrade_data.max_level:
-		icon_button.rotation_degrees = 45.0
-	else:
-		icon_button.rotation_degrees = 0.0
-		
 	var maxed := current_lvl >= upgrade_data.max_level
+	if not _purchase_tween or not _purchase_tween.is_running():
+		icon_button.rotation_degrees = 45.0 if maxed else 0.0
 	var cost := upgrade_data.get_cost(current_lvl)
 	var affordable: bool = get_node("/root/GameManager").lifetime_credits >= cost
 	icon_button.disabled = maxed or not upgrade_mgr.can_unlock_upgrade(upgrade_data) or not affordable
 	icon_button.theme_type_variation = &"Maxed" if maxed else (&"Selected" if not icon_button.disabled else &"")
 	icon_rect.modulate = Color("9eb4cf") if icon_button.disabled and not maxed else Color.WHITE
-	var rank := "%d/%d" % [current_lvl, upgrade_data.max_level]
-	if maxed:
-		_rank_text = "MAX"
-		_rank_color = Color("#78f2bf")
-	else:
-		_rank_text = "%s   •   $%d" % [rank, int(cost)]
-		_rank_color = Color("#68e5ff") if affordable else Color("#ffacac")
+	if not maxed and not affordable:
+		icon_rect.modulate = Color("ffd9aa")
 	queue_redraw()
 
 func _on_buy_pressed() -> void:
@@ -127,15 +118,44 @@ func _on_buy_pressed() -> void:
 		
 	if upgrade_mgr.purchase_upgrade(upgrade_data):
 		_refresh_ui()
-		# Only the final rank ends the spin as a diamond.
-		icon_button.rotation_degrees = 0.0
+		if _purchase_tween and _purchase_tween.is_valid():
+			_purchase_tween.kill()
+		var final_rank := current_lvl + 1 >= upgrade_data.max_level
 		icon_button.pivot_offset = icon_button.size / 2.0
-		var rotate_tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-		var final_angle: float = 405.0 if current_lvl + 1 >= upgrade_data.max_level else 360.0
-		rotate_tween.tween_property(icon_button, "rotation_degrees", final_angle, 0.5)
-		
-		# Update tooltip if we are still hovering it
-		_on_mouse_entered()
+		_purchase_tween = create_tween().set_ease(Tween.EASE_OUT)
+		if final_rank:
+			icon_button.rotation_degrees = fposmod(icon_button.rotation_degrees, 360.0)
+			_purchase_tween.set_trans(Tween.TRANS_BACK)
+			_purchase_tween.tween_property(icon_button, "rotation_degrees", 405.0, 0.5)
+		else:
+			icon_button.rotation_degrees = -12.0
+			_purchase_tween.set_trans(Tween.TRANS_BACK)
+			_purchase_tween.tween_property(icon_button, "rotation_degrees", 0.0, 0.22)
+		_purchase_tween.tween_callback(func() -> void:
+			icon_button.rotation_degrees = 45.0 if final_rank else 0.0
+		)
+		_show_tooltip(_get_value_change(current_lvl))
+
+func _get_value_change(previous_level: int) -> String:
+	if is_zero_approx(upgrade_data.value_increment) or upgrade_data.category.begins_with("Unlock"):
+		return ""
+	return "%s → %s" % [
+		_format_rank_value(previous_level),
+		_format_rank_value(previous_level + 1),
+	]
+
+func _format_rank_value(level: int) -> String:
+	match upgrade_data.category:
+		"ClickDamage":
+			return "×%s" % String.num(upgrade_data.calculate_multiplier(level), 2)
+		"AutoClickRate", "TurretAttackSpeed", "TurretRange", "DebrisDamage", "SatelliteSpeed", "SatelliteProjectileSpeed", "SatelliteDamage":
+			return "+%s%%" % String.num((upgrade_data.calculate_multiplier(level) - 1.0) * 100.0, 2)
+		"GridExpansion":
+			return "+%s%%" % String.num(upgrade_data.value_increment * level * 100.0, 2)
+		"LaserCooldownReduction":
+			return "−%ss" % String.num(upgrade_data.value_increment * level, 2)
+		_:
+			return "+%s" % String.num(upgrade_data.value_increment * level, 2)
 
 func _on_keyboard_focus() -> void:
 	if icon_button.has_focus() and not icon_button.is_hovered():
@@ -157,10 +177,12 @@ func _on_mouse_entered() -> void:
 	queue_redraw()
 		
 	_animate_scale(1.05)
-	
+	_show_tooltip()
+
+func _show_tooltip(value_change: String = "") -> void:
 	var skill_tree := _find_tree_control()
-	if skill_tree and skill_tree.has_method("show_tooltip") and upgrade_data:
-		skill_tree.show_tooltip(upgrade_data, global_position)
+	if skill_tree and upgrade_data:
+		skill_tree.show_tooltip(upgrade_data, global_position, value_change)
 
 func _on_mouse_exited() -> void:
 	if Engine.is_editor_hint():
@@ -193,23 +215,9 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	if Engine.is_editor_hint() or not upgrade_data:
+	if Engine.is_editor_hint() or not upgrade_data or not is_newly_unlocked:
 		return
-	var font := get_theme_default_font()
-	var x := size.x * 0.5 - 66.0
-	var top := size.y + 12.0
-	var panel := Rect2(x, top, 132.0, 49.0)
-	draw_rect(panel, Color("081a32"))
-	draw_rect(Rect2(x + 8, top, 116, 2), _rank_color)
-	var title := upgrade_data.upgrade_name
-	var pixels := 16
-	while pixels > 12 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x > 128:
-		pixels -= 1
-	draw_string(font, Vector2(x, top + 21), title, HORIZONTAL_ALIGNMENT_CENTER, 132, pixels)
-	draw_string(font, Vector2(x, top + 41), _rank_text, HORIZONTAL_ALIGNMENT_CENTER, 132, 16, _rank_color)
-	if not is_newly_unlocked:
-		return
-		
+
 	var center = size / 2.0
 	var pulse = 1.0 + 0.05 * sin(Time.get_ticks_msec() * 0.006)
 	var radius = 54.0 * pulse

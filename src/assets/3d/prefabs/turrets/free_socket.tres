@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dyqg5370tvi10"]
 
 [sub_resource type="Shader" id="Socket"]
 code = "shader_type spatial;
@@ -15,5 +15,5 @@ void fragment() {
 "
 
 [resource]
-shader = SubResource("Socket")
 render_priority = 1
+shader = SubResource("Socket")

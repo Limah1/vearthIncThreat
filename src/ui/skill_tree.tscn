@@ -49,41 +49,19 @@ theme_override_constants/margin_bottom = 40
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="Header" type="Control" parent="MarginContainer/VBoxContainer" unique_id=1030187996]
+[node name="Header" type="CenterContainer" parent="MarginContainer/VBoxContainer" unique_id=1030187996]
 custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 
-[node name="TitleLabel" type="Label" parent="MarginContainer/VBoxContainer/Header" unique_id=504270933]
-layout_mode = 1
-offset_left = 10.0
-offset_right = 480.0
-offset_bottom = 72.0
-theme_type_variation = &"Heading"
-text = "UPGRADE CENTER"
-vertical_alignment = 1
-
 [node name="RightContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/Header" unique_id=1030187997]
-layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 0
-grow_vertical = 2
-theme_override_constants/separation = 20
-alignment = 2
-
-[node name="BankIcon" type="TextureRect" parent="MarginContainer/VBoxContainer/Header/RightContainer"]
 layout_mode = 2
-mouse_filter = 2
-size_flags_vertical = 4
-texture = ExtResource("art_coin")
-stretch_mode = 3
+theme_override_constants/separation = 20
+alignment = 1
 
 [node name="BalanceLabel" type="Label" parent="MarginContainer/VBoxContainer/Header/RightContainer" unique_id=51991511]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = "BANK CREDITS: $0"
+text = "CREDITS: $0"
 horizontal_alignment = 2
 theme_type_variation = &"Credits"
 size_flags_vertical = 4
@@ -94,7 +72,7 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_override_font_sizes/font_size = 19
 text = "OPTIONS"
-icon = ExtResource("art_settings")
+icon = null
 
 [node name="NextZoneButton" type="Button" parent="MarginContainer/VBoxContainer/Header/RightContainer" unique_id=70993994]
 custom_minimum_size = Vector2(250, 58)
@@ -102,9 +80,48 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_override_font_sizes/font_size = 19
 text = "SELECT MISSION"
-theme_type_variation = &"Primary"
-icon = ExtResource("art_play")
+icon = null
 tooltip_text = "Choose a mission to deploy your fleet."
+
+[node name="TreeTools" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 0
+
+[node name="Search" type="LineEdit" parent="MarginContainer/VBoxContainer/TreeTools"]
+custom_minimum_size = Vector2(310, 44)
+layout_mode = 2
+placeholder_text = "Search upgrades"
+clear_button_enabled = true
+theme_override_font_sizes/font_size = 18
+
+[node name="Count" type="Label" parent="MarginContainer/VBoxContainer/TreeTools"]
+layout_mode = 2
+custom_minimum_size = Vector2(32, 0)
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.85, 0.32, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="ZoomOut" type="Button" parent="MarginContainer/VBoxContainer/TreeTools"]
+custom_minimum_size = Vector2(48, 44)
+layout_mode = 2
+text = "−"
+tooltip_text = "Zoom out"
+theme_override_font_sizes/font_size = 24
+
+[node name="Reset" type="Button" parent="MarginContainer/VBoxContainer/TreeTools"]
+custom_minimum_size = Vector2(84, 44)
+layout_mode = 2
+text = "100%"
+tooltip_text = "Reset zoom"
+theme_override_font_sizes/font_size = 18
+
+[node name="ZoomIn" type="Button" parent="MarginContainer/VBoxContainer/TreeTools"]
+custom_minimum_size = Vector2(48, 44)
+layout_mode = 2
+text = "+"
+tooltip_text = "Zoom in"
+theme_override_font_sizes/font_size = 24
 
 [node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/VBoxContainer" unique_id=2050321563]
 clip_contents = true
@@ -112,10 +129,17 @@ layout_mode = 2
 size_flags_vertical = 3
 follow_focus = true
 
-[node name="GridContainer" type="Control" parent="MarginContainer/VBoxContainer/ScrollContainer" unique_id=2038303017]
+horizontal_scroll_mode = 3
+vertical_scroll_mode = 3
+
+[node name="Canvas" type="Control" parent="MarginContainer/VBoxContainer/ScrollContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+
+[node name="GridContainer" type="Control" parent="MarginContainer/VBoxContainer/ScrollContainer/Canvas" unique_id=2038303017]
+layout_mode = 0
+mouse_filter = 1
 
 [node name="OptionsPanel" type="VBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=1848593920]
 visible = false
@@ -157,6 +181,12 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 21
 text = "Fullscreen Mode"
+
+[node name="ReducedFlashesCheckbox" type="CheckBox" parent="MarginContainer/VBoxContainer/OptionsPanel"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 21
+text = "Reduzir flashes"
 
 [node name="Spacer2" type="Control" parent="MarginContainer/VBoxContainer/OptionsPanel" unique_id=1848593926]
 custom_minimum_size = Vector2(0, 10)
@@ -286,7 +316,7 @@ icon = ExtResource("art_upgrades")
 [node name="TooltipPopup" type="PanelContainer" parent="." unique_id=1351641327]
 visible = false
 mouse_filter = 2
-custom_minimum_size = Vector2(465, 182)
+custom_minimum_size = Vector2(340, 0)
 z_index = 6
 
 
@@ -304,26 +334,44 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="TooltipTitle" type="Label" parent="TooltipPopup/Margin/VBox" unique_id=1513054388]
+[node name="TitleRow" type="HBoxContainer" parent="TooltipPopup/Margin/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="CounterBalance" type="Control" parent="TooltipPopup/Margin/VBox/TitleRow"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TooltipTitle" type="Label" parent="TooltipPopup/Margin/VBox/TitleRow" unique_id=1513054388]
 custom_minimum_size = Vector2(40, 24)
 layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
 theme_override_colors/font_color = Color(0, 0.8, 1, 1)
 theme_override_font_sizes/font_size = 23
 text = "Upgrade Name"
 autowrap_mode = 3
 mouse_filter = 2
 
-[node name="TooltipDetails" type="Label" parent="TooltipPopup/Margin/VBox" unique_id=232622226]
-custom_minimum_size = Vector2(40, 40)
+[node name="TooltipDetails" type="Label" parent="TooltipPopup/Margin/VBox/TitleRow" unique_id=232622226]
+custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
 theme_override_font_sizes/font_size = 18
-text = "COST: $100 | BONUS: +5"
-autowrap_mode = 3
+text = "0/3"
+horizontal_alignment = 2
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="CounterInset" type="Control" parent="TooltipPopup/Margin/VBox/TitleRow"]
+custom_minimum_size = Vector2(10, 0)
+layout_mode = 2
 mouse_filter = 2
 
 [node name="TooltipDesc" type="Label" parent="TooltipPopup/Margin/VBox" unique_id=1970071127]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.7, 0.8, 1)
 theme_override_font_sizes/font_size = 18

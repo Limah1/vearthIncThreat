@@ -33,7 +33,11 @@ func _ready() -> void:
 		if selected_level and spawner.has_method("set_level_config"):
 			spawner.set_level_config(selected_level)
 
-	if UpgradeManager.grid_expansion_for_level(selected_level) > 0.0:
+	if (
+		UpgradeManager.grid_expansion_for_level(selected_level) > 0.0
+		and not game_mgr.has_grid_expansion_camera_animated_once
+	):
+		game_mgr.has_grid_expansion_camera_animated_once = true
 		game_mgr.b_can_animate_camera = false
 		camera.play_grid_expansion()
 	elif game_mgr.b_can_animate_camera:

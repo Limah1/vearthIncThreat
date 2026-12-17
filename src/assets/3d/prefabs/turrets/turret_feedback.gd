@@ -23,6 +23,10 @@ var _glow: MeshInstance3D
 var _mount_scale := 1.0
 
 
+var _laser_sounding := false
+var _miner_preparing := false
+
+
 func _ready() -> void:
 	# Apply the shared atlas before the placement ghost captures the materials.
 	for part in find_children("*", "MeshInstance3D", true, false):
@@ -67,6 +71,7 @@ func next_origin() -> Vector3:
 func play_pulse() -> void:
 	if not _left:
 		return
+	CombatAudio.play_event(CombatAudio.Event.BLASTER)
 	var pod := _left if _next_left else _right
 	_glow.position.x = pod.position.x
 	if _next_left:
@@ -80,6 +85,9 @@ func play_pulse() -> void:
 
 
 func set_laser_light(elapsed: float, cooldown: float) -> void:
+	if elapsed >= 0.0 and not _laser_sounding:
+		CombatAudio.play_event(CombatAudio.Event.LASER)
+	_laser_sounding = elapsed >= 0.0
 	if elapsed >= 0.0:
 		# Strong onset, then a small sustained pulse synchronized with damage ticks.
 		_set_glow(21.0 + 20.0 * exp(-elapsed * 18.0) + 2.0 * cos(elapsed * TAU * 5.0))
@@ -90,6 +98,10 @@ func set_laser_light(elapsed: float, cooldown: float) -> void:
 
 
 func prepare_launch(cooldown: float) -> void:
+	var preparing := is_instance_valid(_drum) and _launch_age >= LAUNCH_TIME and cooldown > 0.0 and cooldown <= 0.3
+	if preparing and not _miner_preparing:
+		CombatAudio.play_event(CombatAudio.Event.MINER_PREPARE)
+	_miner_preparing = preparing
 	if _drum and _launch_age >= LAUNCH_TIME:
 		var lift := smoothstep(0.0, 0.30, 0.30 - cooldown)
 		_drum.rotation.x = -0.22 - 0.32 * lift
@@ -98,6 +110,8 @@ func prepare_launch(cooldown: float) -> void:
 func play_launch() -> void:
 	if not _drum:
 		return
+	_miner_preparing = false
+	CombatAudio.play_event(CombatAudio.Event.MINER_LAUNCH)
 	_launch_age = 0.0
 	_drum.rotation.x = -0.62
 	_drum.position.z = -6.0
@@ -126,12 +140,16 @@ func _process(delta: float) -> void:
 
 
 func _set_glow(diameter: float) -> void:
+	if is_instance_valid(GameManager.combat_feedback) and GameManager.combat_feedback.reduce_flashes:
+		diameter *= 0.55
 	_glow.visible = diameter > 0.5
 	if _glow.visible:
 		_glow.scale = Vector3(diameter, 1.0, diameter)
 
 
 func reset_motion() -> void:
+	_laser_sounding = false
+	_miner_preparing = false
 	_set_glow(0.0)
 	set_process(false)
 	if _left:

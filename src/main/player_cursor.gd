@@ -13,9 +13,7 @@ var final_click_radius: float = 15.0
 var click_damage: float = 1.0
 var auto_click_timer: float = 0.0
 
-var mouse_circle_visual: Node3D
-var border_material_ref: StandardMaterial3D
-var inner_material_ref: StandardMaterial3D
+var mouse_circle_visual: DamageReticle
 var camera: Camera3D
 var _game_manager_ref: Node = null
 var _upgrade_manager_ref: Node = null
@@ -31,55 +29,56 @@ func _ready() -> void:
 	if not camera:
 		camera = get_viewport().get_camera_3d()
 	
-	mouse_circle_visual = Node3D.new()
-	add_child(mouse_circle_visual)
-	border_material_ref = _add_cursor_layer(true)
-	inner_material_ref = _add_cursor_layer(false)
+	var overlay := CanvasLayer.new()
+	overlay.layer = 100
+	add_child(overlay)
+	mouse_circle_visual = DamageReticle.new()
+	overlay.add_child(mouse_circle_visual)
 
 	# Connect dynamic stats calculations
 	_recalculate_click_stats()
 	get_node("/root/UpgradeManager").upgrade_purchased.connect(func(_id, _lvl): _recalculate_click_stats())
 	_apply_cursor_state()
 
-# Unit XZ geometry is built once. The parent supplies the current click radius.
-func _add_cursor_layer(outline: bool) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.vertex_color_use_as_albedo = true
-	material.no_depth_test = true
-	material.render_priority = 99 if outline else 100
-	material.albedo_color.a = 0.9
+# Screen-space geometry stays crisp over bright ships and 3D effects.
+class DamageReticle extends Node2D:
+	const INK := Color("#020817")
+	const CYAN := Color("#00f5ff")
+	const PULSE_SECONDS := 0.12
+	var _remaining := 0.0
+	var _confirmed := false
+	var _range_px := 0.0
 
-	var mesh := ImmediateMesh.new()
-	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, material)
-	var ink := Color("#06152e")
-	mesh.surface_set_color(ink if outline else Color("79efff"))
-	var base := 1.02 if outline else 0.95
-	var half_width := 0.26 if outline else 0.16
-	var tip := 0.45 if outline else 0.55
-	const TRIANGLE_COUNT := 6
-	const VISUAL_SCALE := 1.5
-	for i in range(TRIANGLE_COUNT):
-		var radial := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / TRIANGLE_COUNT) * VISUAL_SCALE
-		var side := radial.cross(Vector3.UP) * half_width
-		mesh.surface_add_vertex(radial * base - side)
-		mesh.surface_add_vertex(radial * base + side)
-		mesh.surface_add_vertex(radial * tip)
+	func pulse(confirmed: bool) -> void:
+		_confirmed = confirmed
+		_remaining = PULSE_SECONDS
+		queue_redraw()
 
-	mesh.surface_set_color(ink if outline else Color("ffda5a"))
-	var radius := 0.19 if outline else 0.12
-	for i in range(32):
-		mesh.surface_add_vertex(Vector3.ZERO)
-		mesh.surface_add_vertex(Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 32.0) * radius)
-		mesh.surface_add_vertex(Vector3.FORWARD.rotated(Vector3.UP, TAU * (i + 1) / 32.0) * radius)
-	mesh.surface_end()
-	var visual := MeshInstance3D.new()
-	visual.mesh = mesh
-	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mouse_circle_visual.add_child(visual)
-	return material
+	func update_visual(delta: float, range_px: float) -> void:
+		if _remaining > 0.0 or not is_equal_approx(_range_px, range_px):
+			_remaining = maxf(0.0, _remaining - delta)
+			_range_px = range_px
+			queue_redraw()
+
+	func _draw() -> void:
+		var strength := _remaining / PULSE_SECONDS
+		var radius := 20.0 - 3.0 * strength
+		var accent := CYAN.lerp(Color.WHITE, strength if _confirmed else 0.0)
+		# The range ring tracks upgrades independently of the animated sight.
+		if _range_px > 28.0:
+			draw_arc(Vector2.ZERO, _range_px, 0.0, TAU, 80, Color(INK, 0.7), 3.0, true)
+			draw_arc(Vector2.ZERO, _range_px, 0.0, TAU, 80, Color(CYAN, 0.75), 1.5, true)
+		for i in range(4):
+			var angle := i * TAU / 4.0
+			var axis := Vector2.from_angle(angle)
+			var start := angle + 0.28
+			var end := angle + PI / 2.0 - 0.28
+			draw_arc(Vector2.ZERO, radius, start - 0.1, end + 0.1, 16, INK, 8.0, true)
+			draw_arc(Vector2.ZERO, radius, start, end, 16, Color.WHITE, 3.0, true)
+			draw_line(axis * (radius - 10.0), axis * (radius + 7.0), INK, 8.0, true)
+			draw_line(axis * (radius - 8.0), axis * (radius + 5.0), accent, 4.0, true)
+		draw_circle(Vector2.ZERO, 5.0, INK, true, -1.0, true)
+		draw_circle(Vector2.ZERO, 2.5, Color.WHITE, true, -1.0, true)
 
 func _on_game_state_changed(_new_state: int) -> void:
 	_apply_cursor_state()
@@ -158,28 +157,12 @@ func _process(delta: float) -> void:
 		
 	if camera and mouse_circle_visual:
 		mouse_circle_visual.visible = true
-		var plane_pos = project_mouse_to_plane()
-		mouse_circle_visual.global_position = Vector3(plane_pos.x, 0.1, plane_pos.y)
-		
-		mouse_circle_visual.rotate_y(-TAU * delta / 4.0)
-		# Pulsing animation: sharp, rapid contraction of 25% repeating every 1.2 seconds
-		var loop_time = 1.2
-		var t = wrapf(Time.get_ticks_msec() * 0.001, 0.0, loop_time)
-		var pulse = 1.0
-		var dip_duration = 0.3 # 0.3 seconds to complete the quick pulse contraction
-		if t < dip_duration:
-			var nt = t / dip_duration
-			var dip_amount = 0.25 * sin(nt * PI)
-			pulse = 1.0 - dip_amount
-			
-		mouse_circle_visual.scale = Vector3(final_click_radius * pulse, 1.0, final_click_radius * pulse)
-		
-		if border_material_ref and inner_material_ref:
-			# Fade out slightly as it contracts
-			var alpha_factor = lerp(0.5, 1.0, (pulse - 0.75) / 0.25)
-			border_material_ref.albedo_color.a = 0.9 * alpha_factor
-			inner_material_ref.albedo_color.a = 0.9 * alpha_factor
-			
+		var mouse := get_viewport().get_mouse_position()
+		mouse_circle_visual.position = mouse
+		var center := project_mouse_to_plane()
+		var edge := Vector3(center.x + final_click_radius, 0.0, center.y)
+		mouse_circle_visual.update_visual(delta, mouse.distance_to(camera.unproject_position(edge)))
+
 	# Automatic hover damage sweep tick loop (always active)
 	var upgrade_mgr = _upgrade_manager_ref
 	if not upgrade_mgr:
@@ -213,8 +196,14 @@ func _perform_click_sweep() -> void:
 	sweep_at(project_mouse_to_plane())
 
 func sweep_at(click_pos: Vector2) -> void:
+	var confirmed := false
+	var queued := false
 	if is_instance_valid(GameManager.mass_combat):
-		GameManager.mass_combat.damage_circle(Vector3(click_pos.x, 0, click_pos.y), final_click_radius, click_damage)
+		var result: int = GameManager.mass_combat.damage_circle(Vector3(click_pos.x, 0, click_pos.y), final_click_radius, click_damage)
+		if GameManager.mass_combat is EnemyGPUCombat:
+			queued = result > 0
+		else:
+			confirmed = result > 0
 	# Query nearby grid cells instead of scanning every active target.
 	var targets = GameManager.get_nearby_entities(
 		Vector3(click_pos.x, 0.0, click_pos.y),
@@ -241,4 +230,8 @@ func sweep_at(click_pos: Vector2) -> void:
 		
 		# Hit if the hover circle overlaps anywhere with the target's physical shape bounds
 		if dist <= (final_click_radius + target_radius):
-			DamageSystemScript.apply(target, click_damage, DamageSystemScript.Team.ALLY)
+			if DamageSystemScript.apply(target, click_damage, DamageSystemScript.Team.ALLY):
+				confirmed = true
+
+	if (confirmed or queued) and mouse_circle_visual:
+		mouse_circle_visual.pulse(confirmed)

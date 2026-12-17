@@ -26,9 +26,9 @@ func _run() -> void:
 
 	first_controller.begin_ally_ship_placement()
 	first_controller.preview_orientation = 3
-	first_controller._commit_preview(Vector2i(2, 2))
+	first_controller._commit_preview(Vector2(-215.5, -157.25))
 	first_controller.begin_defense_block_placement()
-	first_controller._commit_preview(Vector2i(0, 1))
+	first_controller._commit_preview(Vector2(220, 40))
 	var first_ship := first_controller.placed_ally_ships[0]
 	first_controller.ship_route_extensions[first_ship] = Vector3i(1, 0, -2)
 	_expect(
@@ -59,7 +59,7 @@ func _run() -> void:
 	_expect(restored.get_defense_blocks_remaining() == 2, "Restored Barrier must consume its inventory unit.")
 	if not restored.placed_ally_ships.is_empty():
 		var ship := restored.placed_ally_ships[0]
-		_expect(restored.anchor_by_actor.get(ship) == Vector2i(2, 2), "Ship anchor cell must round-trip.")
+		_expect(Vector2(restored.anchor_by_actor.get(ship)).is_equal_approx(Vector2(-215.5, -157.25)), "Free ship center must round-trip.")
 		_expect(int(restored.orientation_by_actor.get(ship, -1)) == 3, "Ship orientation must round-trip.")
 		_expect(restored.ship_route_extensions.get(ship) == Vector3i(1, 0, -2),
 			"Custom patrol dimensions must round-trip.")
@@ -77,7 +77,7 @@ func _run() -> void:
 	restored.restore_saved_layout()
 	_expect(not restored._layout_io_suspended, "Restoring an empty layout must finish immediately.")
 	restored.begin_ally_ship_placement()
-	restored._commit_preview(Vector2i(2, 2))
+	restored._commit_preview(Vector2(-215.5, -157.25))
 	_expect(restored.get_placed_ship_count() == 1, "The first Ally Ship must place after restoring an empty layout.")
 	_expect((GridLayoutStoreScript.load_layout(layout_key).get("actors", []) as Array).size() == 1,
 		"The first Ally Ship must save after restoring an empty layout.")

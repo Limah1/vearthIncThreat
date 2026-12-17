@@ -55,12 +55,15 @@ var debris_chance: float = 0.0
 # Camera transition trigger from purchases
 var b_can_animate_camera: bool = false
 var has_camera_animated_once: bool = false
+var has_grid_expansion_camera_animated_once: bool = false
 
 const SAVE_PATH = "user://save_game.json"
 const SAVE_VERSION := 1
+const DEFAULT_STARTING_BARRIERS := 4
+const DEFAULT_STARTING_BLASTERS := 2
 var progress_save_path := SAVE_PATH
-var starting_barriers := 4
-var starting_blasters := 4
+var starting_barriers := DEFAULT_STARTING_BARRIERS
+var starting_blasters := DEFAULT_STARTING_BLASTERS
 var is_fully_loaded: bool = false
 
 var combat_feedback: MassEnemyFeedback
@@ -131,6 +134,7 @@ func reset_game() -> void:
 	current_zone = 1
 	b_can_animate_camera = false
 	has_camera_animated_once = false
+	has_grid_expansion_camera_animated_once = false
 	eliminated_threats = 0
 	current_level_completed = false
 	current_level_perfect = false
@@ -226,6 +230,14 @@ func start_level(config: LevelConfig) -> void:
 	get_tree().change_scene_to_file("res://src/main/bootstrap.tscn")
 
 func select_level(config: LevelConfig) -> void:
+	if config.is_playtest and selected_level_config != config:
+		lifetime_credits = 10000.0
+		starting_barriers = config.starting_defense_blocks
+		starting_blasters = config.starting_defense_blasters
+		UpgradeManager.purchased_levels.clear()
+		b_can_animate_camera = false
+		has_grid_expansion_camera_animated_once = false
+		debris_chance = 0.0
 	selected_level_config = config
 	if not config.resource_path.is_empty():
 		selected_level_config_path = config.resource_path
@@ -233,12 +245,18 @@ func select_level(config: LevelConfig) -> void:
 	_reset_run_stats()
 	change_state(get_initial_game_state(), false)
 
-func restart_current_level() -> void:
-	if current_state != GameState.PLAYING:
+func restart_current_level(replay_area_animation: bool = false) -> void:
+	if current_state != GameState.PLAYING and not replay_area_animation:
+		return
+	if current_state == GameState.TRANSITION:
 		return
 	# End combat without banking this attempt. The grid restores its pre-wave layout on load.
+	if replay_area_animation:
+		has_grid_expansion_camera_animated_once = false
 	_reset_run_stats()
 	change_state(GameState.PREPARATION)
+	if replay_area_animation:
+		change_state(get_initial_game_state(), false)
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
@@ -302,6 +320,9 @@ func planet_destroyed() -> void:
 	end_round()
 
 func _on_upgrade_purchased(upgrade_id: String, _new_level: int) -> void:
+	var upgrade := UpgradeManager.upgrades_by_id.get(upgrade_id) as UpgradeData
+	if upgrade and upgrade.category == "GridExpansion":
+		has_grid_expansion_camera_animated_once = false
 	if upgrade_id == "DA_UnlockAsteroids" and not has_camera_animated_once:
 		b_can_animate_camera = true
 		has_camera_animated_once = true
@@ -313,6 +334,9 @@ func _on_upgrade_purchased(upgrade_id: String, _new_level: int) -> void:
 	save_game()
 
 func save_game() -> void:
+	var level_config := get_selected_level_config()
+	if level_config and level_config.is_playtest:
+		return
 	if DisplayServer.get_name() == "headless" and progress_save_path == SAVE_PATH:
 		return
 	var file := FileAccess.open(progress_save_path + ".tmp", FileAccess.WRITE)
@@ -359,10 +383,10 @@ func load_game() -> void:
 			var rank: Variant = upgrades.get(id, upgrades.get(legacy_id, 0))
 			if rank is int or rank is float:
 				UpgradeManager.purchased_levels[id] = clampi(int(rank), 0, UpgradeManager.upgrades_by_id[id].max_level)
-	var barriers: Variant = parsed.get("starting_barriers", 4)
+	var barriers: Variant = parsed.get("starting_barriers", DEFAULT_STARTING_BARRIERS)
 	if barriers is int or barriers is float:
 		starting_barriers = clampi(int(barriers), 0, 64)
-	var blasters: Variant = parsed.get("starting_blasters", 4)
+	var blasters: Variant = parsed.get("starting_blasters", DEFAULT_STARTING_BLASTERS)
 	if blasters is int or blasters is float:
 		starting_blasters = clampi(int(blasters), 0, 64)
 	credits_changed.emit(run_credits, lifetime_credits)
@@ -376,6 +400,8 @@ func _complete_current_level() -> void:
 	if not is_instance_valid(config) or current_level_completed:
 		return
 	current_level_completed = true
+	if config.is_playtest:
+		return
 	completed_levels[config.level_number] = true
 	var next_level_number := mini(config.level_number + 1, FINAL_CAMPAIGN_LEVEL)
 	highest_unlocked_level = maxi(highest_unlocked_level, next_level_number)

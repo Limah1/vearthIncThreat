@@ -40,6 +40,14 @@ static func save_layout(layout_key: String, layout: Dictionary) -> Error:
 	var root := _read_root()
 	root["version"] = SAVE_VERSION
 	var layouts: Dictionary = root.get("layouts", {}) as Dictionary
+	# Keep the original rectangular layout when migrating to circular placement.
+	var previous: Dictionary = layouts.get(layout_key, {})
+	for entry in previous.get("actors", []):
+		if entry is Dictionary and entry.has("anchor"):
+			if not root.has("legacy_layouts"):
+				root["legacy_layouts"] = {}
+			root["legacy_layouts"][layout_key] = previous
+			break
 	layouts[layout_key] = layout.duplicate(true)
 	root["layouts"] = layouts
 

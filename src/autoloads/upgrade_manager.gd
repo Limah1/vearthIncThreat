@@ -5,8 +5,6 @@ signal upgrade_purchased(upgrade_id: String, new_level: int)
 
 const DEFAULT_SKILL_TREE_CONFIG_PATH := "res://src/resources/skill_trees/MainSkillTreeConfig.tres"
 const GRID_EXPANSION_FIRST_LEVEL := 6
-# Temporary test grant. Keep the player's saved purchases and credit balance untouched.
-const TEST_GRID_EXPANSION_PURCHASED := true
 
 # Holds all loaded UpgradeData resources
 var upgrades_list: Array[UpgradeData] = []
@@ -69,8 +67,6 @@ func _load_upgrades_from_directory(directory_path: String) -> void:
 	directory.list_dir_end()
 
 func get_upgrade_level(upgrade_id: String) -> int:
-	if TEST_GRID_EXPANSION_PURCHASED and upgrade_id == "DA_GridExpansion_T0":
-		return 1
 	return purchased_levels.get(upgrade_id, 0)
 
 func grid_expansion_for_level(level: LevelConfig) -> float:

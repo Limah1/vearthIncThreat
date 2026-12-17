@@ -15,24 +15,6 @@ func is_cell_inside(cell: Vector2i) -> bool:
 func is_cell_blocked(cell: Vector2i) -> bool:
 	return blocked_cells.has(cell)
 
-func expanded(bonus: float) -> GridPrototypeConfig:
-	# Never resize the shared resource when entering or restarting a mission.
-	var result := duplicate() as GridPrototypeConfig
-	result.columns = roundi(columns * (1.0 + bonus))
-	result.rows = roundi(rows * (1.0 + bonus))
-	result.cell_size = cell_size * columns * (1.0 + bonus) / result.columns
-	result.blocked_cells = []
-	var center := Vector2i(columns >> 1, rows >> 1)
-	for cell in blocked_cells:
-		if cell == center and columns % 2 == 1 and rows % 2 == 1:
-			# On an even board the planet straddles the four central cells.
-			for x in range((result.columns - 1) >> 1, (result.columns >> 1) + 1):
-				for y in range((result.rows - 1) >> 1, (result.rows >> 1) + 1):
-					result.blocked_cells.append(Vector2i(x, y))
-		else:
-			result.blocked_cells.append(result.remap_cell(cell, Vector2i(columns, rows)))
-	return result
-
 func remap_cell(cell: Vector2i, old_size: Vector2i) -> Vector2i:
 	# Insert the extra row and column at the center, keeping each side intact.
 	var growth := Vector2i(columns, rows) - old_size

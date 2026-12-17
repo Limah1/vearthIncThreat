@@ -1,20 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://src/assets/3d/orbita/BastionPlate.gltf" id="ship"]
-[ext_resource type="Material" path="res://src/assets/3d/prefabs/turrets/free_socket.tres" id="slot_material"]
-
-[sub_resource type="QuadMesh" id="FreeSocket"]
-material = ExtResource("slot_material")
-orientation = 1
-size = Vector2(36, 36)
-
 [node name="BarrierVisual" type="Node3D" unique_id=1690885164]
 
 [node name="MountSpots" type="Node3D" parent="." unique_id=2039127943]
-
-[node name="MountSpot0" type="MeshInstance3D" parent="MountSpots"]
-position = Vector3(0, 4.5, 0)
-mesh = SubResource("FreeSocket")
 
 [node name="Model" type="Node3D" parent="."]
 

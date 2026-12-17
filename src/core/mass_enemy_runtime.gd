@@ -113,7 +113,11 @@ func _on_combat_events(kills: int, _escaped: int, credits: float, planet_damage:
 		if is_instance_valid(node):
 			DamageSystem.apply(node, obstacles[id], DamageSystem.Team.ENEMY)
 	if planet_damage > 0 and (level_config == null or not level_config.mass_planet_invulnerable):
-		DamageSystem.apply(GameManager.get_player_planet(), planet_damage, DamageSystem.Team.ENEMY)
+		var planet := GameManager.get_player_planet()
+		if planet is PlayerPlanet:
+			planet.receive_damage(planet_damage, DamageSystem.Team.ENEMY, combat.delivered_planet_impact_position)
+		else:
+			DamageSystem.apply(planet, planet_damage, DamageSystem.Team.ENEMY)
 	if credits > 0:
 		GameManager.add_credits(credits)
 	# Defeat takes precedence over a simultaneous final kill.

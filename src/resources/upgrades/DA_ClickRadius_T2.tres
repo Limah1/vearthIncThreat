@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("2_hxkoh")
 upgrade_id = "DA_ClickRadius_T2"
-upgrade_name = "Click Radius"
-description = "Increases 20% on clicker radius."
+upgrade_name = "Cursor Radius"
+description = "Increases cursor radius by 20%."
 icon = ExtResource("1_one40")
 category = "ClickRadius"
 base_cost = 18.0

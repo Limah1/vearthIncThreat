@@ -35,6 +35,10 @@ var _kills: int = 0
 var _escaped: int = 0
 var _credits: float = 0.0
 var _planet_damage: float = 0.0
+var _strongest_planet_impact_damage := 0.0
+var _planet_impact_position := Vector3.INF
+## Position available to combat_events listeners during synchronous delivery.
+var delivered_planet_impact_position := Vector3.INF
 var _obstacle_damage: Dictionary = {}
 
 var shot_positions := PackedVector3Array()
@@ -95,6 +99,9 @@ func reset_combat() -> void:
 	_escaped = 0
 	_credits = 0
 	_planet_damage = 0
+	_strongest_planet_impact_damage = 0.0
+	_planet_impact_position = Vector3.INF
+	delivered_planet_impact_position = Vector3.INF
 	_obstacle_damage.clear()
 	_contact.fill(-1)
 	_heads.clear()
@@ -180,9 +187,9 @@ func _move_asteroid(slot: int, data: EnemyData, delta: float) -> void:
 	else:
 		enemy_world.headings[slot] += data.rotation_speed * delta
 	var impact_radius := planet_radius + (data.radius if data.planet_contact_includes_radius else 0.0)
-	if segment_circle_fraction(origin, destination, planet_position, impact_radius) >= 0:
-		_planet_damage += data.damage
-		total_planet_damage += data.damage
+	var planet_hit := segment_circle_fraction(origin, destination, planet_position, impact_radius)
+	if planet_hit >= 0.0:
+		_record_planet_damage(data.damage, origin.lerp(destination, planet_hit))
 		_escaped += 1
 		total_escaped += 1
 		_feedback.append({"kind": "impact", "position": enemy_world.positions[slot]})
@@ -432,8 +439,7 @@ func _update_projectiles(delta: float) -> void:
 				_damage_obstacle(obstacle_index, shot_damage[i])
 				hit = true
 			elif planet_hit >= 0:
-				_planet_damage += shot_damage[i]
-				total_planet_damage += shot_damage[i]
+				_record_planet_damage(shot_damage[i], origin.lerp(destination, planet_hit))
 				hit = true
 		shot_lifetimes[i] -= delta
 		if hit or shot_lifetimes[i] <= 0:
@@ -513,6 +519,16 @@ func _damage_obstacle(index: int, damage: float) -> void:
 	_obstacle_damage[obstacle.id] = float(_obstacle_damage.get(obstacle.id, 0.0)) + damage
 
 
+func _record_planet_damage(amount: float, impact_position: Vector3) -> void:
+	_planet_damage += amount
+	total_planet_damage += amount
+	_record_planet_impact(amount, impact_position)
+
+func _record_planet_impact(amount: float, impact_position: Vector3) -> void:
+	if amount > _strongest_planet_impact_damage:
+		_strongest_planet_impact_damage = amount
+		_planet_impact_position = impact_position
+
 func flush_combat_events() -> void:
 	if not _feedback.is_empty():
 		var events := _feedback
@@ -525,10 +541,14 @@ func flush_combat_events() -> void:
 	var escaped := _escaped
 	var credits := _credits
 	var planet_damage := _planet_damage
+	delivered_planet_impact_position = _planet_impact_position
 	var obstacle_damage := _obstacle_damage
 	_kills = 0
 	_escaped = 0
 	_credits = 0
 	_planet_damage = 0
+	_strongest_planet_impact_damage = 0.0
+	_planet_impact_position = Vector3.INF
 	_obstacle_damage = {}
 	combat_events.emit(kills, escaped, credits, planet_damage, obstacle_damage)
+	delivered_planet_impact_position = Vector3.INF
