@@ -4,11 +4,14 @@ extends Control
 
 signal empty_cell_pressed(grid_position: Vector2i)
 signal node_pressed(node_data: SkillTreeNodeData)
+signal search_results_changed(count: int)
 
 const SLOT_SIZE := Vector2(92.0, 92.0)
 
 var tree_config: SkillTreeConfig
 var selected_node: SkillTreeNodeData
+var search_query := ""
+var search_matches: Array[SkillTreeNodeData] = []
 
 func set_tree_config(new_config: SkillTreeConfig) -> void:
 	tree_config = new_config
@@ -21,10 +24,11 @@ func set_selected_node(node_data: SkillTreeNodeData) -> void:
 
 func refresh() -> void:
 	for child in get_children():
+		remove_child(child)
 		child.queue_free()
 	if not is_instance_valid(tree_config):
 		custom_minimum_size = Vector2(800.0, 600.0)
-		queue_redraw()
+		update_search(search_query)
 		return
 
 	custom_minimum_size = tree_config.get_canvas_size(SLOT_SIZE)
@@ -33,6 +37,7 @@ func refresh() -> void:
 			var grid_position := Vector2i(x, y)
 			var node_data := tree_config.find_node_at(grid_position)
 			var slot_button := Button.new()
+			slot_button.set_meta(&"grid_position", grid_position)
 			slot_button.position = tree_config.grid_to_canvas(grid_position)
 			slot_button.size = SLOT_SIZE
 			slot_button.clip_text = true
@@ -41,7 +46,7 @@ func refresh() -> void:
 				slot_button.text = node_data.upgrade.upgrade_name
 				slot_button.icon = node_data.upgrade.icon
 				slot_button.expand_icon = true
-				slot_button.tooltip_text = "%s\n%s\nCell: %s" % [
+				slot_button.tooltip_text = "%s\n%s\nCell: %s\nRight-click for actions" % [
 					node_data.upgrade.upgrade_name,
 					node_data.upgrade.upgrade_id,
 					grid_position
@@ -55,6 +60,26 @@ func refresh() -> void:
 				slot_button.tooltip_text = "Place an upgrade at cell (%d, %d)" % [x, y]
 				slot_button.pressed.connect(_on_empty_button_pressed.bind(grid_position))
 			add_child(slot_button)
+	update_search(search_query)
+
+func get_placed_bounds() -> Rect2:
+	var bounds := Rect2()
+	for node_data in tree_config.nodes:
+		if not is_instance_valid(node_data) or not is_instance_valid(node_data.upgrade):
+			continue
+		var slot := Rect2(tree_config.grid_to_canvas(node_data.grid_position), SLOT_SIZE)
+		bounds = bounds.merge(slot) if bounds.has_area() else slot
+	return bounds if bounds.has_area() else Rect2(Vector2.ZERO, custom_minimum_size)
+
+func update_search(text: String) -> void:
+	search_query = text.strip_edges()
+	search_matches.clear()
+	if is_instance_valid(tree_config) and not search_query.is_empty():
+		for node_data in tree_config.nodes:
+			if is_instance_valid(node_data) and is_instance_valid(node_data.upgrade):
+				if node_data.upgrade.upgrade_name.findn(search_query) >= 0:
+					search_matches.append(node_data)
+	search_results_changed.emit(search_matches.size())
 	queue_redraw()
 
 func _draw() -> void:
@@ -76,6 +101,10 @@ func _draw() -> void:
 				line_color = Color(0.95, 0.95, 1.0, 0.9)
 			draw_line(parent_center, child_center, Color(0.0, 0.0, 0.0, 0.8), 7.0, true)
 			draw_line(parent_center, child_center, line_color, 3.0, true)
+
+	for node_data in search_matches:
+		var slot_rect := Rect2(tree_config.grid_to_canvas(node_data.grid_position), SLOT_SIZE)
+		draw_rect(slot_rect.grow(5.0), Color("ffdb52"), false, 3.0)
 
 func _on_empty_button_pressed(grid_position: Vector2i) -> void:
 	empty_cell_pressed.emit(grid_position)

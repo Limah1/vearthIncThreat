@@ -4,12 +4,22 @@ extends VBoxContainer
 const CONFIG_PATH := "res://src/resources/skill_trees/MainSkillTreeConfig.tres"
 const UPGRADE_DIRECTORY := "res://src/resources/upgrades"
 const CANVAS_SCRIPT := preload("res://addons/skill_tree_designer/skill_tree_designer_canvas.gd")
+const MIN_ZOOM := 0.5
+const MAX_ZOOM := 2.0
+const ZOOM_STEP := 0.1
+const FRAME_MARGIN := 24.0
+const RIGHT_DRAG_THRESHOLD := 6.0
 
 enum InteractionMode {
 	NORMAL,
 	CONNECT,
 	MOVE,
 }
+
+class NodeRemoval:
+	var node: SkillTreeNodeData
+	var index: int
+	var child_link_indices: Dictionary[SkillTreeNodeData, int] = {}
 
 var tree_config: SkillTreeConfig
 var selected_node: SkillTreeNodeData
@@ -18,6 +28,22 @@ var interaction_mode: InteractionMode = InteractionMode.NORMAL
 var is_dirty: bool = false
 
 var canvas: SkillTreeDesignerCanvas
+var canvas_scroll: ScrollContainer
+var canvas_content: Control
+var tree_search: LineEdit
+var search_count: Label
+var zoom_reset: Button
+var zoom := 1.0
+var view_change_id := 0
+var initial_view_positioned := false
+var pan_button := MOUSE_BUTTON_NONE
+var pan_start_mouse := Vector2.ZERO
+var pan_start_scroll := Vector2.ZERO
+var right_click_node: SkillTreeNodeData
+var right_drag_started := false
+var slot_menu: PopupMenu
+var menu_node: SkillTreeNodeData
+var removal_history: Array[NodeRemoval] = []
 var status_label: Label
 var selected_label: Label
 var prerequisites_label: RichTextLabel
@@ -48,6 +74,7 @@ func _ready() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_build_interface()
+	visibility_changed.connect(_position_initial_view)
 	call_deferred("_load_config")
 
 func _build_interface() -> void:
@@ -91,25 +118,32 @@ func _build_interface() -> void:
 	status_label.add_theme_color_override("font_color", Color(0.65, 0.8, 1.0))
 	add_child(status_label)
 
+	_build_navigation_toolbar()
 	var split := HSplitContainer.new()
 	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.split_offset = -310
 	add_child(split)
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	split.add_child(scroll)
+	canvas_scroll = ScrollContainer.new()
+	canvas_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	canvas_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split.add_child(canvas_scroll)
+
+	canvas_content = Control.new()
+	canvas_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	canvas_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	canvas_scroll.add_child(canvas_content)
+	canvas_content.resized.connect(_center_canvas)
 
 	canvas = CANVAS_SCRIPT.new() as SkillTreeDesignerCanvas
-	canvas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	canvas.focus_mode = Control.FOCUS_CLICK
 	canvas.empty_cell_pressed.connect(_on_empty_cell_pressed)
 	canvas.node_pressed.connect(_on_node_pressed)
-	scroll.add_child(canvas)
+	canvas.search_results_changed.connect(_show_search_count)
+	canvas.minimum_size_changed.connect(_sync_canvas_size)
+	canvas_content.add_child(canvas)
+	tree_search.text_changed.connect(canvas.update_search)
 
 	var side_panel := VBoxContainer.new()
 	side_panel.custom_minimum_size.x = 300.0
@@ -117,7 +151,7 @@ func _build_interface() -> void:
 	split.add_child(side_panel)
 
 	var instructions := Label.new()
-	instructions.text = "Click an empty slot to search and place an upgrade.\nSelect a node to connect, move, or remove it."
+	instructions.text = "Click an empty slot to place an upgrade. Right-click an upgrade for actions.\nScroll to zoom. Drag with the middle or right mouse button to pan."
 	instructions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	side_panel.add_child(instructions)
 
@@ -167,12 +201,173 @@ func _build_interface() -> void:
 	legend.modulate = Color(0.75, 0.8, 0.9)
 	side_panel.add_child(legend)
 
+	slot_menu = PopupMenu.new()
+	slot_menu.add_item("Remove From Tree")
+	slot_menu.id_pressed.connect(_on_slot_menu_item_pressed)
+	add_child(slot_menu)
 	_build_picker_popup()
 	_build_creation_popup()
 	validation_dialog = AcceptDialog.new()
 	validation_dialog.title = "Skill Tree Validation"
 	add_child(validation_dialog)
 	_refresh_selected_panel()
+
+func _build_navigation_toolbar() -> void:
+	var toolbar := HBoxContainer.new()
+	add_child(toolbar)
+	tree_search = LineEdit.new()
+	tree_search.placeholder_text = "Search placed upgrades"
+	tree_search.clear_button_enabled = true
+	tree_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	toolbar.add_child(tree_search)
+	search_count = Label.new()
+	toolbar.add_child(search_count)
+	var zoom_out := _make_button("−", func(): _zoom_at(zoom - ZOOM_STEP, canvas_scroll.size * 0.5))
+	zoom_out.tooltip_text = "Zoom out"
+	toolbar.add_child(zoom_out)
+	zoom_reset = _make_button("100%", func(): _zoom_at(1.0, canvas_scroll.size * 0.5))
+	zoom_reset.tooltip_text = "Reset zoom to 100%"
+	toolbar.add_child(zoom_reset)
+	var zoom_in := _make_button("+", func(): _zoom_at(zoom + ZOOM_STEP, canvas_scroll.size * 0.5))
+	zoom_in.tooltip_text = "Zoom in"
+	toolbar.add_child(zoom_in)
+	var frame_tree := _make_button("Frame Tree", _frame_tree)
+	frame_tree.tooltip_text = "Fit all placed upgrades in the view"
+	toolbar.add_child(frame_tree)
+
+func _show_search_count(count: int) -> void:
+	search_count.text = str(count) if not tree_search.text.strip_edges().is_empty() else ""
+
+func _sync_canvas_size() -> void:
+	canvas.size = canvas.custom_minimum_size
+	canvas_content.custom_minimum_size = canvas.size * zoom
+	_center_canvas()
+
+func _center_canvas() -> void:
+	canvas.position = (canvas_content.size - canvas.size * zoom) * 0.5
+
+func _position_initial_view() -> void:
+	pan_button = MOUSE_BUTTON_NONE
+	right_click_node = null
+	if initial_view_positioned or not is_instance_valid(tree_config) or not is_visible_in_tree():
+		return
+	await get_tree().process_frame
+	if initial_view_positioned:
+		return
+	_frame_tree()
+
+func _frame_tree() -> void:
+	if not is_visible_in_tree() or not is_instance_valid(tree_config):
+		return
+	var available := canvas_scroll.size - Vector2.ONE * FRAME_MARGIN * 2.0
+	if available.x <= 0.0 or available.y <= 0.0:
+		return
+	var bounds := canvas.get_placed_bounds()
+	var fit := minf(available.x / bounds.size.x, available.y / bounds.size.y)
+	initial_view_positioned = true
+	_set_view(minf(fit, MAX_ZOOM), bounds.get_center(), canvas_scroll.size * 0.5)
+
+func _zoom_at(value: float, anchor: Vector2) -> void:
+	var target := clampf(value, minf(MIN_ZOOM, zoom), MAX_ZOOM)
+	if is_equal_approx(target, zoom):
+		return
+	var point := (anchor - canvas_content.position - canvas.position) / zoom
+	_set_view(target, point, anchor)
+
+func _set_view(target: float, point: Vector2, anchor: Vector2) -> void:
+	view_change_id += 1
+	var change_id := view_change_id
+	zoom = target
+	zoom_reset.text = "%d%%" % maxi(1, roundi(zoom * 100.0))
+	canvas.scale = Vector2.ONE * zoom
+	_sync_canvas_size()
+	await get_tree().process_frame
+	if change_id != view_change_id or not is_visible_in_tree():
+		return
+	_center_canvas()
+	var offset := canvas.position + point * zoom - anchor
+	canvas_scroll.scroll_horizontal = roundi(offset.x)
+	canvas_scroll.scroll_vertical = roundi(offset.y)
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	if not removal_history.is_empty() and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_Z and event.ctrl_pressed and not event.shift_pressed and not event.alt_pressed:
+			var focus := get_viewport().gui_get_focus_owner()
+			if is_instance_valid(focus) and is_ancestor_of(focus) and not (focus is LineEdit or focus is TextEdit):
+				get_viewport().set_input_as_handled()
+				_undo_removal()
+				return
+	if event.is_action_pressed("ui_cancel") and tree_search.has_focus():
+		tree_search.clear()
+		canvas.update_search("")
+		tree_search.release_focus()
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseMotion and pan_button != MOUSE_BUTTON_NONE:
+		if (event.button_mask & (1 << (pan_button - 1))) == 0:
+			pan_button = MOUSE_BUTTON_NONE
+			right_click_node = null
+			return
+		var movement: Vector2 = event.position - pan_start_mouse
+		if pan_button == MOUSE_BUTTON_RIGHT and not right_drag_started:
+			if movement.length() < RIGHT_DRAG_THRESHOLD:
+				get_viewport().set_input_as_handled()
+				return
+			right_drag_started = true
+		var offset: Vector2 = pan_start_scroll - movement
+		canvas_scroll.scroll_horizontal = roundi(offset.x)
+		canvas_scroll.scroll_vertical = roundi(offset.y)
+		get_viewport().set_input_as_handled()
+		return
+	if event is not InputEventMouseButton:
+		return
+	if not event.pressed:
+		if event.button_index == pan_button:
+			pan_button = MOUSE_BUTTON_NONE
+			get_viewport().set_input_as_handled()
+			if event.button_index == MOUSE_BUTTON_RIGHT:
+				if not right_drag_started and event.position.distance_to(pan_start_mouse) < RIGHT_DRAG_THRESHOLD:
+					_open_slot_menu(right_click_node, event.position)
+				right_click_node = null
+		return
+	var hovered := get_viewport().gui_get_hovered_control()
+	if not is_instance_valid(hovered):
+		return
+	if hovered != canvas_content and not canvas_content.is_ancestor_of(hovered):
+		return
+	match event.button_index:
+		MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
+			if pan_button == MOUSE_BUTTON_NONE:
+				var anchor := canvas_scroll.make_input_local(event) as InputEventMouseButton
+				var step := ZOOM_STEP if event.button_index == MOUSE_BUTTON_WHEEL_UP else -ZOOM_STEP
+				_zoom_at(zoom + step, anchor.position)
+		MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE:
+			if event.button_index == MOUSE_BUTTON_LEFT and hovered is Button:
+				return
+			if pan_button == MOUSE_BUTTON_NONE:
+				pan_button = event.button_index
+				pan_start_mouse = event.position
+				pan_start_scroll = Vector2(canvas_scroll.scroll_horizontal, canvas_scroll.scroll_vertical)
+				if pan_button == MOUSE_BUTTON_RIGHT:
+					right_drag_started = false
+					if hovered.has_meta(&"grid_position") and is_instance_valid(tree_config):
+						right_click_node = tree_config.find_node_at(hovered.get_meta(&"grid_position"))
+		_:
+			return
+	get_viewport().set_input_as_handled()
+
+func _open_slot_menu(node_data: SkillTreeNodeData, mouse_position: Vector2) -> void:
+	if not is_instance_valid(node_data) or not is_instance_valid(node_data.upgrade):
+		return
+	menu_node = node_data
+	slot_menu.reset_size()
+	slot_menu.popup_on_parent(Rect2i(Vector2i(mouse_position), slot_menu.size))
+
+func _on_slot_menu_item_pressed(_id: int) -> void:
+	_remove_node(menu_node)
+	menu_node = null
 
 func _build_picker_popup() -> void:
 	picker_popup = PopupPanel.new()
@@ -325,12 +520,15 @@ func _load_config() -> void:
 		_set_status("Could not load SkillTreeConfig at " + CONFIG_PATH, true)
 		return
 	tree_config = loaded_resource as SkillTreeConfig
+	removal_history.clear()
 	selected_node = null
 	interaction_mode = InteractionMode.NORMAL
 	is_dirty = false
 	columns_spin.value = tree_config.columns
 	rows_spin.value = tree_config.rows
 	canvas.set_tree_config(tree_config)
+	_sync_canvas_size()
+	_position_initial_view()
 	_refresh_selected_panel()
 	_set_status("Loaded %d placed upgrades. Click an empty slot to add another." % tree_config.nodes.size())
 
@@ -472,18 +670,66 @@ func _begin_move_mode() -> void:
 	_refresh_selected_panel()
 
 func _remove_selected_node() -> void:
-	if not is_instance_valid(tree_config) or not is_instance_valid(selected_node):
+	_remove_node(selected_node)
+
+func _remove_node(node_data: SkillTreeNodeData) -> void:
+	if not is_instance_valid(tree_config) or not is_instance_valid(node_data):
 		return
-	var removed_upgrade := selected_node.upgrade
-	tree_config.nodes.erase(selected_node)
-	for node_data in tree_config.nodes:
-		if is_instance_valid(node_data):
-			node_data.prerequisites.erase(removed_upgrade)
-	selected_node = null
+	var node_index := tree_config.nodes.find(node_data)
+	if node_index < 0 or not is_instance_valid(node_data.upgrade):
+		return
+	var removal := NodeRemoval.new()
+	removal.node = node_data
+	removal.index = node_index
+	tree_config.nodes.remove_at(node_index)
+	for child_node in tree_config.get_children_of(node_data.upgrade):
+		var link_index := child_node.prerequisites.find(node_data.upgrade)
+		removal.child_link_indices[child_node] = link_index
+		child_node.prerequisites.remove_at(link_index)
+	removal_history.append(removal)
+	if selected_node == node_data:
+		selected_node = null
 	interaction_mode = InteractionMode.NORMAL
-	_mark_dirty("Removed '%s' from the tree. The upgrade asset was not deleted." % removed_upgrade.upgrade_name)
-	canvas.refresh()
+	_mark_dirty("Removed '%s' from the tree. Press Ctrl+Z to restore it." % node_data.upgrade.upgrade_name)
+	canvas.set_selected_node(selected_node)
 	_refresh_selected_panel()
+	canvas.grab_focus.call_deferred()
+
+func _undo_removal() -> void:
+	if removal_history.is_empty():
+		return
+	var removal: NodeRemoval = removal_history.back()
+	var node_data := removal.node
+	if is_instance_valid(tree_config.find_node_at(node_data.grid_position)):
+		_set_status("Move the upgrade in cell %s before restoring '%s'." % [
+			node_data.grid_position, node_data.upgrade.upgrade_name
+		], true)
+		return
+	if is_instance_valid(tree_config.find_node_by_upgrade(node_data.upgrade)):
+		_set_status("'%s' is already placed in the tree." % node_data.upgrade.upgrade_name, true)
+		return
+	if node_data.grid_position.x >= tree_config.columns or node_data.grid_position.y >= tree_config.rows:
+		_set_status("Expand the grid to include cell %s before restoring '%s'." % [
+			node_data.grid_position, node_data.upgrade.upgrade_name
+		], true)
+		return
+	var restore_index := mini(removal.index, tree_config.nodes.size())
+	tree_config.nodes.insert(restore_index, node_data)
+	var restored_children: Array[SkillTreeNodeData] = []
+	for child_node in removal.child_link_indices:
+		if tree_config.nodes.has(child_node) and not child_node.prerequisites.has(node_data.upgrade):
+			var link_index := mini(removal.child_link_indices[child_node], child_node.prerequisites.size())
+			child_node.prerequisites.insert(link_index, node_data.upgrade)
+			restored_children.append(child_node)
+	if tree_config.validate_tree().has("The skill tree contains a prerequisite cycle."):
+		for child_node in restored_children:
+			child_node.prerequisites.erase(node_data.upgrade)
+		tree_config.nodes.remove_at(restore_index)
+		_set_status("Restoring '%s' would create a prerequisite cycle." % node_data.upgrade.upgrade_name, true)
+		return
+	removal_history.pop_back()
+	_select_node(node_data)
+	_mark_dirty("Restored '%s' and its connections." % node_data.upgrade.upgrade_name)
 
 func _remove_selected_parent() -> void:
 	if not is_instance_valid(selected_node) or parent_option.selected < 0:
