@@ -1,16 +1,16 @@
-[gd_resource type="Resource" script_class="UpgradeData" format=3]
+[gd_resource type="Resource" script_class="UpgradeData" format=3 uid="uid://brfwra4vi37om"]
 
-[ext_resource type="Texture2D" path="res://src/assets/UI/PreparationIcons/turret.svg" id="1_icon"]
-[ext_resource type="Script" path="res://src/resources/upgrade_data.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://mq1rohxi0poq" path="res://src/assets/UI/PreparationIcons/turret.svg" id="1_icon"]
+[ext_resource type="Script" uid="uid://bqxo10t8muw4q" path="res://src/resources/upgrade_data.gd" id="2_script"]
 
 [resource]
 script = ExtResource("2_script")
 upgrade_id = "DA_UnlockTurretMiner_T0"
-upgrade_name = "Turret Miner"
-description = "Unlocks two Turret Miners. Their mines arm after 3 seconds and explode on contact."
+upgrade_name = "Grenade Launcher"
+description = "Unlocks two Grenade Launchers. Their grenades arm after 3 seconds and explode on contact."
 icon = ExtResource("1_icon")
 category = "UnlockTurretMiner"
 base_cost = 600.0
-max_level = 1
 rank_costs = PackedFloat32Array(600)
 value_increment = 0.0
+unlocks = Array[String]([])

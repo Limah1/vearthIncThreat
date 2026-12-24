@@ -12,6 +12,13 @@ func _ready() -> void:
 		push_error("Selected level has no level_scene assigned.")
 		return
 
+	# F5 can enter combat before the first terminal is instantiated.
+	if not config.is_playtest and DisplayServer.get_name() != "headless":
+		TerminalRoster.current()
+
+	# Enter placement before any campaign scene or spawner runs its ready hook.
+	if config.grid_combat_enabled:
+		game_manager.change_state(GameManager.GameState.PREPARATION, false)
 	var level_instance: Node = config.level_scene.instantiate()
 	if not level_instance:
 		push_error("Could not instantiate selected level scene.")

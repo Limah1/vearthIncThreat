@@ -8,11 +8,9 @@ signal health_changed(current_hp: float, maximum_hp: float)
 signal deployment_changed(world_position: Vector2)
 
 const DEFAULT_CONFIG_PATH: String = "res://src/resources/barriers/BarrierConfig.tres"
-const MAX_TURRETS: int = 2
 const TURRET_GAP: float = 2.0
 const MAX_TURRET_RADIUS: float = 7.0
 const TURRET_SLOT_CLICK_RADIUS: float = 12.0
-const TURRET_SLOT_OFFSETS: Array[Vector2] = [Vector2(-12.0, 0.0), Vector2(12.0, 0.0)]
 const PLAYFIELD_Y: float = 0.0
 const HULL_PAINT := preload("res://src/assets/3d/orbita/orbital_paint.tres")
 const WRECK_COLOR := Color(0.34, 0.34, 0.34)
@@ -40,8 +38,12 @@ var _install_model: Node3D
 var _install_base_scale := Vector3.ONE
 var turrets: Array[Node3D] = []
 var mount_spot_visuals: Array[MeshInstance3D] = []
-@export var mount_slot_offsets: Array[Vector2] = [Vector2(-12.0, 0.0), Vector2(12.0, 0.0)]
+## Reference-space positions until the scaled visual takes over. Save files use these indices.
+@export var mount_slot_offsets: Array[Vector2] = [
+	Vector2(-28, -30), Vector2(28, 30), Vector2(28, -30), Vector2(-28, 30)
+]
 var mount_spots_visible: bool = false
+var _preview_mount_slot: int = -1
 
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
@@ -79,8 +81,8 @@ func _draw() -> void:
 	var footprint := Rect2(-half_size, barrier_config.size)
 	draw_rect(footprint, Color(0.12, 0.65, 0.95, 0.18), true)
 	draw_rect(footprint, Color(0.12, 0.65, 0.95, 0.9), false, 2.0)
-	for slot_offset in mount_slot_offsets:
-		draw_circle(slot_offset, 9.0, Color(0.38, 0.4, 0.44, 0.9))
+	for slot_index in mount_slot_offsets.size():
+		draw_circle(get_mount_slot_offset(slot_index), 9.0, Color(0.38, 0.4, 0.44, 0.9))
 
 func _exit_tree() -> void:
 	if not Engine.is_editor_hint() and is_instance_valid(GameManager):
@@ -119,6 +121,7 @@ func _add_visual_to_scene() -> void:
 			mount_spot_visuals.append(mount_spot)
 	_apply_visual_config()
 	_capture_mount_slot_offsets()
+	_sync_mount_spot_visuals()
 	_sync_visual_transform()
 	visual_3d.visible = unlocked and (placed or previewing)
 	_apply_preview_visual()
@@ -141,7 +144,6 @@ func _apply_visual_config() -> void:
 		var mount_position := mount_spot_visuals[slot_index].position
 		mount_position.y = mount_height + 0.5
 		mount_spot_visuals[slot_index].position = mount_position
-	_sync_mount_spot_visuals()
 
 func _sync_visual_transform() -> void:
 	if visual_3d:
@@ -241,7 +243,13 @@ func _apply_preview_visual() -> void:
 		overlay = hull_paint.duplicate() as StandardMaterial3D
 		overlay.albedo_color = hull_tint
 	for part in model.find_children("*", "MeshInstance3D", true, false):
-		(part as MeshInstance3D).material_override = overlay
+		var surface := part as MeshInstance3D
+		if surface.mesh == preload("res://src/assets/3d/orbita/engine_plume.tres"):
+			surface.visible = not previewing and hp > 0.0
+		elif surface.get_script() == preload("res://src/prototypes/grid_combat/ship_hull.gd") and overlay == hull_paint:
+			surface.material_override = preload("res://src/assets/3d/orbita/flight_armor.tres")
+		else:
+			surface.material_override = preload("res://src/assets/3d/orbita/turret_armor.tres") if overlay == HULL_PAINT else overlay
 
 func contains_world_point(world_point: Vector2, padding: float = 0.0) -> bool:
 	if not barrier_config:
@@ -250,7 +258,7 @@ func contains_world_point(world_point: Vector2, padding: float = 0.0) -> bool:
 	var half_size := barrier_config.size * 0.5
 	return absf(local_point.x) <= half_size.x + padding and absf(local_point.y) <= half_size.y + padding
 
-## Both fixed mount spots use the same footprint size.
+## All fixed mount spots use the same footprint size.
 func get_turret_radius() -> float:
 	return MAX_TURRET_RADIUS
 
@@ -338,6 +346,9 @@ func get_turret_aim_yaw() -> float:
 func get_mount_slot_offset(slot_index: int) -> Vector2:
 	if slot_index < 0 or slot_index >= mount_slot_offsets.size():
 		return Vector2.ZERO
+	# The editor and same-frame layout restores run before the deferred 3D scene exists.
+	if not is_instance_valid(visual_3d) and barrier_config:
+		return mount_slot_offsets[slot_index] * (barrier_config.size / visual_reference_size)
 	return mount_slot_offsets[slot_index]
 
 func has_available_mount() -> bool:
@@ -355,7 +366,17 @@ func set_mount_spots_visible(value: bool) -> void:
 	mount_spots_visible = value
 	_sync_mount_spot_visuals()
 
-func _find_mount_slot_index(world_position: Vector2, ignored_turret: Node3D = null) -> int:
+func set_preview_mount_slot(slot_index: int) -> void:
+	if _preview_mount_slot == slot_index:
+		return
+	_preview_mount_slot = slot_index
+	_sync_mount_spot_visuals()
+
+## Called only after the pointer has hit this ship's footprint.
+func get_hover_mount_slot(world_position: Vector2) -> int:
+	return _find_mount_slot_index(world_position, null, true)
+
+func _find_mount_slot_index(world_position: Vector2, ignored_turret: Node3D = null, snap_to_nearest := false) -> int:
 	var nearest_index: int = -1
 	var nearest_distance_squared: float = INF
 	for slot_index in range(mount_slot_offsets.size()):
@@ -363,14 +384,18 @@ func _find_mount_slot_index(world_position: Vector2, ignored_turret: Node3D = nu
 			continue
 		var slot_position: Vector2 = get_world_position_for_local_offset(get_mount_slot_offset(slot_index))
 		var distance_squared: float = world_position.distance_squared_to(slot_position)
-		var click_radius := TURRET_SLOT_CLICK_RADIUS
-		if slot_index < mount_spot_visuals.size():
-			var spot := mount_spot_visuals[slot_index]
-			var bounds := spot.get_aabb().size * spot.global_transform.basis.get_scale().abs()
-			click_radius = maxf(click_radius, maxf(bounds.x, bounds.z) * 0.5)
-		if distance_squared <= click_radius * click_radius and distance_squared <= nearest_distance_squared:
-			nearest_distance_squared = distance_squared
-			nearest_index = slot_index
+		if distance_squared > nearest_distance_squared:
+			continue
+		if not snap_to_nearest:
+			var click_radius := TURRET_SLOT_CLICK_RADIUS
+			if slot_index < mount_spot_visuals.size():
+				var spot := mount_spot_visuals[slot_index]
+				var bounds := spot.get_aabb().size * spot.global_transform.basis.get_scale().abs()
+				click_radius = maxf(click_radius, maxf(bounds.x, bounds.z) * 0.5)
+			if distance_squared > click_radius * click_radius:
+				continue
+		nearest_distance_squared = distance_squared
+		nearest_index = slot_index
 	return nearest_index
 
 func _is_mount_slot_occupied(slot_index: int, ignored_turret: Node3D = null) -> bool:
@@ -398,7 +423,7 @@ func _sync_mount_spot_visuals() -> void:
 	for slot_index in range(mount_spot_visuals.size()):
 		var spot := mount_spot_visuals[slot_index]
 		if is_instance_valid(spot):
-			spot.visible = mount_spots_visible and active and not _is_mount_slot_occupied(slot_index)
+			spot.visible = mount_spots_visible and active and slot_index != _preview_mount_slot and not _is_mount_slot_occupied(slot_index)
 
 func _sync_turret_transforms() -> void:
 	for turret in turrets:

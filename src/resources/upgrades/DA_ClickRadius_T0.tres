@@ -14,3 +14,4 @@ base_cost = 90.0
 max_level = 3
 rank_costs = PackedFloat32Array(90, 200, 400)
 value_increment = 3.0
+unlocks = Array[String]([])

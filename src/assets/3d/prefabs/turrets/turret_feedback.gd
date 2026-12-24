@@ -1,8 +1,7 @@
 extends Node3D
 
 ## All offsets live on visual parts. AimPivot and the shot markers stay stable.
-const PAINT := preload("res://src/assets/3d/orbita/orbital_paint.tres")
-const SOCKET_PAINT := preload("res://src/assets/3d/prefabs/turrets/mounted_socket.tres")
+const PAINT := preload("res://src/assets/3d/orbita/turret_armor.tres")
 const FLASH := preload("res://src/assets/3d/prefabs/turrets/orbital_flash.tres")
 const PULSE_TIME := 0.16
 const LAUNCH_TIME := 0.40
@@ -20,6 +19,8 @@ var _left_age := PULSE_TIME
 var _right_age := PULSE_TIME
 var _launch_age := LAUNCH_TIME
 var _glow: MeshInstance3D
+var _armor: Array[MeshInstance3D] = []
+var _armor_requirements: Array[int] = []
 var _mount_scale := 1.0
 
 
@@ -30,16 +31,66 @@ var _miner_preparing := false
 func _ready() -> void:
 	# Apply the shared atlas before the placement ghost captures the materials.
 	for part in find_children("*", "MeshInstance3D", true, false):
-		(part as MeshInstance3D).material_override = SOCKET_PAINT if part == _socket or _socket.is_ancestor_of(part) else PAINT
+		(part as MeshInstance3D).material_override = PAINT
+	_build_fittings()
 	_glow = MeshInstance3D.new()
 	_glow.name = "ShotGlow"
 	_glow.mesh = FLASH
 	_glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_glow.visible = false
 	_mouth.add_child(_glow)
-	var color := Color("39faff") if _left else (Color("ff9d23") if _drum else Color("ff2446"))
+	var color := Color("ff7224") if _left else (Color("ff9d23") if _drum else Color("28eeff"))
 	_glow.set_instance_shader_parameter(&"tint", color)
 	set_process(false)
+
+
+func _plate(parent: Node3D, at: Vector3, dimensions: Vector3, tint: Color) -> MeshInstance3D:
+	var plate := MeshInstance3D.new()
+	var shape := BoxMesh.new()
+	shape.size = dimensions
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.albedo_color = tint
+	plate.mesh = shape
+	plate.material_override = paint
+	plate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	plate.position = at
+	parent.add_child(plate)
+	return plate
+
+
+func _module(rank: int, at: Vector3, size: Vector3, color: Color) -> void:
+	_armor.append(_plate(_body, at, size, color))
+	_armor_requirements.append(rank)
+
+
+func _build_fittings() -> void:
+	var accent := Color("ff7725") if _left else (Color("ffb532") if _drum else Color("36f6ff"))
+	for side in [-1.0, 1.0]:
+		var x := float(side)
+		_module(1, Vector3(18*x,26,-5), Vector3(7,13,21), Color("d6c8b4"))
+		_module(2, Vector3(18*x,33,-10), Vector3(7,3,9), Color("b92e25"))
+		_module(2 if _drum else 3, Vector3(18*x,33,-1), Vector3(5,3,6), accent)
+		if _left:
+			# Each additional rank assembles the extended cooling jacket.
+			_module(4, Vector3(18*x,26,11), Vector3(6,8,11), Color("33313d"))
+			_module(5, Vector3(18*x,31,11), Vector3(4,3,8), accent)
+			_module(6, Vector3(18*x,26,18), Vector3(7,9,5), Color("cf3329"))
+			_module(7, Vector3(12*x,28,23), Vector3(4,5,10), Color("e2d6c5"))
+			_module(8, Vector3(12*x,31,25), Vector3(3,2,5), accent)
+	refresh_armor()
+
+
+func refresh_armor() -> void:
+	var ranks := 0
+	if _left:
+		ranks = UpgradeManager.get_upgrade_level("DA_DefenseBlasterDamage_T0") + UpgradeManager.get_upgrade_level("DA_DefenseBlasterAttackSpeed_T0") + UpgradeManager.get_upgrade_level("DA_TurrentRange_T0")
+	elif _drum:
+		ranks = UpgradeManager.get_upgrade_level("DA_MinerRadius_T0")
+	else:
+		ranks = UpgradeManager.get_upgrade_level("DA_LaserDamage_T0") + UpgradeManager.get_upgrade_level("DA_LaserCooldownReduction_T0")
+	for i in _armor.size():
+		_armor[i].visible = ranks >= _armor_requirements[i]
 
 
 func set_mount_scale(factor: float) -> void:

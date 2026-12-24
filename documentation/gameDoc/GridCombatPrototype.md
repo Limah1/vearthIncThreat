@@ -52,9 +52,6 @@ balance summary.
 | `minimum_ally_ships_to_start` | required placed ships before the wave |
 | `show_in_level_select` | hides internal/test levels from players |
 
-Inventory values are also included in the Balance Editor's `Levels` worksheet.
-The importer rejects configurations where required ships exceed starting ships.
-
 Current production values:
 
 | Level | Enemies | Ally Ships | Barriers |

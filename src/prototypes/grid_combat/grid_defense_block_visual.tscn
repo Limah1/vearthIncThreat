@@ -1,10 +1,30 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://2obr1vwr3b3k"]
 
-[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/BastionPlate.gltf" id="ship"]
+[ext_resource type="Script" path="res://src/prototypes/grid_combat/barrier_generator.gd" id="generator"]
+[ext_resource type="Material" path="res://src/assets/3d/orbita/flight_armor.tres" id="armor"]
+[ext_resource type="Shader" path="res://src/assets/shaders/barrier_field.gdshader" id="field"]
+
+[sub_resource type="ShaderMaterial" id="Plasma"]
+shader = ExtResource("field")
+
+[sub_resource type="PlaneMesh" id="Canopy"]
+material = SubResource("Plasma")
+size = Vector2(90, 290)
+subdivide_width = 11
+subdivide_depth = 31
+
 [node name="BarrierVisual" type="Node3D" unique_id=1690885164]
 
 [node name="MountSpots" type="Node3D" parent="." unique_id=2039127943]
 
-[node name="Model" type="Node3D" parent="."]
+[node name="Model" type="Node3D" parent="." unique_id=1984877044]
 
-[node name="Hull" parent="Model" instance=ExtResource("ship")]
+[node name="Hull" type="MeshInstance3D" parent="Model" unique_id=223712742]
+cast_shadow = 0
+material_override = ExtResource("armor")
+script = ExtResource("generator")
+
+[node name="Field" type="MeshInstance3D" parent="Model"]
+cast_shadow = 0
+extra_cull_margin = 5.0
+mesh = SubResource("Canopy")

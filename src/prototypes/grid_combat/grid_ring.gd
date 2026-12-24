@@ -4,6 +4,10 @@ extends Barrier
 func get_turret_aim_yaw() -> float:
 	return world_yaw
 
+func get_hover_mount_slot(world_position: Vector2) -> int:
+	# The ring's empty center is not a weapon mount.
+	return _find_mount_slot_index(world_position)
+
 func _apply_config() -> void:
 	super._apply_config()
 	if collision_shape and barrier_config:

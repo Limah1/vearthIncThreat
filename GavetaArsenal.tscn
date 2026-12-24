@@ -1,0 +1,348 @@
+[gd_scene load_steps=22 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Aco"]
+albedo_color = Color(0.20, 0.24, 0.28, 1)
+metallic = 0.72
+roughness = 0.38
+
+[sub_resource type="StandardMaterial3D" id="Borda"]
+albedo_color = Color(0.51, 0.56, 0.58, 1)
+metallic = 0.8
+roughness = 0.32
+
+[sub_resource type="StandardMaterial3D" id="Fundo"]
+albedo_color = Color(0.044, 0.052, 0.065, 1)
+metallic = 0.32
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Placa"]
+albedo_color = Color(0.105, 0.12, 0.135, 1)
+metallic = 0.42
+roughness = 0.51
+
+[sub_resource type="StandardMaterial3D" id="Vermelho"]
+albedo_color = Color(0.94, 0.035, 0.022, 1)
+metallic = 0.32
+roughness = 0.29
+
+[sub_resource type="BoxMesh" id="Mesh_1"]
+material = SubResource("Aco")
+size = Vector3(12, 1.46, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_2"]
+material = SubResource("Fundo")
+size = Vector3(11.72, 1.22, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_3"]
+material = SubResource("Aco")
+size = Vector3(1.59, 1.056, 0.034)
+
+[sub_resource type="BoxMesh" id="Mesh_4"]
+material = SubResource("Placa")
+size = Vector3(1.554, 1.02, 0.016)
+
+[sub_resource type="BoxMesh" id="Mesh_5"]
+material = SubResource("Aco")
+size = Vector3(11.92, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="Mesh_6"]
+material = SubResource("Borda")
+size = Vector3(11.59, 0.026, 0.016)
+
+[sub_resource type="BoxMesh" id="Mesh_7"]
+material = SubResource("Aco")
+size = Vector3(0.26, 1.47, 0.19)
+
+[sub_resource type="CylinderMesh" id="Mesh_8"]
+material = SubResource("Fundo")
+top_radius = 0.087
+bottom_radius = 0.087
+height = 0.03
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_9"]
+material = SubResource("Borda")
+top_radius = 0.058
+bottom_radius = 0.058
+height = 0.029
+radial_segments = 8
+rings = 0
+
+[sub_resource type="BoxMesh" id="Mesh_10"]
+material = SubResource("Fundo")
+size = Vector3(0.39, 0.23, 0.33)
+
+[sub_resource type="BoxMesh" id="Mesh_11"]
+material = SubResource("Aco")
+size = Vector3(0.357, 0.19, 0.04)
+
+[sub_resource type="CylinderMesh" id="Mesh_12"]
+material = SubResource("Borda")
+top_radius = 0.036
+bottom_radius = 0.036
+height = 0.032
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_13"]
+material = SubResource("Vermelho")
+top_radius = 0.079
+bottom_radius = 0.079
+height = 0.4
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_14"]
+material = SubResource("Vermelho")
+top_radius = 0.079
+bottom_radius = 0.079
+height = 0.319
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_15"]
+material = SubResource("Borda")
+top_radius = 0.095
+bottom_radius = 0.095
+height = 0.064
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_16"]
+material = SubResource("Vermelho")
+top_radius = 0.079
+bottom_radius = 0.079
+height = 2.343
+radial_segments = 8
+rings = 0
+
+[node name="GavetaArsenal" type="Node3D"]
+
+[node name="Chassi" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -0.16)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_1")
+
+[node name="Interior" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.01)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_2")
+
+[node name="Aro1" type="MeshInstance3D" parent="."]
+position = Vector3(-4.92, 0, 0.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_3")
+
+[node name="Item1" type="MeshInstance3D" parent="."]
+position = Vector3(-4.92, 0, 0.059)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_4")
+
+[node name="Aro2" type="MeshInstance3D" parent="."]
+position = Vector3(-3.28, 0, 0.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_3")
+
+[node name="Item2" type="MeshInstance3D" parent="."]
+position = Vector3(-3.28, 0, 0.059)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_4")
+
+[node name="Aro3" type="MeshInstance3D" parent="."]
+position = Vector3(-1.64, 0, 0.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_3")
+
+[node name="Item3" type="MeshInstance3D" parent="."]
+position = Vector3(-1.64, 0, 0.059)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_4")
+
+[node name="Aro4" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_3")
+
+[node name="Item4" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.059)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_4")
+
+[node name="Aro5" type="MeshInstance3D" parent="."]
+position = Vector3(1.64, 0, 0.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_3")
+
+[node name="Item5" type="MeshInstance3D" parent="."]
+position = Vector3(1.64, 0, 0.059)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_4")
+
+[node name="Aro6" type="MeshInstance3D" parent="."]
+position = Vector3(3.28, 0, 0.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_3")
+
+[node name="Item6" type="MeshInstance3D" parent="."]
+position = Vector3(3.28, 0, 0.059)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_4")
+
+[node name="Aro7" type="MeshInstance3D" parent="."]
+position = Vector3(4.92, 0, 0.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_3")
+
+[node name="Item7" type="MeshInstance3D" parent="."]
+position = Vector3(4.92, 0, 0.059)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_4")
+
+[node name="TrilhoE" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.675, 0.045)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_5")
+
+[node name="FrisoE" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.729, 0.134)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_6")
+
+[node name="CantoE" type="MeshInstance3D" parent="."]
+position = Vector3(-5.87, 0, 0.078)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_7")
+
+[node name="PorcaEInf" type="MeshInstance3D" parent="."]
+position = Vector3(-5.87, -0.577, 0.18)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Mesh_8")
+
+[node name="RebiteEInf" type="MeshInstance3D" parent="."]
+position = Vector3(-5.87, -0.577, 0.207)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Mesh_9")
+
+[node name="PorcaESup" type="MeshInstance3D" parent="."]
+position = Vector3(-5.87, 0.577, 0.18)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Mesh_8")
+
+[node name="RebiteESup" type="MeshInstance3D" parent="."]
+position = Vector3(-5.87, 0.577, 0.207)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Mesh_9")
+
+[node name="BaseE" type="MeshInstance3D" parent="."]
+position = Vector3(-1.32, 0.736, 0.018)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_10")
+
+[node name="SuporteE" type="MeshInstance3D" parent="."]
+position = Vector3(-1.32, 0.742, 0.19)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_11")
+
+[node name="FixacaoE1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.4280000000000002, 0.742, 0.221)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Mesh_12")
+
+[node name="FixacaoE3" type="MeshInstance3D" parent="."]
+position = Vector3(-1.212, 0.742, 0.221)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Mesh_12")
+
+[node name="TrilhoD" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.675, 0.045)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_5")
+
+[node name="FrisoD" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.729, 0.134)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_6")
+
+[node name="CantoD" type="MeshInstance3D" parent="."]
+position = Vector3(5.87, 0, 0.078)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_7")
+
+[node name="PorcaDInf" type="MeshInstance3D" parent="."]
+position = Vector3(5.87, -0.577, 0.18)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Mesh_8")
+
+[node name="RebiteDInf" type="MeshInstance3D" parent="."]
+position = Vector3(5.87, -0.577, 0.207)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Mesh_9")
+
+[node name="PorcaDSup" type="MeshInstance3D" parent="."]
+position = Vector3(5.87, 0.577, 0.18)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Mesh_8")
+
+[node name="RebiteDSup" type="MeshInstance3D" parent="."]
+position = Vector3(5.87, 0.577, 0.207)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Mesh_9")
+
+[node name="BaseD" type="MeshInstance3D" parent="."]
+position = Vector3(1.32, 0.736, 0.018)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_10")
+
+[node name="SuporteD" type="MeshInstance3D" parent="."]
+position = Vector3(1.32, 0.742, 0.19)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_11")
+
+[node name="FixacaoD1" type="MeshInstance3D" parent="."]
+position = Vector3(1.212, 0.742, 0.221)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Mesh_12")
+
+[node name="FixacaoD3" type="MeshInstance3D" parent="."]
+position = Vector3(1.4280000000000002, 0.742, 0.221)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Mesh_12")
+
+[node name="Puxador" type="Node3D" parent="."]
+position = Vector3(0, 0.8, 0.035)
+
+[node name="HasteE" type="MeshInstance3D" parent="Puxador"]
+position = Vector3(-1.32, 0.17, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_13")
+
+[node name="CurvaE" type="MeshInstance3D" parent="Puxador"]
+position = Vector3(-1.23, 0.43, 0)
+rotation = Vector3(0, 0, -0.785398)
+mesh = SubResource("Mesh_14")
+
+[node name="AnelE" type="MeshInstance3D" parent="Puxador"]
+position = Vector3(-1.32, 0.079, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_15")
+
+[node name="HasteD" type="MeshInstance3D" parent="Puxador"]
+position = Vector3(1.32, 0.17, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_13")
+
+[node name="CurvaD" type="MeshInstance3D" parent="Puxador"]
+position = Vector3(1.23, 0.43, 0)
+rotation = Vector3(0, 0, 0.785398)
+mesh = SubResource("Mesh_14")
+
+[node name="AnelD" type="MeshInstance3D" parent="Puxador"]
+position = Vector3(1.32, 0.079, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_15")
+
+[node name="Barra" type="MeshInstance3D" parent="Puxador"]
+position = Vector3(0, 0.52, 0)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("Mesh_16")

@@ -1,7 +1,7 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://bab2bld28qrd6"]
 
-[ext_resource type="Script" path="res://src/entities/laser_turret.gd" id="1_script"]
-[ext_resource type="Resource" path="res://src/resources/turrets/LaserTurretConfig.tres" id="2_config"]
+[ext_resource type="Script" uid="uid://d1xjnjiwy0b81" path="res://src/entities/laser_turret.gd" id="1_script"]
+[ext_resource type="Resource" uid="uid://bucnvm11mso7i" path="res://src/resources/turrets/LaserTurretConfig.tres" id="2_config"]
 
 [sub_resource type="Shader" id="BeamShader"]
 code = "shader_type spatial;
@@ -10,21 +10,21 @@ void fragment() {
 	float distance_to_axis = abs(UV.x * 2.0 - 1.0);
 	float core = 1.0 - smoothstep(0.06, 0.22, distance_to_axis);
 	float glow = 1.0 - smoothstep(0.14, 1.0, distance_to_axis);
-	ALBEDO = mix(vec3(1.0, 0.006, 0.025), vec3(1.0, 0.66, 0.58), core);
-	ALPHA = glow * glow;
+	ALBEDO = mix(vec3(0.005, 0.56, 1.0), vec3(0.46, 1.0, 1.0), core);
+	ALPHA = glow * glow * (0.94 + 0.06 * sin(TIME * 24.0 - UV.y * 28.0));
 }
 "
 
 [sub_resource type="ShaderMaterial" id="LaserBeamMaterial"]
-shader = SubResource("BeamShader")
 render_priority = 2
+shader = SubResource("BeamShader")
 
 [sub_resource type="QuadMesh" id="LaserBeamMesh"]
 material = SubResource("LaserBeamMaterial")
-orientation = 1
 size = Vector2(11, 1)
+orientation = 1
 
-[node name="LaserTurret" type="Node3D"]
+[node name="LaserTurret" type="Node3D" unique_id=984974587]
 script = ExtResource("1_script")
 turret_config = ExtResource("2_config")
 turret_type_id = "laser_turret"
@@ -32,7 +32,7 @@ turret_display_name = "Laser Turret"
 damage_upgrade_category = "LaserDamage"
 fire_rate_upgrade_category = ""
 
-[node name="LaserBeam" type="MeshInstance3D" parent="."]
-mesh = SubResource("LaserBeamMesh")
-cast_shadow = 0
+[node name="LaserBeam" type="MeshInstance3D" parent="." unique_id=723960163]
 visible = false
+cast_shadow = 0
+mesh = SubResource("LaserBeamMesh")

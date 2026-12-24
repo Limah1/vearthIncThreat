@@ -8,5 +8,5 @@ specular_mode = 2
 
 [node name="clouds" unique_id=1086342424 instance=ExtResource("1_gxlmy")]
 
-[node name="clouds" parent="." index="0" unique_id=558253614]
+[node name="clouds" parent="." index="0" unique_id=449990886]
 material_override = SubResource("StandardMaterial3D_2ib0j")

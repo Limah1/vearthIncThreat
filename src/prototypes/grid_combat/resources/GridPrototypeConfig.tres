@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="GridPrototypeConfig" format=3]
+[gd_resource type="Resource" script_class="GridPrototypeConfig" format=3 uid="uid://da40s2mvq6o64"]
 
-[ext_resource type="Script" path="res://src/prototypes/grid_combat/resources/grid_prototype_config.gd" id="1_config"]
+[ext_resource type="Script" uid="uid://1d6l34gbio2r" path="res://src/prototypes/grid_combat/resources/grid_prototype_config.gd" id="1_config"]
 
 [resource]
 script = ExtResource("1_config")

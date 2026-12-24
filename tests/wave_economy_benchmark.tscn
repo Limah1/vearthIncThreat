@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://byiprwhsbxihk"]
 
-[ext_resource type="Script" path="res://tests/wave_economy_benchmark.gd" id="1"]
+[ext_resource type="Script" uid="uid://bqu3fksltku4a" path="res://tests/wave_economy_benchmark.gd" id="1"]
 
-[node name="WaveEconomyBenchmark" type="Node"]
+[node name="WaveEconomyBenchmark" type="Node" unique_id=464360303]
 script = ExtResource("1")

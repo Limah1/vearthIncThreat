@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dj4oqrgfhrimd"]
 
-[ext_resource type="Script" path="res://tests/grid_layout_persistence_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://drwxfe6upx4ie" path="res://tests/grid_layout_persistence_test.gd" id="1"]
 
-[node name="GridLayoutPersistenceTest" type="Node"]
+[node name="GridLayoutPersistenceTest" type="Node" unique_id=320896640]
 script = ExtResource("1")

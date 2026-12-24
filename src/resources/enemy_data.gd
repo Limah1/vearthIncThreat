@@ -27,6 +27,8 @@ enum BehaviorType {
 ## Keeps the visual forward axis aimed at the planet instead of tumbling.
 @export var face_planet: bool = false
 @export var planet_contact_includes_radius: bool = true
+## Moves directly into defenses and applies damage per second while blocked.
+@export var ram_defenses: bool = false
 
 @export_group("Visual")
 ## Preferred shared visual contract. Enemy visuals are extracted into MultiMeshes.

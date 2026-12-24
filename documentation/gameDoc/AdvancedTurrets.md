@@ -1,6 +1,13 @@
 # Advanced Barrier Turrets
 
-All turret actors are 3D and share fixed Basic Ally Ship mount placement, action-cone editing, right-click cancellation, and the `R` reset workflow. Their combat loops remain separate. Each ship has two mount spots.
+All turret actors are 3D and share fixed mount placement, action-cone editing, right-click cancellation, and the `R` reset workflow. Their combat loops remain separate.
+
+| Hull | Mounts in saved slot order, starting at 0 |
+| --- | --- |
+| Ship (`ship`) | Forward left, forward right |
+| Cruiser Ship (`ally_ship`, also Basic Ally Ship) | Forward left, aft right, forward right, aft left |
+
+Directions are relative to the bow. The original cruiser indices 0 and 1 keep their fore and aft positions. Both hulls draw weapons from the same inventory.
 
 ## Laser Turret
 

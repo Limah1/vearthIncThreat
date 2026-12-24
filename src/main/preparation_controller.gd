@@ -26,6 +26,7 @@ var _construction_audio: ConstructionAudio
 var active: bool = false
 var placement_mode: PlacementMode = PlacementMode.NONE
 var preview_turret: DefenseBlaster = null
+var _preview_mount: Barrier = null
 var aiming_turret: DefenseBlaster = null
 var aim_gizmo: TurretAimGizmo = null
 var dragging_aim_handle: bool = false
@@ -104,20 +105,30 @@ func _process(_delta: float) -> void:
 	if not active or get_tree().paused:
 		return
 	if placement_mode == PlacementMode.POSITIONING and is_instance_valid(preview_turret):
-		var pointer_world := project_mouse_to_world()
-		var pointer := Vector2(pointer_world.x, pointer_world.z)
-		var preview_height: float = preview_turret.turret_height
-		var target_barrier := _find_barrier_at(pointer)
-		preview_turret.fit_visual_to_mount(target_barrier)
-		if target_barrier:
-			preview_height = target_barrier.get_turret_height()
-			var mount_position: Variant = target_barrier.get_available_mount_world_position_near(pointer)
-			if mount_position is Vector2:
-				pointer_world.x = (mount_position as Vector2).x
-				pointer_world.z = (mount_position as Vector2).y
-		elif not barriers.is_empty() and is_instance_valid(barriers[0]):
-			preview_height = barriers[0].get_turret_height()
-		preview_turret.global_position = Vector3(pointer_world.x, preview_height, pointer_world.z)
+		_update_turret_preview(project_mouse_to_plane())
+
+func _update_turret_preview(pointer: Vector2) -> void:
+	var target_barrier := _find_barrier_at(pointer)
+	var slot := -1
+	if target_barrier and target_barrier.has_available_mount():
+		slot = target_barrier.get_hover_mount_slot(pointer)
+	_set_preview_mount(target_barrier if slot >= 0 else null, slot)
+	preview_turret.fit_visual_to_mount(target_barrier)
+	var height: float = preview_turret.turret_height
+	if target_barrier:
+		height = target_barrier.get_turret_height()
+	elif not barriers.is_empty() and is_instance_valid(barriers[0]):
+		height = barriers[0].get_turret_height()
+	if _preview_mount:
+		pointer = _preview_mount.get_world_position_for_local_offset(_preview_mount.get_mount_slot_offset(slot))
+	preview_turret.global_position = Vector3(pointer.x, height, pointer.y)
+
+func _set_preview_mount(mount: Barrier, slot: int = -1) -> void:
+	if is_instance_valid(_preview_mount) and _preview_mount != mount:
+		_preview_mount.set_preview_mount_slot(-1)
+	_preview_mount = mount
+	if _preview_mount:
+		_preview_mount.set_preview_mount_slot(slot)
 	
 func _input(event: InputEvent) -> void:
 	if not active or get_tree().paused:
@@ -225,7 +236,7 @@ func begin_turret_placement(turret_type: TurretType = TurretType.DEFENSE_BLASTER
 	preview_turret.set_preview(true)
 	placement_mode = PlacementMode.POSITIONING
 	play_interaction_sound(ConstructionAudio.Event.SELECT)
-	_set_status("%s selecionada. Clique em um + ciano. Botão direito cancela." % type_name)
+	_set_status("%s selecionada. Passe sobre a nave e clique para instalar. Botão direito cancela." % type_name)
 	return true
 
 
@@ -301,7 +312,7 @@ func get_turret_type_name(turret_type: TurretType) -> String:
 		TurretType.LASER_TURRET:
 			return "Laser Turret"
 		TurretType.TURRET_MINER:
-			return "Turret Miner"
+			return "Grenade Launcher"
 		_:
 			return "Defense Blaster"
 
@@ -322,16 +333,15 @@ func can_start_wave() -> bool:
 func _commit_turret(world_point: Vector2) -> void:
 	if not preview_turret:
 		return
-	var target_barrier := _find_barrier_at(world_point)
-	if not target_barrier:
+	# A click can arrive between frames. Resolve exactly the same slot as the preview.
+	_update_turret_preview(world_point)
+	var at := preview_turret.global_position
+	if not _preview_mount or not _preview_mount.attach_turret(preview_turret, Vector2(at.x, at.z)):
 		play_interaction_sound(ConstructionAudio.Event.REJECT)
-		_set_status("Clique em um + ciano para encaixar %s." % get_turret_type_name(selected_turret_type))
-		return
-	if not target_barrier.attach_turret(preview_turret, world_point):
-		play_interaction_sound(ConstructionAudio.Event.REJECT)
-		_set_status("Clique em uma vaga livre marcada com um + ciano.")
+		_set_status("Escolha uma nave com vaga livre ou um + ciano no anel.")
 		return
 
+	_set_preview_mount(null)
 	available_by_type[selected_turret_type] = get_available_turrets_for_type(selected_turret_type) - 1
 	available_turrets = get_available_turrets()
 	var placed_turret: DefenseBlaster = preview_turret
@@ -461,6 +471,7 @@ func try_select_placed_turret(screen_position: Vector2) -> bool:
 	return true
 
 func _cancel_placement() -> void:
+	_set_preview_mount(null)
 	if is_instance_valid(preview_turret):
 		preview_turret.queue_free()
 	preview_turret = null

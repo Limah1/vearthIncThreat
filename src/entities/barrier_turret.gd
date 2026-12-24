@@ -63,6 +63,8 @@ func _ready() -> void:
 
 func _on_upgrade_purchased(_upgrade_id: String, _new_level: int) -> void:
 	_refresh_upgrade_stats()
+	if shot_feedback:
+		shot_feedback.refresh_armor()
 
 func _refresh_upgrade_stats() -> void:
 	if not turret_config:
@@ -251,6 +253,8 @@ func _apply_preview_visual() -> void:
 		for mesh in _get_visual_meshes():
 			_preview_materials[mesh] = mesh.material_override
 			var base_material := mesh.get_active_material(0) as StandardMaterial3D
+			if mesh.material_override == TurretFeedback.PAINT:
+				base_material = Barrier.HULL_PAINT
 			if base_material:
 				var ghost_material := base_material.duplicate() as StandardMaterial3D
 				ghost_material.albedo_color = Color(0.5, 0.5, 0.5, 0.55)

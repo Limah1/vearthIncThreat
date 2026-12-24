@@ -1,18 +1,20 @@
 [gd_scene format=3 uid="uid://dc3or4e1guebf"]
 
-[ext_resource type="ArrayMesh" path="res://src/assets/3d/orbita/Enxame.obj" id="1_mesh"]
-[ext_resource type="Shader" path="res://src/assets/shaders/ivory_larva.gdshader" id="2_shader"]
+[ext_resource type="Shader" uid="uid://bppy3r07aj7vq" path="res://src/assets/shaders/ivory_larva.gdshader" id="2_shader"]
+
+[sub_resource type="QuadMesh" id="Cell"]
+size = Vector2(68, 84)
+orientation = 1
+center_offset = Vector3(0, 0, -22)
 
 [sub_resource type="ShaderMaterial" id="Material_larva"]
+render_priority = 0
 shader = ExtResource("2_shader")
-shader_parameter/shell_color = Color(0.48, 0.98, 0.06, 1)
-shader_parameter/marking_color = Color(0.89, 1, 0.05, 1)
-shader_parameter/flesh_color = Color(0.22, 0.84, 0.04, 1)
 
 [node name="AsteroidSmallVisual" type="Node3D" unique_id=1159249327]
 
 [node name="Model" type="MeshInstance3D" parent="." unique_id=1020961177]
+material_override = SubResource("Material_larva")
 cast_shadow = 0
 extra_cull_margin = 4.0
-mesh = ExtResource("1_mesh")
-material_override = SubResource("Material_larva")
+mesh = SubResource("Cell")

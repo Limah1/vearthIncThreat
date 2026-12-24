@@ -11,357 +11,45 @@ point_count = 17
 
 [node name="Level2" unique_id=1527091893 instance=ExtResource("1_main")]
 
-[node name="SpawnPath" parent="AsteoidsCircleSpawner" parent_id_path=PackedInt32Array(1346267994) index="0" unique_id=1710708627]
-curve = SubResource("Curve2D_q66yk")
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37401#SpawnerPoint_49" type="Node2D" parent="." index="0" unique_id=700786315]
 
-[node name="@PathFollow2D@37303" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="0" unique_id=333104749]
-position = Vector2(750, 0)
-rotates = false
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37399#SpawnerPoint_48" type="Node2D" parent="." index="1" unique_id=132952802]
 
-[node name="SpawnerPoint_0" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37303" index="0" unique_id=407762903]
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37397#SpawnerPoint_47" type="Node2D" parent="." index="2" unique_id=2016909025]
 
-[node name="@PathFollow2D@37305" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="1" unique_id=1881529206]
-position = Vector2(720.14844, 79.73499)
-progress = 110.748566
-rotates = false
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37395#SpawnerPoint_46" type="Node2D" parent="." index="3" unique_id=511471454]
 
-[node name="SpawnerPoint_1" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37305" index="0" unique_id=2051106987]
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37393#SpawnerPoint_45" type="Node2D" parent="." index="4" unique_id=1694713070]
 
-[node name="@PathFollow2D@37307" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="2" unique_id=1042043425]
-position = Vector2(698.26843, 188.29681)
-progress = 221.49713
-rotates = false
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37391#SpawnerPoint_44" type="Node2D" parent="." index="5" unique_id=1297030161]
 
-[node name="SpawnerPoint_2" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37307" index="0" unique_id=1772393490]
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37389#SpawnerPoint_43" type="Node2D" parent="." index="6" unique_id=1298542038]
 
-[node name="@PathFollow2D@37309" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="3" unique_id=1657607198]
-position = Vector2(685.5215, 297.61505)
-progress = 332.2457
-rotates = false
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37387#SpawnerPoint_42" type="Node2D" parent="." index="7" unique_id=2145153472]
 
-[node name="SpawnerPoint_3" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37309" index="0" unique_id=1158276921]
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37385#SpawnerPoint_41" type="Node2D" parent="." index="8" unique_id=1878878078]
 
-[node name="@PathFollow2D@37311" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="4" unique_id=350135962]
-position = Vector2(642.8143, 337.94717)
-progress = 442.99426
-rotates = false
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37383#SpawnerPoint_40" type="Node2D" parent="." index="9" unique_id=396974175]
 
-[node name="SpawnerPoint_4" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37311" index="0" unique_id=1190697752]
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37381#SpawnerPoint_39" type="Node2D" parent="." index="10" unique_id=679873904]
 
-[node name="@PathFollow2D@37313" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="5" unique_id=774012335]
-position = Vector2(580.57947, 429.5573)
-progress = 553.74286
-rotates = false
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37379#SpawnerPoint_38" type="Node2D" parent="." index="11" unique_id=1322535122]
 
-[node name="SpawnerPoint_5" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37313" index="0" unique_id=1607217952]
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37377#SpawnerPoint_37" type="Node2D" parent="." index="12" unique_id=1319946505]
 
-[node name="@PathFollow2D@37315" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="6" unique_id=1708958054]
-position = Vector2(523.4255, 524.43146)
-progress = 664.4914
-rotates = false
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37375#SpawnerPoint_36" type="Node2D" parent="." index="13" unique_id=2098240447]
 
-[node name="SpawnerPoint_6" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37315" index="0" unique_id=1564496790]
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37373#SpawnerPoint_35" type="Node2D" parent="." index="14" unique_id=1394300390]
 
-[node name="@PathFollow2D@37317" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="7" unique_id=319816168]
-position = Vector2(476.3198, 550.9216)
-progress = 775.2399
-rotates = false
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37371#SpawnerPoint_34" type="Node2D" parent="." index="15" unique_id=1992448751]
 
-[node name="SpawnerPoint_7" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37317" index="0" unique_id=2061663661]
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37369#SpawnerPoint_33" type="Node2D" parent="." index="16" unique_id=1539227516]
 
-[node name="@PathFollow2D@37319" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="8" unique_id=1368266420]
-position = Vector2(383.4382, 611.23615)
-progress = 885.9885
-rotates = false
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37367#SpawnerPoint_32" type="Node2D" parent="." index="17" unique_id=1302213428]
 
-[node name="SpawnerPoint_8" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37319" index="0" unique_id=2069399933]
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37365#SpawnerPoint_31" type="Node2D" parent="." index="18" unique_id=2099051499]
 
-[node name="@PathFollow2D@37321" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="9" unique_id=1053585954]
-position = Vector2(293.54984, 675.9073)
-progress = 996.7371
-rotates = false
-
-[node name="SpawnerPoint_9" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37321" index="0" unique_id=193792770]
-
-[node name="@PathFollow2D@37323" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="10" unique_id=1902766049]
-position = Vector2(242.91971, 689.151)
-progress = 1107.4857
-rotates = false
-
-[node name="SpawnerPoint_10" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37323" index="0" unique_id=1483533149]
-
-[node name="@PathFollow2D@37325" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="11" unique_id=2105892859]
-position = Vector2(133.90671, 708.6792)
-progress = 1218.2343
-rotates = false
-
-[node name="SpawnerPoint_11" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37325" index="0" unique_id=1967666677]
-
-[node name="@PathFollow2D@37327" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="12" unique_id=1862305297]
-position = Vector2(25.88939, 733.102)
-progress = 1328.9828
-rotates = false
-
-[node name="SpawnerPoint_12" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37327" index="0" unique_id=182627130]
-
-[node name="@PathFollow2D@37329" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="13" unique_id=437565120]
-position = Vector2(-25.890139, 733.10175)
-progress = 1439.7313
-rotates = false
-
-[node name="SpawnerPoint_13" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37329" index="0" unique_id=95274438]
-
-[node name="@PathFollow2D@37331" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="14" unique_id=1113009520]
-position = Vector2(-133.9073, 708.67914)
-progress = 1550.4799
-rotates = false
-
-[node name="SpawnerPoint_14" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37331" index="0" unique_id=706480406]
-
-[node name="@PathFollow2D@37333" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="15" unique_id=1242186390]
-position = Vector2(-242.92041, 689.15106)
-progress = 1661.2285
-rotates = false
-
-[node name="SpawnerPoint_15" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37333" index="0" unique_id=1607606360]
-
-[node name="@PathFollow2D@37335" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="16" unique_id=738668508]
-position = Vector2(-293.55048, 675.907)
-progress = 1771.977
-rotates = false
-
-[node name="SpawnerPoint_16" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37335" index="0" unique_id=551154633]
-
-[node name="@PathFollow2D@37337" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="17" unique_id=1015378657]
-position = Vector2(-383.4389, 611.2358)
-progress = 1882.7256
-rotates = false
-
-[node name="SpawnerPoint_17" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37337" index="0" unique_id=347841258]
-
-[node name="@PathFollow2D@37339" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="18" unique_id=1317704405]
-position = Vector2(-476.3205, 550.92114)
-progress = 1993.4742
-rotates = false
-
-[node name="SpawnerPoint_18" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37339" index="0" unique_id=1683183026]
-
-[node name="@PathFollow2D@37341" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="19" unique_id=1632420216]
-position = Vector2(-523.42566, 524.43115)
-progress = 2104.2227
-rotates = false
-
-[node name="SpawnerPoint_19" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37341" index="0" unique_id=319217530]
-
-[node name="@PathFollow2D@37343" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="20" unique_id=918914804]
-position = Vector2(-580.5797, 429.55695)
-progress = 2214.9714
-rotates = false
-
-[node name="SpawnerPoint_20" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37343" index="0" unique_id=596134235]
-
-[node name="@PathFollow2D@37345" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="21" unique_id=1415089543]
-position = Vector2(-642.8145, 337.94675)
-progress = 2325.7197
-rotates = false
-
-[node name="SpawnerPoint_21" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37345" index="0" unique_id=168966631]
-
-[node name="@PathFollow2D@37347" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="22" unique_id=1918680196]
-position = Vector2(-685.5205, 297.61453)
-progress = 2436.4685
-rotates = false
-
-[node name="SpawnerPoint_22" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37347" index="0" unique_id=64401826]
-
-[node name="@PathFollow2D@37349" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="23" unique_id=1746295040]
-position = Vector2(-698.26874, 188.29567)
-progress = 2547.217
-rotates = false
-
-[node name="SpawnerPoint_23" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37349" index="0" unique_id=1946791755]
-
-[node name="@PathFollow2D@37351" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="24" unique_id=64786587]
-position = Vector2(-720.1485, 79.73345)
-progress = 2657.9656
-rotates = false
-
-[node name="SpawnerPoint_24" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37351" index="0" unique_id=217571432]
-
-[node name="@PathFollow2D@37353" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="25" unique_id=1926261158]
-position = Vector2(-750, 0.0013990907)
-progress = 2768.714
-rotates = false
-
-[node name="SpawnerPoint_25" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37353" index="0" unique_id=1964348211]
-
-[node name="@PathFollow2D@37355" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="26" unique_id=283764984]
-position = Vector2(-720.148, -79.736855)
-progress = 2879.4626
-rotates = false
-
-[node name="SpawnerPoint_26" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37355" index="0" unique_id=1392762677]
-
-[node name="@PathFollow2D@37357" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="27" unique_id=649763430]
-position = Vector2(-698.268, -188.29932)
-progress = 2990.2114
-rotates = false
-
-[node name="SpawnerPoint_27" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37357" index="0" unique_id=337515758]
-
-[node name="@PathFollow2D@37359" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="28" unique_id=259959252]
-position = Vector2(-685.5237, -297.6161)
-progress = 3100.9597
-rotates = false
-
-[node name="SpawnerPoint_28" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37359" index="0" unique_id=1134540284]
-
-[node name="@PathFollow2D@37361" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="29" unique_id=1735282837]
-position = Vector2(-642.81305, -337.9489)
-progress = 3211.7083
-rotates = false
-
-[node name="SpawnerPoint_29" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37361" index="0" unique_id=1392596464]
-
-[node name="@PathFollow2D@37363" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="30" unique_id=413369668]
-position = Vector2(-580.578, -429.5595)
-progress = 3322.457
-rotates = false
-
-[node name="SpawnerPoint_30" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37363" index="0" unique_id=1979845539]
-
-[node name="@PathFollow2D@37365" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="31" unique_id=434869345]
-position = Vector2(-523.42444, -524.4338)
-progress = 3433.2056
-rotates = false
-
-[node name="SpawnerPoint_31" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37365" index="0" unique_id=2099051499]
-
-[node name="@PathFollow2D@37367" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="32" unique_id=282243880]
-position = Vector2(-476.31747, -550.9229)
-progress = 3543.954
-rotates = false
-
-[node name="SpawnerPoint_32" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37367" index="0" unique_id=1302213428]
-
-[node name="@PathFollow2D@37369" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="33" unique_id=101593386]
-position = Vector2(-383.4356, -611.238)
-progress = 3654.703
-rotates = false
-
-[node name="SpawnerPoint_33" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37369" index="0" unique_id=1539227516]
-
-[node name="@PathFollow2D@37371" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="34" unique_id=1292781381]
-position = Vector2(-293.54724, -675.9095)
-progress = 3765.4512
-rotates = false
-
-[node name="SpawnerPoint_34" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37371" index="0" unique_id=1992448751]
-
-[node name="@PathFollow2D@37373" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="35" unique_id=1122902055]
-position = Vector2(-242.91632, -689.15155)
-progress = 3876.1997
-rotates = false
-
-[node name="SpawnerPoint_35" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37373" index="0" unique_id=1394300390]
-
-[node name="@PathFollow2D@37375" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="36" unique_id=816086024]
-position = Vector2(-133.90263, -708.68)
-progress = 3986.9485
-rotates = false
-
-[node name="SpawnerPoint_36" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37375" index="0" unique_id=2098240447]
-
-[node name="@PathFollow2D@37377" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="37" unique_id=1279058131]
-position = Vector2(-25.885511, -733.103)
-progress = 4097.697
-rotates = false
-
-[node name="SpawnerPoint_37" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37377" index="0" unique_id=1319946505]
-
-[node name="@PathFollow2D@37379" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="38" unique_id=2045052706]
-position = Vector2(25.893581, -733.1008)
-progress = 4208.4453
-rotates = false
-
-[node name="SpawnerPoint_38" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37379" index="0" unique_id=1322535122]
-
-[node name="@PathFollow2D@37381" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="39" unique_id=1071535321]
-position = Vector2(133.91066, -708.67847)
-progress = 4319.194
-rotates = false
-
-[node name="SpawnerPoint_39" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37381" index="0" unique_id=679873904]
-
-[node name="@PathFollow2D@37383" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="40" unique_id=1613146255]
-position = Vector2(242.92368, -689.1505)
-progress = 4429.943
-rotates = false
-
-[node name="SpawnerPoint_40" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37383" index="0" unique_id=396974175]
-
-[node name="@PathFollow2D@37385" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="41" unique_id=1368416646]
-position = Vector2(293.55206, -675.90564)
-progress = 4540.691
-rotates = false
-
-[node name="SpawnerPoint_41" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37385" index="0" unique_id=1878878078]
-
-[node name="@PathFollow2D@37387" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="42" unique_id=1316304577]
-position = Vector2(383.44055, -611.23474)
-progress = 4651.4395
-rotates = false
-
-[node name="SpawnerPoint_42" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37387" index="0" unique_id=2145153472]
-
-[node name="@PathFollow2D@37389" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="43" unique_id=488421275]
-position = Vector2(476.32193, -550.92035)
-progress = 4762.1885
-rotates = false
-
-[node name="SpawnerPoint_43" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37389" index="0" unique_id=1298542038]
-
-[node name="@PathFollow2D@37391" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="44" unique_id=826229014]
-position = Vector2(523.4265, -524.4294)
-progress = 4872.937
-rotates = false
-
-[node name="SpawnerPoint_44" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37391" index="0" unique_id=1297030161]
-
-[node name="@PathFollow2D@37393" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="45" unique_id=1427088613]
-position = Vector2(580.58014, -429.5561)
-progress = 4983.685
-rotates = false
-
-[node name="SpawnerPoint_45" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37393" index="0" unique_id=1694713070]
-
-[node name="@PathFollow2D@37395" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="46" unique_id=44026152]
-position = Vector2(642.81586, -337.94495)
-progress = 5094.434
-rotates = false
-
-[node name="SpawnerPoint_46" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37395" index="0" unique_id=511471454]
-
-[node name="@PathFollow2D@37397" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="47" unique_id=1490735290]
-position = Vector2(685.5206, -297.61456)
-progress = 5205.1826
-rotates = false
-
-[node name="SpawnerPoint_47" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37397" index="0" unique_id=2016909025]
-
-[node name="@PathFollow2D@37399" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="48" unique_id=728606185]
-position = Vector2(698.2687, -188.29634)
-progress = 5315.931
-rotates = false
-
-[node name="SpawnerPoint_48" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37399" index="0" unique_id=132952802]
-
-[node name="@PathFollow2D@37401" type="PathFollow2D" parent="AsteoidsCircleSpawner/SpawnPath" index="49" unique_id=1426594225]
-position = Vector2(720.1485, -79.734665)
-progress = 5426.6797
-rotates = false
-
-[node name="SpawnerPoint_49" type="Node2D" parent="AsteoidsCircleSpawner/SpawnPath/@PathFollow2D@37401" index="0" unique_id=700786315]
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37363#SpawnerPoint_30" type="Node2D" parent="." index="19" unique_id=1979845539]
 
 [node name="AllyShips" type="Node2D" parent="." index="20" unique_id=969316477]
 
@@ -406,3 +94,664 @@ rotation = 1.5707964
 [node name="BasicAllyShip_12" parent="AllyShips" index="11" unique_id=109366358 instance=ExtResource("2_barrier")]
 position = Vector2(84, 188)
 rotation = 1.5707964
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37361#SpawnerPoint_29" type="Node2D" parent="." index="21" unique_id=1392596464]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37359#SpawnerPoint_28" type="Node2D" parent="." index="22" unique_id=1134540284]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37357#SpawnerPoint_27" type="Node2D" parent="." index="23" unique_id=337515758]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37355#SpawnerPoint_26" type="Node2D" parent="." index="24" unique_id=1392762677]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37353#SpawnerPoint_25" type="Node2D" parent="." index="25" unique_id=1964348211]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37351#SpawnerPoint_24" type="Node2D" parent="." index="26" unique_id=217571432]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37349#SpawnerPoint_23" type="Node2D" parent="." index="27" unique_id=1946791755]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37347#SpawnerPoint_22" type="Node2D" parent="." index="28" unique_id=64401826]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37345#SpawnerPoint_21" type="Node2D" parent="." index="29" unique_id=168966631]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37343#SpawnerPoint_20" type="Node2D" parent="." index="30" unique_id=596134235]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37341#SpawnerPoint_19" type="Node2D" parent="." index="31" unique_id=319217530]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37339#SpawnerPoint_18" type="Node2D" parent="." index="32" unique_id=1683183026]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37337#SpawnerPoint_17" type="Node2D" parent="." index="33" unique_id=347841258]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37335#SpawnerPoint_16" type="Node2D" parent="." index="34" unique_id=551154633]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37333#SpawnerPoint_15" type="Node2D" parent="." index="35" unique_id=1607606360]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37331#SpawnerPoint_14" type="Node2D" parent="." index="36" unique_id=706480406]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37329#SpawnerPoint_13" type="Node2D" parent="." index="37" unique_id=95274438]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37327#SpawnerPoint_12" type="Node2D" parent="." index="38" unique_id=182627130]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37325#SpawnerPoint_11" type="Node2D" parent="." index="39" unique_id=1967666677]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37323#SpawnerPoint_10" type="Node2D" parent="." index="40" unique_id=1483533149]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37321#SpawnerPoint_9" type="Node2D" parent="." index="41" unique_id=193792770]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37319#SpawnerPoint_8" type="Node2D" parent="." index="42" unique_id=2069399933]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37317#SpawnerPoint_7" type="Node2D" parent="." index="43" unique_id=2061663661]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37315#SpawnerPoint_6" type="Node2D" parent="." index="44" unique_id=1564496790]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37313#SpawnerPoint_5" type="Node2D" parent="." index="45" unique_id=1607217952]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37311#SpawnerPoint_4" type="Node2D" parent="." index="46" unique_id=1190697752]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37309#SpawnerPoint_3" type="Node2D" parent="." index="47" unique_id=1158276921]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37307#SpawnerPoint_2" type="Node2D" parent="." index="48" unique_id=1772393490]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37305#SpawnerPoint_1" type="Node2D" parent="." index="49" unique_id=2051106987]
+
+[node name="AsteoidsCircleSpawner_SpawnPath__PathFollow2D_37303#SpawnerPoint_0" type="Node2D" parent="." index="50" unique_id=407762903]
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37401" type="PathFollow2D" parent="." index="51" unique_id=1426594225]
+position = Vector2(720.1485, -79.734665)
+progress = 5426.6797
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37399" type="PathFollow2D" parent="." index="52" unique_id=728606185]
+position = Vector2(698.2687, -188.29634)
+progress = 5315.931
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37397" type="PathFollow2D" parent="." index="53" unique_id=1490735290]
+position = Vector2(685.5206, -297.61456)
+progress = 5205.1826
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37395" type="PathFollow2D" parent="." index="54" unique_id=44026152]
+position = Vector2(642.81586, -337.94495)
+progress = 5094.434
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37393" type="PathFollow2D" parent="." index="55" unique_id=1427088613]
+position = Vector2(580.58014, -429.5561)
+progress = 4983.685
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37391" type="PathFollow2D" parent="." index="56" unique_id=826229014]
+position = Vector2(523.4265, -524.4294)
+progress = 4872.937
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37389" type="PathFollow2D" parent="." index="57" unique_id=488421275]
+position = Vector2(476.32193, -550.92035)
+progress = 4762.1885
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37387" type="PathFollow2D" parent="." index="58" unique_id=1316304577]
+position = Vector2(383.44055, -611.23474)
+progress = 4651.4395
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37385" type="PathFollow2D" parent="." index="59" unique_id=1368416646]
+position = Vector2(293.55206, -675.90564)
+progress = 4540.691
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37383" type="PathFollow2D" parent="." index="60" unique_id=1613146255]
+position = Vector2(242.92368, -689.1505)
+progress = 4429.943
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37381" type="PathFollow2D" parent="." index="61" unique_id=1071535321]
+position = Vector2(133.91066, -708.67847)
+progress = 4319.194
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37379" type="PathFollow2D" parent="." index="62" unique_id=2045052706]
+position = Vector2(25.893581, -733.1008)
+progress = 4208.4453
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37377" type="PathFollow2D" parent="." index="63" unique_id=1279058131]
+position = Vector2(-25.885511, -733.103)
+progress = 4097.697
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37375" type="PathFollow2D" parent="." index="64" unique_id=816086024]
+position = Vector2(-133.90263, -708.68)
+progress = 3986.9485
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37373" type="PathFollow2D" parent="." index="65" unique_id=1122902055]
+position = Vector2(-242.91632, -689.15155)
+progress = 3876.1997
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37371" type="PathFollow2D" parent="." index="66" unique_id=1292781381]
+position = Vector2(-293.54724, -675.9095)
+progress = 3765.4512
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37369" type="PathFollow2D" parent="." index="67" unique_id=101593386]
+position = Vector2(-383.4356, -611.238)
+progress = 3654.703
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37367" type="PathFollow2D" parent="." index="68" unique_id=282243880]
+position = Vector2(-476.31747, -550.9229)
+progress = 3543.954
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37365" type="PathFollow2D" parent="." index="69" unique_id=434869345]
+position = Vector2(-523.42444, -524.4338)
+progress = 3433.2056
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37363" type="PathFollow2D" parent="." index="70" unique_id=413369668]
+position = Vector2(-580.578, -429.5595)
+progress = 3322.457
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37361" type="PathFollow2D" parent="." index="71" unique_id=1735282837]
+position = Vector2(-642.81305, -337.9489)
+progress = 3211.7083
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37359" type="PathFollow2D" parent="." index="72" unique_id=259959252]
+position = Vector2(-685.5237, -297.6161)
+progress = 3100.9597
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37357" type="PathFollow2D" parent="." index="73" unique_id=649763430]
+position = Vector2(-698.268, -188.29932)
+progress = 2990.2114
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37355" type="PathFollow2D" parent="." index="74" unique_id=283764984]
+position = Vector2(-720.148, -79.736855)
+progress = 2879.4626
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37353" type="PathFollow2D" parent="." index="75" unique_id=1926261158]
+position = Vector2(-750, 0.0013990907)
+progress = 2768.714
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37351" type="PathFollow2D" parent="." index="76" unique_id=64786587]
+position = Vector2(-720.1485, 79.73345)
+progress = 2657.9656
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37349" type="PathFollow2D" parent="." index="77" unique_id=1746295040]
+position = Vector2(-698.26874, 188.29567)
+progress = 2547.217
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37347" type="PathFollow2D" parent="." index="78" unique_id=1918680196]
+position = Vector2(-685.5205, 297.61453)
+progress = 2436.4685
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37345" type="PathFollow2D" parent="." index="79" unique_id=1415089543]
+position = Vector2(-642.8145, 337.94675)
+progress = 2325.7197
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37343" type="PathFollow2D" parent="." index="80" unique_id=918914804]
+position = Vector2(-580.5797, 429.55695)
+progress = 2214.9714
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37341" type="PathFollow2D" parent="." index="81" unique_id=1632420216]
+position = Vector2(-523.42566, 524.43115)
+progress = 2104.2227
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37339" type="PathFollow2D" parent="." index="82" unique_id=1317704405]
+position = Vector2(-476.3205, 550.92114)
+progress = 1993.4742
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37337" type="PathFollow2D" parent="." index="83" unique_id=1015378657]
+position = Vector2(-383.4389, 611.2358)
+progress = 1882.7256
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37335" type="PathFollow2D" parent="." index="84" unique_id=738668508]
+position = Vector2(-293.55048, 675.907)
+progress = 1771.977
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37333" type="PathFollow2D" parent="." index="85" unique_id=1242186390]
+position = Vector2(-242.92041, 689.15106)
+progress = 1661.2285
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37331" type="PathFollow2D" parent="." index="86" unique_id=1113009520]
+position = Vector2(-133.9073, 708.67914)
+progress = 1550.4799
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37329" type="PathFollow2D" parent="." index="87" unique_id=437565120]
+position = Vector2(-25.890139, 733.10175)
+progress = 1439.7313
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37327" type="PathFollow2D" parent="." index="88" unique_id=1862305297]
+position = Vector2(25.88939, 733.102)
+progress = 1328.9828
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37325" type="PathFollow2D" parent="." index="89" unique_id=2105892859]
+position = Vector2(133.90671, 708.6792)
+progress = 1218.2343
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37323" type="PathFollow2D" parent="." index="90" unique_id=1902766049]
+position = Vector2(242.91971, 689.151)
+progress = 1107.4857
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37321" type="PathFollow2D" parent="." index="91" unique_id=1053585954]
+position = Vector2(293.54984, 675.9073)
+progress = 996.7371
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37319" type="PathFollow2D" parent="." index="92" unique_id=1368266420]
+position = Vector2(383.4382, 611.23615)
+progress = 885.9885
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37317" type="PathFollow2D" parent="." index="93" unique_id=319816168]
+position = Vector2(476.3198, 550.9216)
+progress = 775.2399
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37315" type="PathFollow2D" parent="." index="94" unique_id=1708958054]
+position = Vector2(523.4255, 524.43146)
+progress = 664.4914
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37313" type="PathFollow2D" parent="." index="95" unique_id=774012335]
+position = Vector2(580.57947, 429.5573)
+progress = 553.74286
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37311" type="PathFollow2D" parent="." index="96" unique_id=350135962]
+position = Vector2(642.8143, 337.94717)
+progress = 442.99426
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37309" type="PathFollow2D" parent="." index="97" unique_id=1657607198]
+position = Vector2(685.5215, 297.61505)
+progress = 332.2457
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37307" type="PathFollow2D" parent="." index="98" unique_id=1042043425]
+position = Vector2(698.26843, 188.29681)
+progress = 221.49713
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37305" type="PathFollow2D" parent="." index="99" unique_id=1881529206]
+position = Vector2(720.14844, 79.73499)
+progress = 110.748566
+rotates = false
+
+[node name="AsteoidsCircleSpawner_SpawnPath#_PathFollow2D_37303" type="PathFollow2D" parent="." index="100" unique_id=333104749]
+position = Vector2(750, 0)
+rotates = false
+
+[node name="SpawnPath" parent="." index="121" unique_id=1710708627]
+curve = SubResource("Curve2D_q66yk")
+
+[node name="@PathFollow2D@28740" type="PathFollow2D" parent="SpawnPath" index="0" unique_id=2084807672]
+position = Vector2(750, 0)
+rotates = false
+
+[node name="SpawnerPoint_0" type="Node2D" parent="SpawnPath/@PathFollow2D@28740" index="0" unique_id=2010730389]
+
+[node name="@PathFollow2D@28742" type="PathFollow2D" parent="SpawnPath" index="1" unique_id=445883188]
+position = Vector2(720.14844, 79.73499)
+progress = 110.748566
+rotates = false
+
+[node name="SpawnerPoint_1" type="Node2D" parent="SpawnPath/@PathFollow2D@28742" index="0" unique_id=1344509535]
+
+[node name="@PathFollow2D@28744" type="PathFollow2D" parent="SpawnPath" index="2" unique_id=1123613775]
+position = Vector2(698.26843, 188.29681)
+progress = 221.49713
+rotates = false
+
+[node name="SpawnerPoint_2" type="Node2D" parent="SpawnPath/@PathFollow2D@28744" index="0" unique_id=36260602]
+
+[node name="@PathFollow2D@28746" type="PathFollow2D" parent="SpawnPath" index="3" unique_id=1878292768]
+position = Vector2(685.5215, 297.61505)
+progress = 332.2457
+rotates = false
+
+[node name="SpawnerPoint_3" type="Node2D" parent="SpawnPath/@PathFollow2D@28746" index="0" unique_id=1596734208]
+
+[node name="@PathFollow2D@28748" type="PathFollow2D" parent="SpawnPath" index="4" unique_id=1153357924]
+position = Vector2(642.8143, 337.94717)
+progress = 442.99426
+rotates = false
+
+[node name="SpawnerPoint_4" type="Node2D" parent="SpawnPath/@PathFollow2D@28748" index="0" unique_id=998014976]
+
+[node name="@PathFollow2D@28750" type="PathFollow2D" parent="SpawnPath" index="5" unique_id=696813072]
+position = Vector2(580.57947, 429.5573)
+progress = 553.74286
+rotates = false
+
+[node name="SpawnerPoint_5" type="Node2D" parent="SpawnPath/@PathFollow2D@28750" index="0" unique_id=1697803955]
+
+[node name="@PathFollow2D@28752" type="PathFollow2D" parent="SpawnPath" index="6" unique_id=791388087]
+position = Vector2(523.4255, 524.43146)
+progress = 664.4914
+rotates = false
+
+[node name="SpawnerPoint_6" type="Node2D" parent="SpawnPath/@PathFollow2D@28752" index="0" unique_id=2075827543]
+
+[node name="@PathFollow2D@28754" type="PathFollow2D" parent="SpawnPath" index="7" unique_id=705979059]
+position = Vector2(476.3198, 550.9216)
+progress = 775.2399
+rotates = false
+
+[node name="SpawnerPoint_7" type="Node2D" parent="SpawnPath/@PathFollow2D@28754" index="0" unique_id=86554642]
+
+[node name="@PathFollow2D@28756" type="PathFollow2D" parent="SpawnPath" index="8" unique_id=1178486845]
+position = Vector2(383.4382, 611.23615)
+progress = 885.9885
+rotates = false
+
+[node name="SpawnerPoint_8" type="Node2D" parent="SpawnPath/@PathFollow2D@28756" index="0" unique_id=829909325]
+
+[node name="@PathFollow2D@28758" type="PathFollow2D" parent="SpawnPath" index="9" unique_id=1200729779]
+position = Vector2(293.54984, 675.9073)
+progress = 996.7371
+rotates = false
+
+[node name="SpawnerPoint_9" type="Node2D" parent="SpawnPath/@PathFollow2D@28758" index="0" unique_id=1567558611]
+
+[node name="@PathFollow2D@28760" type="PathFollow2D" parent="SpawnPath" index="10" unique_id=195864581]
+position = Vector2(242.91971, 689.151)
+progress = 1107.4857
+rotates = false
+
+[node name="SpawnerPoint_10" type="Node2D" parent="SpawnPath/@PathFollow2D@28760" index="0" unique_id=856345310]
+
+[node name="@PathFollow2D@28762" type="PathFollow2D" parent="SpawnPath" index="11" unique_id=103201988]
+position = Vector2(133.90671, 708.6792)
+progress = 1218.2343
+rotates = false
+
+[node name="SpawnerPoint_11" type="Node2D" parent="SpawnPath/@PathFollow2D@28762" index="0" unique_id=146548492]
+
+[node name="@PathFollow2D@28764" type="PathFollow2D" parent="SpawnPath" index="12" unique_id=1102035314]
+position = Vector2(25.88939, 733.102)
+progress = 1328.9828
+rotates = false
+
+[node name="SpawnerPoint_12" type="Node2D" parent="SpawnPath/@PathFollow2D@28764" index="0" unique_id=1122702252]
+
+[node name="@PathFollow2D@28766" type="PathFollow2D" parent="SpawnPath" index="13" unique_id=1346958526]
+position = Vector2(-25.890139, 733.10175)
+progress = 1439.7313
+rotates = false
+
+[node name="SpawnerPoint_13" type="Node2D" parent="SpawnPath/@PathFollow2D@28766" index="0" unique_id=2081740314]
+
+[node name="@PathFollow2D@28768" type="PathFollow2D" parent="SpawnPath" index="14" unique_id=1204554735]
+position = Vector2(-133.9073, 708.67914)
+progress = 1550.4799
+rotates = false
+
+[node name="SpawnerPoint_14" type="Node2D" parent="SpawnPath/@PathFollow2D@28768" index="0" unique_id=191408385]
+
+[node name="@PathFollow2D@28770" type="PathFollow2D" parent="SpawnPath" index="15" unique_id=1721281323]
+position = Vector2(-242.92041, 689.15106)
+progress = 1661.2285
+rotates = false
+
+[node name="SpawnerPoint_15" type="Node2D" parent="SpawnPath/@PathFollow2D@28770" index="0" unique_id=478991889]
+
+[node name="@PathFollow2D@28772" type="PathFollow2D" parent="SpawnPath" index="16" unique_id=337417084]
+position = Vector2(-293.55048, 675.907)
+progress = 1771.977
+rotates = false
+
+[node name="SpawnerPoint_16" type="Node2D" parent="SpawnPath/@PathFollow2D@28772" index="0" unique_id=81568533]
+
+[node name="@PathFollow2D@28774" type="PathFollow2D" parent="SpawnPath" index="17" unique_id=1436937807]
+position = Vector2(-383.4389, 611.2358)
+progress = 1882.7256
+rotates = false
+
+[node name="SpawnerPoint_17" type="Node2D" parent="SpawnPath/@PathFollow2D@28774" index="0" unique_id=939545672]
+
+[node name="@PathFollow2D@28776" type="PathFollow2D" parent="SpawnPath" index="18" unique_id=1385029848]
+position = Vector2(-476.3205, 550.92114)
+progress = 1993.4742
+rotates = false
+
+[node name="SpawnerPoint_18" type="Node2D" parent="SpawnPath/@PathFollow2D@28776" index="0" unique_id=673730028]
+
+[node name="@PathFollow2D@28778" type="PathFollow2D" parent="SpawnPath" index="19" unique_id=219585949]
+position = Vector2(-523.42566, 524.43115)
+progress = 2104.2227
+rotates = false
+
+[node name="SpawnerPoint_19" type="Node2D" parent="SpawnPath/@PathFollow2D@28778" index="0" unique_id=2069616427]
+
+[node name="@PathFollow2D@28780" type="PathFollow2D" parent="SpawnPath" index="20" unique_id=1670333137]
+position = Vector2(-580.5797, 429.55695)
+progress = 2214.9714
+rotates = false
+
+[node name="SpawnerPoint_20" type="Node2D" parent="SpawnPath/@PathFollow2D@28780" index="0" unique_id=242871550]
+
+[node name="@PathFollow2D@28782" type="PathFollow2D" parent="SpawnPath" index="21" unique_id=616255409]
+position = Vector2(-642.8145, 337.94675)
+progress = 2325.7197
+rotates = false
+
+[node name="SpawnerPoint_21" type="Node2D" parent="SpawnPath/@PathFollow2D@28782" index="0" unique_id=778501404]
+
+[node name="@PathFollow2D@28784" type="PathFollow2D" parent="SpawnPath" index="22" unique_id=1160097237]
+position = Vector2(-685.5205, 297.61453)
+progress = 2436.4685
+rotates = false
+
+[node name="SpawnerPoint_22" type="Node2D" parent="SpawnPath/@PathFollow2D@28784" index="0" unique_id=1063294711]
+
+[node name="@PathFollow2D@28786" type="PathFollow2D" parent="SpawnPath" index="23" unique_id=1253378342]
+position = Vector2(-698.26874, 188.29567)
+progress = 2547.217
+rotates = false
+
+[node name="SpawnerPoint_23" type="Node2D" parent="SpawnPath/@PathFollow2D@28786" index="0" unique_id=1957270197]
+
+[node name="@PathFollow2D@28788" type="PathFollow2D" parent="SpawnPath" index="24" unique_id=2012948802]
+position = Vector2(-720.1485, 79.73345)
+progress = 2657.9656
+rotates = false
+
+[node name="SpawnerPoint_24" type="Node2D" parent="SpawnPath/@PathFollow2D@28788" index="0" unique_id=527092512]
+
+[node name="@PathFollow2D@28790" type="PathFollow2D" parent="SpawnPath" index="25" unique_id=947239628]
+position = Vector2(-750, 0.0013990907)
+progress = 2768.714
+rotates = false
+
+[node name="SpawnerPoint_25" type="Node2D" parent="SpawnPath/@PathFollow2D@28790" index="0" unique_id=1508493059]
+
+[node name="@PathFollow2D@28792" type="PathFollow2D" parent="SpawnPath" index="26" unique_id=729267628]
+position = Vector2(-720.148, -79.736855)
+progress = 2879.4626
+rotates = false
+
+[node name="SpawnerPoint_26" type="Node2D" parent="SpawnPath/@PathFollow2D@28792" index="0" unique_id=1166693721]
+
+[node name="@PathFollow2D@28794" type="PathFollow2D" parent="SpawnPath" index="27" unique_id=1825049744]
+position = Vector2(-698.268, -188.29932)
+progress = 2990.2114
+rotates = false
+
+[node name="SpawnerPoint_27" type="Node2D" parent="SpawnPath/@PathFollow2D@28794" index="0" unique_id=1948255174]
+
+[node name="@PathFollow2D@28796" type="PathFollow2D" parent="SpawnPath" index="28" unique_id=793155576]
+position = Vector2(-685.5237, -297.6161)
+progress = 3100.9597
+rotates = false
+
+[node name="SpawnerPoint_28" type="Node2D" parent="SpawnPath/@PathFollow2D@28796" index="0" unique_id=1245566713]
+
+[node name="@PathFollow2D@28798" type="PathFollow2D" parent="SpawnPath" index="29" unique_id=177032303]
+position = Vector2(-642.81305, -337.9489)
+progress = 3211.7083
+rotates = false
+
+[node name="SpawnerPoint_29" type="Node2D" parent="SpawnPath/@PathFollow2D@28798" index="0" unique_id=1706346529]
+
+[node name="@PathFollow2D@28800" type="PathFollow2D" parent="SpawnPath" index="30" unique_id=593183313]
+position = Vector2(-580.578, -429.5595)
+progress = 3322.457
+rotates = false
+
+[node name="SpawnerPoint_30" type="Node2D" parent="SpawnPath/@PathFollow2D@28800" index="0" unique_id=1297677125]
+
+[node name="@PathFollow2D@28802" type="PathFollow2D" parent="SpawnPath" index="31" unique_id=1794487803]
+position = Vector2(-523.42444, -524.4338)
+progress = 3433.2056
+rotates = false
+
+[node name="SpawnerPoint_31" type="Node2D" parent="SpawnPath/@PathFollow2D@28802" index="0" unique_id=786344395]
+
+[node name="@PathFollow2D@28804" type="PathFollow2D" parent="SpawnPath" index="32" unique_id=317347046]
+position = Vector2(-476.31747, -550.9229)
+progress = 3543.954
+rotates = false
+
+[node name="SpawnerPoint_32" type="Node2D" parent="SpawnPath/@PathFollow2D@28804" index="0" unique_id=1377539322]
+
+[node name="@PathFollow2D@28806" type="PathFollow2D" parent="SpawnPath" index="33" unique_id=485278028]
+position = Vector2(-383.4356, -611.238)
+progress = 3654.703
+rotates = false
+
+[node name="SpawnerPoint_33" type="Node2D" parent="SpawnPath/@PathFollow2D@28806" index="0" unique_id=1755178751]
+
+[node name="@PathFollow2D@28808" type="PathFollow2D" parent="SpawnPath" index="34" unique_id=1105422903]
+position = Vector2(-293.54724, -675.9095)
+progress = 3765.4512
+rotates = false
+
+[node name="SpawnerPoint_34" type="Node2D" parent="SpawnPath/@PathFollow2D@28808" index="0" unique_id=1808834296]
+
+[node name="@PathFollow2D@28810" type="PathFollow2D" parent="SpawnPath" index="35" unique_id=2012232470]
+position = Vector2(-242.91632, -689.15155)
+progress = 3876.1997
+rotates = false
+
+[node name="SpawnerPoint_35" type="Node2D" parent="SpawnPath/@PathFollow2D@28810" index="0" unique_id=665152484]
+
+[node name="@PathFollow2D@28812" type="PathFollow2D" parent="SpawnPath" index="36" unique_id=2108736635]
+position = Vector2(-133.90263, -708.68)
+progress = 3986.9485
+rotates = false
+
+[node name="SpawnerPoint_36" type="Node2D" parent="SpawnPath/@PathFollow2D@28812" index="0" unique_id=1278090216]
+
+[node name="@PathFollow2D@28814" type="PathFollow2D" parent="SpawnPath" index="37" unique_id=1540668094]
+position = Vector2(-25.885511, -733.103)
+progress = 4097.697
+rotates = false
+
+[node name="SpawnerPoint_37" type="Node2D" parent="SpawnPath/@PathFollow2D@28814" index="0" unique_id=1088901008]
+
+[node name="@PathFollow2D@28816" type="PathFollow2D" parent="SpawnPath" index="38" unique_id=1876819044]
+position = Vector2(25.893581, -733.1008)
+progress = 4208.4453
+rotates = false
+
+[node name="SpawnerPoint_38" type="Node2D" parent="SpawnPath/@PathFollow2D@28816" index="0" unique_id=1759036600]
+
+[node name="@PathFollow2D@28818" type="PathFollow2D" parent="SpawnPath" index="39" unique_id=1453076889]
+position = Vector2(133.91066, -708.67847)
+progress = 4319.194
+rotates = false
+
+[node name="SpawnerPoint_39" type="Node2D" parent="SpawnPath/@PathFollow2D@28818" index="0" unique_id=915474492]
+
+[node name="@PathFollow2D@28820" type="PathFollow2D" parent="SpawnPath" index="40" unique_id=1022109690]
+position = Vector2(242.92368, -689.1505)
+progress = 4429.943
+rotates = false
+
+[node name="SpawnerPoint_40" type="Node2D" parent="SpawnPath/@PathFollow2D@28820" index="0" unique_id=20085481]
+
+[node name="@PathFollow2D@28822" type="PathFollow2D" parent="SpawnPath" index="41" unique_id=360531800]
+position = Vector2(293.55206, -675.90564)
+progress = 4540.691
+rotates = false
+
+[node name="SpawnerPoint_41" type="Node2D" parent="SpawnPath/@PathFollow2D@28822" index="0" unique_id=1521280913]
+
+[node name="@PathFollow2D@28824" type="PathFollow2D" parent="SpawnPath" index="42" unique_id=1858920883]
+position = Vector2(383.44055, -611.23474)
+progress = 4651.4395
+rotates = false
+
+[node name="SpawnerPoint_42" type="Node2D" parent="SpawnPath/@PathFollow2D@28824" index="0" unique_id=512227108]
+
+[node name="@PathFollow2D@28826" type="PathFollow2D" parent="SpawnPath" index="43" unique_id=1594293478]
+position = Vector2(476.32193, -550.92035)
+progress = 4762.1885
+rotates = false
+
+[node name="SpawnerPoint_43" type="Node2D" parent="SpawnPath/@PathFollow2D@28826" index="0" unique_id=1192769030]
+
+[node name="@PathFollow2D@28828" type="PathFollow2D" parent="SpawnPath" index="44" unique_id=1915871682]
+position = Vector2(523.4265, -524.4294)
+progress = 4872.937
+rotates = false
+
+[node name="SpawnerPoint_44" type="Node2D" parent="SpawnPath/@PathFollow2D@28828" index="0" unique_id=627885759]
+
+[node name="@PathFollow2D@28830" type="PathFollow2D" parent="SpawnPath" index="45" unique_id=891159114]
+position = Vector2(580.58014, -429.5561)
+progress = 4983.685
+rotates = false
+
+[node name="SpawnerPoint_45" type="Node2D" parent="SpawnPath/@PathFollow2D@28830" index="0" unique_id=192895964]
+
+[node name="@PathFollow2D@28832" type="PathFollow2D" parent="SpawnPath" index="46" unique_id=186506037]
+position = Vector2(642.81586, -337.94495)
+progress = 5094.434
+rotates = false
+
+[node name="SpawnerPoint_46" type="Node2D" parent="SpawnPath/@PathFollow2D@28832" index="0" unique_id=1751814866]
+
+[node name="@PathFollow2D@28834" type="PathFollow2D" parent="SpawnPath" index="47" unique_id=1621785361]
+position = Vector2(685.5206, -297.61456)
+progress = 5205.1826
+rotates = false
+
+[node name="SpawnerPoint_47" type="Node2D" parent="SpawnPath/@PathFollow2D@28834" index="0" unique_id=1206372150]
+
+[node name="@PathFollow2D@28836" type="PathFollow2D" parent="SpawnPath" index="48" unique_id=1028167979]
+position = Vector2(698.2687, -188.29634)
+progress = 5315.931
+rotates = false
+
+[node name="SpawnerPoint_48" type="Node2D" parent="SpawnPath/@PathFollow2D@28836" index="0" unique_id=910372444]
+
+[node name="@PathFollow2D@28838" type="PathFollow2D" parent="SpawnPath" index="49" unique_id=73696022]
+position = Vector2(720.1485, -79.734665)
+progress = 5426.6797
+rotates = false
+
+[node name="SpawnerPoint_49" type="Node2D" parent="SpawnPath/@PathFollow2D@28838" index="0" unique_id=721824491]

@@ -19,10 +19,10 @@ albedo_texture = ExtResource("3_03kpf")
 
 [node name="earth" unique_id=1968427451 instance=ExtResource("1_aj53t")]
 
-[node name="water" parent="." index="0" unique_id=1923519433]
+[node name="water" parent="." index="0" unique_id=185753778]
 material_override = SubResource("StandardMaterial3D_6u1ac")
 
-[node name="earth" parent="." index="1" unique_id=571948434]
+[node name="earth" parent="." index="1" unique_id=813475614]
 material_override = SubResource("StandardMaterial3D_pn2pw")
 
 [node name="shield" parent="." index="2" unique_id=1596572204 instance=ExtResource("4_03kpf")]

@@ -1,23 +1,28 @@
-[gd_scene format=3]
+[gd_scene format=4 uid="uid://ddilwwpyso5qa"]
 
-[ext_resource type="Material" path="res://src/assets/3d/prefabs/turrets/free_socket.tres" id="socket"]
-[ext_resource type="Script" path="res://src/prototypes/grid_combat/ship_hull.gd" id="hull"]
+[ext_resource type="Script" uid="uid://b7jlat8gxclm8" path="res://src/prototypes/grid_combat/ship_hull.gd" id="hull"]
+[ext_resource type="Material" uid="uid://dyqg5370tvi10" path="res://src/assets/3d/prefabs/turrets/free_socket.tres" id="socket"]
 
 [sub_resource type="QuadMesh" id="Socket"]
 material = ExtResource("socket")
+size = Vector2(30, 30)
 orientation = 1
-size = Vector2(36, 36)
 
-[node name="ShipVisual" type="Node3D"]
+[node name="ShipVisual" type="Node3D" unique_id=1038159750]
 
-[node name="MountSpots" type="Node3D" parent="."]
+[node name="MountSpots" type="Node3D" parent="." unique_id=1986144338]
 
-[node name="MountSpot0" type="MeshInstance3D" parent="MountSpots"]
-position = Vector3(0, 4.5, 6)
+[node name="MountSpot0" type="MeshInstance3D" parent="MountSpots" unique_id=351063171]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 4.5, -18)
 cast_shadow = 0
 mesh = SubResource("Socket")
 
-[node name="Model" type="Node3D" parent="."]
+[node name="MountSpot1" type="MeshInstance3D" parent="MountSpots" unique_id=351063172]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 4.5, -18)
+cast_shadow = 0
+mesh = SubResource("Socket")
 
-[node name="Hull" type="MeshInstance3D" parent="Model"]
+[node name="Model" type="Node3D" parent="." unique_id=37662988]
+
+[node name="Hull" type="MeshInstance3D" parent="Model" unique_id=1170782038]
 script = ExtResource("hull")

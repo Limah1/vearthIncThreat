@@ -1,14 +1,12 @@
-[gd_scene format=3 uid="uid://preparationfooter"]
+[gd_scene format=3 uid="uid://4mt2i3uekk74"]
 
-[ext_resource type="Script" path="res://src/ui/preparation_footer.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://src/assets/UI/PreparationIcons/pulse_pair.svg" id="2_turret_icon"]
-[ext_resource type="Texture2D" path="res://src/assets/UI/PreparationIcons/ruby_laser.svg" id="ruby_icon"]
-[ext_resource type="Texture2D" path="res://src/assets/UI/PreparationIcons/amber_mine.svg" id="mine_icon"]
+[ext_resource type="Script" uid="uid://bl7rrto7ocpbl" path="res://src/ui/preparation_footer.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://nw8j53ors3in" path="res://src/assets/UI/PreparationIcons/pulse_pair.svg" id="2_turret_icon"]
+[ext_resource type="Texture2D" uid="uid://dubbrpp2n7qql" path="res://ui_kit/icons/play.svg" id="art_play"]
+[ext_resource type="Texture2D" uid="uid://bs0dpgme7egqw" path="res://src/assets/UI/PreparationIcons/amber_mine.svg" id="mine_icon"]
+[ext_resource type="Texture2D" uid="uid://i4asgss2c7d0" path="res://src/assets/UI/PreparationIcons/ruby_laser.svg" id="ruby_icon"]
 
-[ext_resource type="Texture2D" path="res://src/ui/orbital/play.svg" id="art_play"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/reset.svg" id="art_reset"]
-
-[node name="PreparationFooter" type="Control"]
+[node name="PreparationFooter" type="Control" unique_id=1774489568]
 process_mode = 3
 layout_mode = 3
 anchors_preset = 15
@@ -19,75 +17,71 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
 
-[node name="Panel" type="PanelContainer" parent="."]
+[node name="Panel" type="PanelContainer" parent="." unique_id=1684184618]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -164
+offset_left = 100.0
+offset_top = -164.0
+offset_right = -100.0
 offset_bottom = -30.0
 grow_horizontal = 2
 grow_vertical = 0
-offset_left = 100
-offset_right = -100
 
-[node name="Margin" type="MarginContainer" parent="Panel"]
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=2039098864]
 layout_mode = 2
 theme_override_constants/margin_left = 28
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 28
 theme_override_constants/margin_bottom = 12
 
-[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin" unique_id=339151320]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="StatusLabel" type="Label" parent="Panel/Margin/VBox"]
+[node name="StatusLabel" type="Label" parent="Panel/Margin/VBox" unique_id=1266516153]
 layout_mode = 2
-text = "Select the Defense Blaster icon, then click a barrier to place it. Right-click cancels."
+text = "Selecione o canhão e clique em uma barreira para instalá-lo. O botão direito cancela."
 horizontal_alignment = 1
-theme_type_variation = &"Secondary"
 
-[node name="Controls" type="HBoxContainer" parent="Panel/Margin/VBox"]
+[node name="Controls" type="HBoxContainer" parent="Panel/Margin/VBox" unique_id=1544581299]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="TurretButton" type="Button" parent="Panel/Margin/VBox/Controls"]
+[node name="TurretButton" type="Button" parent="Panel/Margin/VBox/Controls" unique_id=365280628]
 custom_minimum_size = Vector2(170, 64)
 layout_mode = 2
+text = "CANHÃO  ×04"
 icon = ExtResource("2_turret_icon")
-text = "DEFENSE BLASTER  4"
-alignment = 1
 
-[node name="LaserButton" type="Button" parent="Panel/Margin/VBox/Controls"]
+[node name="LaserButton" type="Button" parent="Panel/Margin/VBox/Controls" unique_id=1356051524]
 custom_minimum_size = Vector2(170, 64)
 layout_mode = 2
+text = "LASER  BLOQUEADO"
 icon = ExtResource("ruby_icon")
-text = "LASER TURRET  LOCKED"
-alignment = 1
 
-[node name="MinerButton" type="Button" parent="Panel/Margin/VBox/Controls"]
+[node name="MinerButton" type="Button" parent="Panel/Margin/VBox/Controls" unique_id=209703299]
 custom_minimum_size = Vector2(170, 64)
 layout_mode = 2
+text = "GRANADA  BLOQUEADA"
 icon = ExtResource("mine_icon")
-text = "TURRET MINER  LOCKED"
-alignment = 1
 
-[node name="ResetButton" type="Button" parent="Panel/Margin/VBox/Controls"]
+[node name="ResetButton" type="Button" parent="Panel/Margin/VBox/Controls" unique_id=1483181671]
 custom_minimum_size = Vector2(150, 48)
 layout_mode = 2
-text = "RESET"
+text = "LIMPAR"
 
-[node name="StartButton" type="Button" parent="Panel/Margin/VBox/Controls"]
-custom_minimum_size = Vector2(180, 48)
+[node name="StartButton" type="Button" parent="Panel/Margin/VBox/Controls" unique_id=1062007672]
+custom_minimum_size = Vector2(210, 76)
 layout_mode = 2
-text = "START WAVE"
-theme_type_variation = &"Primary"
+theme_type_variation = &"VearthWarning"
+text = "INICIAR ONDA\nSEGURE 1,5 s"
 icon = ExtResource("art_play")
 
-[node name="DrawerToggleButton" type="Button" parent="."]
+[node name="DrawerToggleButton" type="Button" parent="." unique_id=1228441164]
 custom_minimum_size = Vector2(44, 30)
 layout_mode = 1
 anchors_preset = 7
@@ -101,5 +95,5 @@ offset_right = 22.0
 offset_bottom = -164.0
 grow_horizontal = 0
 grow_vertical = 0
-text = "⌄"
 tooltip_text = "Recolher gaveta de preparação"
+text = "⌄"

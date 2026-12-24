@@ -1,17 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dxp7q35m1if3i"]
 
-[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/RubyEmitter.gltf" id="tower"]
-[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/OrbitalSocket.gltf" id="base"]
-[ext_resource type="Script" path="res://src/assets/3d/prefabs/turrets/turret_feedback.gd" id="feedback"]
+[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/IndustrialSocket.gltf" id="base"]
+[ext_resource type="Script" uid="uid://dtnrgb12aysah" path="res://src/assets/3d/prefabs/turrets/turret_feedback.gd" id="feedback"]
+[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/IonFork.gltf" id="tower"]
 
-[node name="LaserTurretVisual" type="Node3D"]
+[node name="LaserTurretVisual" type="Node3D" unique_id=568135127]
 script = ExtResource("feedback")
 
-[node name="Socket" parent="." instance=ExtResource("base")]
+[node name="Socket" parent="." unique_id=487998045 instance=ExtResource("base")]
 
-[node name="AimPivot" type="Node3D" parent="."]
+[node name="AimPivot" type="Node3D" parent="." unique_id=2145921072]
 
-[node name="Body" parent="AimPivot" instance=ExtResource("tower")]
+[node name="Body" parent="AimPivot" unique_id=2102710651 instance=ExtResource("tower")]
 
-[node name="Muzzle" type="Marker3D" parent="AimPivot"]
-position = Vector3(0, 25, 41)
+[node name="Muzzle" type="Marker3D" parent="AimPivot" unique_id=1565668605]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 25, 41)

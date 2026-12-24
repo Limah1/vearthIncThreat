@@ -4,7 +4,27 @@
 
 VearthIncThreat é um tower defense incremental de temática espacial, desenvolvido em Godot. O jogador defende a Terra de hordas de inimigos e ameaças incomuns. A preparação traz a influência de RTS e de batalhas navais espaciais para a escolha da formação, da posição e da orientação das defesas. Entre missões, os upgrades aumentam a capacidade defensiva do jogador.
 
-O escopo deste PRD é o conteúdo jogável e as regras de missão, posicionamento, combate, ondas, recompensas e progressão.
+Este PRD define a direção de arte, o conteúdo jogável e as regras de missão, posicionamento, combate, ondas, recompensas e progressão.
+
+### Direção de arte
+
+O jogador acompanha a defesa da Terra pelo **VEARTH OS**, um terminal de comando espacial retrofuturista. A pixel art do campo de batalha e os instrumentos da interface compartilham formas geométricas, contornos nítidos e alto contraste. Os menus usam placas retangulares, bordas finas e comandos curtos em tipografia monoespaçada. O brilho fica concentrado em fontes de luz, como LEDs, disparos e motores.
+
+No campo de batalha, o fundo quase preto e as estrelas discretas dão destaque às silhuetas. A proa das naves e a direção das armas devem ser reconhecíveis à escala de jogo. Na preparação, o contorno branco identifica a peça selecionada. Setas, alças e cones mostram o sentido da patrulha e o alcance das armas sem encobrir as peças.
+
+| Paleta de referência | Aplicação |
+| --- | --- |
+| Preto `#0C0E0E` e grafite `#242625` | Fundo do terminal e superfícies dos botões. |
+| Marfim `#F2F1E8` e cinza `#9E9F99` | Texto, ação principal, bordas e relevos. |
+| Âmbar `#FFD252` | Alertas, ação de saída e destaque de melhorias no nível máximo. |
+| Ciano `#42DEEC` | Conexões entre melhorias. |
+| Branco `#FFFFFF` sobre preto `#090909` | Dígitos de LED, textos e segmentos acesos do visor de vida. |
+
+#### Aplicação nas telas
+
+- **HUD de combate.** A integridade da Terra aparece em um visor 3D com a mesma carcaça de marfim gasto, grafite e metal envelhecido do computador VEARTH OS. Sobre o vidro escuro, uma barra de 24 segmentos brancos abaixo dos números mostra a fração de vida restante. O último segmento aceso admite preenchimento parcial. Dígitos de sete segmentos formados por pontos exibem a vida atual e máxima, por exemplo, `41/65 HP`. Em estado crítico, o visor indica `CRÍTICA`, destaca a borda em branco e pulsa suavemente. Com **Reduzir flashes** ativo, o texto e a borda mantêm o aviso sem pulsação.
+- **Árvore de habilidades.** Cada nó exibe somente o ícone, sem placa, moldura permanente, anel ou legenda. As conexões terminam antes da arte. O ícone ganha escala ao receber foco e fica dourado no nível máximo. Nome, descrição, nível, efeito e custo aparecem no painel de detalhes ao passar o cursor ou navegar pelo teclado.
+- **Pausa.** O jogo escurece ao fundo. O painel apresenta, em ordem, **Retomar [Esc]**, **Reiniciar missão**, **Opções** e **Sair do jogo**. A primeira ação usa marfim e a saída usa âmbar. O painel dispensa cabeçalho, número da missão, cronômetro e contagem de abates.
 
 ## 2. Fluxo de jogo
 
@@ -141,6 +161,9 @@ Na preparação, os desbloqueios de laser e bombas controlam a disponibilidade d
 
 | Sistema | Comportamento esperado |
 | --- | --- |
+| HUD | A vida atual e a máxima permanecem legíveis com três dígitos cada. A barra acompanha a proporção de vida após dano, cura e alterações no HP máximo. Com flashes reduzidos, o estado crítico continua identificável sem pulsação. |
+| Árvore de habilidades | As linhas não atravessam os ícones. Mouse e teclado permitem consultar os detalhes sem adicionar texto permanente aos nós. |
+| Pausa | Ao pausar, o primeiro elemento do menu é Retomar. Os quatro comandos aparecem sem cabeçalho nem estatísticas. |
 | Grade | Uma nave ou barreira ocupa as células correspondentes ao seu tamanho e à sua orientação. O jogador pode mudar sua rotação ao reposicioná-la. |
 | Patrulha de naves | Selecionar uma nave exibe o contorno branco. Reposicionar e girar a nave desloca e gira o mesmo retângulo. A seleção de sentido inverte as setas e a proa sem deslocar o centro da nave. As três alças ajustam o retângulo em passos de uma célula. Um ajuste bloqueado restaura as dimensões anteriores. |
 | Prioridade de patrulha | Ao confirmar uma segunda rota que compartilha uma célula com uma rota já confirmada, a primeira nave mantém sua patrulha e a segunda fica estacionária. Ao carregar um layout antigo com sobreposição, prevalece a primeira nave na ordem do layout. |

@@ -1,33 +1,33 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://40531tjhlxyl"]
 
-[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/OrbitPlate.gltf" id="ship"]
-[ext_resource type="Material" path="res://src/assets/3d/prefabs/turrets/free_socket.tres" id="slot_material"]
+[ext_resource type="PackedScene" uid="uid://cilo2viunod4v" path="res://src/assets/3d/orbita/OrbitPlate.gltf" id="ship"]
+[ext_resource type="Material" uid="uid://dyqg5370tvi10" path="res://src/assets/3d/prefabs/turrets/free_socket.tres" id="slot_material"]
 
 [sub_resource type="QuadMesh" id="FreeSocket"]
 material = ExtResource("slot_material")
-orientation = 1
 size = Vector2(34, 34)
+orientation = 1
 
 [node name="BarrierVisual" type="Node3D" unique_id=1690885164]
 
 [node name="MountSpots" type="Node3D" parent="." unique_id=2039127943]
 
-[node name="MountSpot0" type="MeshInstance3D" parent="MountSpots"]
-position = Vector3(0, 4.5, -61)
+[node name="MountSpot0" type="MeshInstance3D" parent="MountSpots" unique_id=673864783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -61)
 mesh = SubResource("FreeSocket")
 
-[node name="MountSpot1" type="MeshInstance3D" parent="MountSpots"]
-position = Vector3(61, 4.5, 0)
+[node name="MountSpot1" type="MeshInstance3D" parent="MountSpots" unique_id=2049556517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61, 4.5, 0)
 mesh = SubResource("FreeSocket")
 
-[node name="MountSpot2" type="MeshInstance3D" parent="MountSpots"]
-position = Vector3(0, 4.5, 61)
+[node name="MountSpot2" type="MeshInstance3D" parent="MountSpots" unique_id=1033131052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 61)
 mesh = SubResource("FreeSocket")
 
-[node name="MountSpot3" type="MeshInstance3D" parent="MountSpots"]
-position = Vector3(-61, 4.5, 0)
+[node name="MountSpot3" type="MeshInstance3D" parent="MountSpots" unique_id=2020025393]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, 4.5, 0)
 mesh = SubResource("FreeSocket")
 
-[node name="Model" type="Node3D" parent="."]
+[node name="Model" type="Node3D" parent="." unique_id=60174175]
 
-[node name="Hull" parent="Model" instance=ExtResource("ship")]
+[node name="Hull" parent="Model" unique_id=2093083524 instance=ExtResource("ship")]

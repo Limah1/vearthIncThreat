@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="BarrierConfig" format=3]
+[gd_resource type="Resource" script_class="BarrierConfig" format=3 uid="uid://cmrnhbb0mltjp"]
 
-[ext_resource type="Script" path="res://src/resources/barrier_config.gd" id="1_config"]
+[ext_resource type="Script" uid="uid://bafmphjm5phc8" path="res://src/resources/barrier_config.gd" id="1_config"]
 
 [resource]
 script = ExtResource("1_config")

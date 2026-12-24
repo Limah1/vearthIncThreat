@@ -1,19 +1,26 @@
-[gd_scene load_steps=6 format=3 uid="uid://barrieractor"]
+[gd_scene format=3 uid="uid://barrieractor"]
 
-[ext_resource type="Script" path="res://src/entities/barrier.gd" id="1_script"]
-[ext_resource type="Resource" path="res://src/resources/barriers/BarrierConfig.tres" id="2_config"]
-[ext_resource type="PackedScene" path="res://src/entities/visuals/barrier_3d.tscn" id="3_visual"]
-[ext_resource type="PackedScene" path="res://src/entities/defense_blaster.tscn" id="4_turret"]
+[ext_resource type="Script" uid="uid://barrierscript" path="res://src/entities/barrier.gd" id="1_script"]
+[ext_resource type="Resource" uid="uid://cv5snarnwmehv" path="res://src/resources/barriers/BarrierConfig.tres" id="2_config"]
+[ext_resource type="PackedScene" uid="uid://barriervisual" path="res://src/entities/visuals/barrier_3d.tscn" id="3_visual"]
+[ext_resource type="PackedScene" uid="uid://cwnyrmn1v5frt" path="res://src/entities/defense_blaster.tscn" id="4_turret"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_barrier"]
 resource_local_to_scene = true
 size = Vector2(50, 80)
 
-[node name="BasicAllyShip" type="Area2D"]
+[sub_resource type="StandardMaterial3D" id="HullPreview"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+
+[node name="BasicAllyShip" type="Area2D" unique_id=123441205]
 script = ExtResource("1_script")
 barrier_config = ExtResource("2_config")
+hull_paint = SubResource("HullPreview")
+turret_visual_scale = 0.35
 visual_3d_scene = ExtResource("3_visual")
 turret_scene = ExtResource("4_turret")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2084015855]
 shape = SubResource("RectangleShape2D_barrier")

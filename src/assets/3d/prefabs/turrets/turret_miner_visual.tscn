@@ -1,22 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://biwr3kk5xo7du"]
 
-[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/MineCradle.gltf" id="tower"]
-[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/OrbitalSocket.gltf" id="base"]
-[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/MineDrum.gltf" id="moving"]
-[ext_resource type="Script" path="res://src/assets/3d/prefabs/turrets/turret_feedback.gd" id="feedback"]
+[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/IndustrialSocket.gltf" id="base"]
+[ext_resource type="Script" uid="uid://dtnrgb12aysah" path="res://src/assets/3d/prefabs/turrets/turret_feedback.gd" id="feedback"]
+[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/GrenadeDrum.gltf" id="moving"]
+[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/GrenadeCradle.gltf" id="tower"]
 
-[node name="TurretMinerVisual" type="Node3D"]
+[node name="TurretMinerVisual" type="Node3D" unique_id=1786009452]
 script = ExtResource("feedback")
 
-[node name="Socket" parent="." instance=ExtResource("base")]
+[node name="Socket" parent="." unique_id=2075984751 instance=ExtResource("base")]
 
-[node name="AimPivot" type="Node3D" parent="."]
+[node name="AimPivot" type="Node3D" parent="." unique_id=610611115]
 
-[node name="Body" parent="AimPivot" instance=ExtResource("tower")]
+[node name="Body" parent="AimPivot" unique_id=941566143 instance=ExtResource("tower")]
 
-[node name="Drum" parent="AimPivot" instance=ExtResource("moving")]
-position = Vector3(0, 19, 0)
-rotation = Vector3(-0.22, 0, 0)
+[node name="Drum" parent="AimPivot" unique_id=1389536326 instance=ExtResource("moving")]
+transform = Transform3D(1, 0, 0, 0, 0.97589743, 0.21822962, 0, -0.21822962, 0.97589743, 0, 19, 0)
 
-[node name="Muzzle" type="Marker3D" parent="AimPivot"]
-position = Vector3(0, 25, 26)
+[node name="Muzzle" type="Marker3D" parent="AimPivot" unique_id=1297250281]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 25, 26)

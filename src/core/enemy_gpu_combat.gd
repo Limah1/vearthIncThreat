@@ -148,6 +148,7 @@ func _update_catalog() -> void:
 			int(data.tumble_visual)
 			| (2 if not data.planet_contact_includes_radius else 0)
 			| (4 if data.face_planet else 0)
+			| (8 if data.ram_defenses else 0)
 		)
 		_archetype_bytes.encode_float(offset + 40, data.hit_slow_duration)
 		_archetype_bytes.encode_float(offset + 44, data.hit_speed_factor)

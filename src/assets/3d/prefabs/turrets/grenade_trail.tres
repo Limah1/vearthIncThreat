@@ -1,0 +1,28 @@
+[gd_resource type="QuadMesh" format=3]
+
+[sub_resource type="Shader" id="Embers"]
+code = "shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never;
+varying vec2 local_xz;
+void vertex() {
+	local_xz = VERTEX.xz;
+}
+void fragment() {
+	float t = clamp(0.5 - local_xz.y, 0.0, 1.0);
+	float drift = sin(17.0*t + TIME*4.0) * t * 0.21;
+	float width = abs(local_xz.x - drift);
+	float spark = 1.0 - smoothstep(0.03, 0.13, width);
+	float smoke = 1.0 - smoothstep(0.05, 0.21 + t*0.16, width);
+	float lobes = 0.75 + 0.25*cos(37.0*t - TIME*6.0);
+	ALBEDO = mix(vec3(0.35,0.19,0.16), vec3(1.0,0.31,0.02),spark*(1.0-t));
+	ALPHA = smoke * lobes * (1.0-t) * 0.85;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="Trail"]
+shader = SubResource("Embers")
+
+[resource]
+material = SubResource("Trail")
+orientation = 1
+size = Vector2(1, 1)

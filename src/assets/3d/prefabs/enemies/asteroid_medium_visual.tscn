@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://b7ei4ayxff0vj"]
 
-[ext_resource type="PackedScene" path="res://src/assets/3d/meteoro_medium.FBX" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://dca2gvn08b2ev" path="res://src/assets/3d/meteoro_medium.FBX" id="1_model"]
 
-[node name="AsteroidMediumVisual" type="Node3D"]
+[node name="AsteroidMediumVisual" type="Node3D" unique_id=1621210601]
 
-[node name="Model" parent="." instance=ExtResource("1_model")]
-scale = Vector3(140, 140, 140)
+[node name="Model" parent="." unique_id=1064015486 instance=ExtResource("1_model")]
+transform = Transform3D(140, 0, 0, 0, 140, 0, 0, 0, 140, 0, 0, 0)

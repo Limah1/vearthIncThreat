@@ -1,5 +1,381 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://o64cjajnxcfp"]
 
 [ext_resource type="PackedScene" path="res://src/prototypes/grid_combat/GridCombatPrototype.tscn" id="1_grid_combat"]
 
-[node name="GridCombatLevel" instance=ExtResource("1_grid_combat")]
+[sub_resource type="Curve2D" id="Curve2D_qgb5i"]
+_data = {
+"points": PackedVector2Array(0, 196.9828, 0, -196.9828, 1500, 0, -75.38206, 181.98837, 75.38206, -181.98837, 1385.8192, 574.0252, -139.28787, 139.28787, 139.28787, -139.28787, 1060.6602, 1060.6602, -181.98837, 75.38206, 181.98837, -75.38206, 574.02515, 1385.8192, -196.9828, -8.610392e-06, 196.9828, 8.610392e-06, -6.556708e-05, 1500, -181.98839, -75.38205, 181.98839, 75.38205, -574.0251, 1385.8193, -139.28787, -139.28787, 139.28787, 139.28787, -1060.6602, 1060.6602, -75.382065, -181.98837, 75.382065, 181.98837, -1385.8192, 574.0252, 1.7220784e-05, -196.9828, -1.7220784e-05, 196.9828, -1500, -0.00013113416, 75.38206, -181.98837, -75.38206, 181.98837, -1385.8192, -574.02515, 139.28786, -139.28789, -139.28786, 139.28789, -1060.6603, -1060.66, 181.98837, -75.38208, -181.98837, 75.38208, -574.0254, -1385.8192, 196.9828, 2.3489963e-06, -196.9828, -2.3489963e-06, 1.7887322e-05, -1500, 181.98836, 75.38209, -181.98836, -75.38209, 574.0254, -1385.8192, 139.2879, 139.28786, -139.2879, -139.28786, 1060.66, -1060.6603, 75.38206, 181.98839, -75.38206, -181.98839, 1385.8193, -574.02515, 0, 196.9828, 0, -196.9828, 1500, 0)
+}
+point_count = 17
+
+[node name="GridCombatLevel" unique_id=571183465 instance=ExtResource("1_grid_combat")]
+
+[node name="Panel" parent="CanvasLayer/PreparationFooter" parent_id_path=PackedInt32Array(2002718909) index="0"]
+offset_left = 100.0
+offset_right = -100.0
+
+[node name="TopPanel" parent="CanvasLayer/GridPrototypeUI" index="0"]
+anchors_preset = 5
+
+[node name="Footer" parent="CanvasLayer/GridPrototypeUI" index="1"]
+anchors_preset = 7
+
+[node name="RotationHints" parent="CanvasLayer/GridPrototypeUI" index="3"]
+anchors_preset = 0
+
+[node name="Arrows" parent="CanvasLayer/GridPrototypeUI/RotationHints" index="0"]
+anchors_preset = 0
+
+[node name="SpawnPath" parent="." index="24" unique_id=1710708627]
+curve = SubResource("Curve2D_qgb5i")
+
+[node name="@PathFollow2D@27317" type="PathFollow2D" parent="SpawnPath" index="0" unique_id=877037259]
+position = Vector2(1500, 0)
+rotates = false
+
+[node name="SpawnerPoint_0" type="Node2D" parent="SpawnPath/@PathFollow2D@27317" index="0" unique_id=644297925]
+
+[node name="@PathFollow2D@27319" type="PathFollow2D" parent="SpawnPath" index="1" unique_id=441406052]
+position = Vector2(1440.4711, 158.68884)
+progress = 222.91843
+rotates = false
+
+[node name="SpawnerPoint_1" type="Node2D" parent="SpawnPath/@PathFollow2D@27319" index="0" unique_id=1427193009]
+
+[node name="@PathFollow2D@27321" type="PathFollow2D" parent="SpawnPath" index="2" unique_id=1396210815]
+position = Vector2(1396.427, 377.20154)
+progress = 445.83685
+rotates = false
+
+[node name="SpawnerPoint_2" type="Node2D" parent="SpawnPath/@PathFollow2D@27321" index="0" unique_id=1296445192]
+
+[node name="@PathFollow2D@27323" type="PathFollow2D" parent="SpawnPath" index="3" unique_id=1086046917]
+position = Vector2(1371.3732, 597.2009)
+progress = 668.7553
+rotates = false
+
+[node name="SpawnerPoint_3" type="Node2D" parent="SpawnPath/@PathFollow2D@27323" index="0" unique_id=1436900655]
+
+[node name="@PathFollow2D@27325" type="PathFollow2D" parent="SpawnPath" index="4" unique_id=1120565749]
+position = Vector2(1286.1887, 675.1083)
+progress = 891.6737
+rotates = false
+
+[node name="SpawnerPoint_4" type="Node2D" parent="SpawnPath/@PathFollow2D@27325" index="0" unique_id=1570799398]
+
+[node name="@PathFollow2D@27327" type="PathFollow2D" parent="SpawnPath" index="5" unique_id=753523439]
+position = Vector2(1160.9185, 859.484)
+progress = 1114.5922
+rotates = false
+
+[node name="SpawnerPoint_5" type="Node2D" parent="SpawnPath/@PathFollow2D@27327" index="0" unique_id=446509461]
+
+[node name="@PathFollow2D@27329" type="PathFollow2D" parent="SpawnPath" index="6" unique_id=952000531]
+position = Vector2(1046.0803, 1050.4586)
+progress = 1337.5106
+rotates = false
+
+[node name="SpawnerPoint_6" type="Node2D" parent="SpawnPath/@PathFollow2D@27329" index="0" unique_id=2053749887]
+
+[node name="@PathFollow2D@27331" type="PathFollow2D" parent="SpawnPath" index="7" unique_id=998577346]
+position = Vector2(953.6148, 1101.2441)
+progress = 1560.4291
+rotates = false
+
+[node name="SpawnerPoint_7" type="Node2D" parent="SpawnPath/@PathFollow2D@27331" index="0" unique_id=325899171]
+
+[node name="@PathFollow2D@27333" type="PathFollow2D" parent="SpawnPath" index="8" unique_id=1187866050]
+position = Vector2(766.65753, 1222.6208)
+progress = 1783.3474
+rotates = false
+
+[node name="SpawnerPoint_8" type="Node2D" parent="SpawnPath/@PathFollow2D@27333" index="0" unique_id=1857046348]
+
+[node name="@PathFollow2D@27335" type="PathFollow2D" parent="SpawnPath" index="9" unique_id=878431998]
+position = Vector2(585.7972, 1352.86)
+progress = 2006.266
+rotates = false
+
+[node name="SpawnerPoint_9" type="Node2D" parent="SpawnPath/@PathFollow2D@27335" index="0" unique_id=1576240118]
+
+[node name="@PathFollow2D@27337" type="PathFollow2D" parent="SpawnPath" index="10" unique_id=366529065]
+position = Vector2(487.1408, 1378.1088)
+progress = 2229.1843
+rotates = false
+
+[node name="SpawnerPoint_10" type="Node2D" parent="SpawnPath/@PathFollow2D@27337" index="0" unique_id=2057374134]
+
+[node name="@PathFollow2D@27339" type="PathFollow2D" parent="SpawnPath" index="11" unique_id=395804723]
+position = Vector2(267.72513, 1417.3762)
+progress = 2452.1028
+rotates = false
+
+[node name="SpawnerPoint_11" type="Node2D" parent="SpawnPath/@PathFollow2D@27339" index="0" unique_id=1395035136]
+
+[node name="@PathFollow2D@27341" type="PathFollow2D" parent="SpawnPath" index="12" unique_id=1432803529]
+position = Vector2(50.334576, 1466.5879)
+progress = 2675.0212
+rotates = false
+
+[node name="SpawnerPoint_12" type="Node2D" parent="SpawnPath/@PathFollow2D@27341" index="0" unique_id=1761970047]
+
+[node name="@PathFollow2D@27343" type="PathFollow2D" parent="SpawnPath" index="13" unique_id=614780359]
+position = Vector2(-50.34006, 1466.5867)
+progress = 2897.9397
+rotates = false
+
+[node name="SpawnerPoint_13" type="Node2D" parent="SpawnPath/@PathFollow2D@27343" index="0" unique_id=384931763]
+
+[node name="@PathFollow2D@27345" type="PathFollow2D" parent="SpawnPath" index="14" unique_id=1008149094]
+position = Vector2(-267.73215, 1417.3749)
+progress = 3120.8582
+rotates = false
+
+[node name="SpawnerPoint_14" type="Node2D" parent="SpawnPath/@PathFollow2D@27345" index="0" unique_id=1387744920]
+
+[node name="@PathFollow2D@27347" type="PathFollow2D" parent="SpawnPath" index="15" unique_id=1473256086]
+position = Vector2(-487.14774, 1378.1079)
+progress = 3343.7766
+rotates = false
+
+[node name="SpawnerPoint_15" type="Node2D" parent="SpawnPath/@PathFollow2D@27347" index="0" unique_id=1534282717]
+
+[node name="@PathFollow2D@27349" type="PathFollow2D" parent="SpawnPath" index="16" unique_id=1439155061]
+position = Vector2(-585.8019, 1352.8564)
+progress = 3566.6948
+rotates = false
+
+[node name="SpawnerPoint_16" type="Node2D" parent="SpawnPath/@PathFollow2D@27349" index="0" unique_id=1494884276]
+
+[node name="@PathFollow2D@27351" type="PathFollow2D" parent="SpawnPath" index="17" unique_id=1877108063]
+position = Vector2(-766.66364, 1222.6168)
+progress = 3789.6135
+rotates = false
+
+[node name="SpawnerPoint_17" type="Node2D" parent="SpawnPath/@PathFollow2D@27351" index="0" unique_id=1003445831]
+
+[node name="@PathFollow2D@27353" type="PathFollow2D" parent="SpawnPath" index="18" unique_id=1703004244]
+position = Vector2(-953.6208, 1101.2406)
+progress = 4012.532
+rotates = false
+
+[node name="SpawnerPoint_18" type="Node2D" parent="SpawnPath/@PathFollow2D@27353" index="0" unique_id=1702459189]
+
+[node name="@PathFollow2D@27355" type="PathFollow2D" parent="SpawnPath" index="19" unique_id=105138813]
+position = Vector2(-1046.084, 1050.451)
+progress = 4235.45
+rotates = false
+
+[node name="SpawnerPoint_19" type="Node2D" parent="SpawnPath/@PathFollow2D@27355" index="0" unique_id=1804990876]
+
+[node name="@PathFollow2D@27357" type="PathFollow2D" parent="SpawnPath" index="20" unique_id=2053244859]
+position = Vector2(-1160.9229, 859.47723)
+progress = 4458.3687
+rotates = false
+
+[node name="SpawnerPoint_20" type="Node2D" parent="SpawnPath/@PathFollow2D@27357" index="0" unique_id=1947871725]
+
+[node name="@PathFollow2D@27359" type="PathFollow2D" parent="SpawnPath" index="21" unique_id=96685391]
+position = Vector2(-1286.1915, 675.10425)
+progress = 4681.287
+rotates = false
+
+[node name="SpawnerPoint_21" type="Node2D" parent="SpawnPath/@PathFollow2D@27359" index="0" unique_id=208354521]
+
+[node name="@PathFollow2D@27361" type="PathFollow2D" parent="SpawnPath" index="22" unique_id=1721368551]
+position = Vector2(-1371.3707, 597.2004)
+progress = 4904.2056
+rotates = false
+
+[node name="SpawnerPoint_22" type="Node2D" parent="SpawnPath/@PathFollow2D@27361" index="0" unique_id=1364595994]
+
+[node name="@PathFollow2D@27363" type="PathFollow2D" parent="SpawnPath" index="23" unique_id=2018873403]
+position = Vector2(-1396.4275, 377.1996)
+progress = 5127.124
+rotates = false
+
+[node name="SpawnerPoint_23" type="Node2D" parent="SpawnPath/@PathFollow2D@27363" index="0" unique_id=1611918928]
+
+[node name="@PathFollow2D@27365" type="PathFollow2D" parent="SpawnPath" index="24" unique_id=1808902725]
+position = Vector2(-1440.4713, 158.688)
+progress = 5350.0425
+rotates = false
+
+[node name="SpawnerPoint_24" type="Node2D" parent="SpawnPath/@PathFollow2D@27365" index="0" unique_id=1295019118]
+
+[node name="@PathFollow2D@27367" type="PathFollow2D" parent="SpawnPath" index="25" unique_id=1862268347]
+position = Vector2(-1500.0001, -0.00061926246)
+progress = 5572.961
+rotates = false
+
+[node name="SpawnerPoint_25" type="Node2D" parent="SpawnPath/@PathFollow2D@27367" index="0" unique_id=1696293752]
+
+[node name="@PathFollow2D@27369" type="PathFollow2D" parent="SpawnPath" index="26" unique_id=1557069905]
+position = Vector2(-1440.4714, -158.68726)
+progress = 5795.8794
+rotates = false
+
+[node name="SpawnerPoint_26" type="Node2D" parent="SpawnPath/@PathFollow2D@27369" index="0" unique_id=2058824784]
+
+[node name="@PathFollow2D@27371" type="PathFollow2D" parent="SpawnPath" index="27" unique_id=376886609]
+position = Vector2(-1396.4275, -377.1989)
+progress = 6018.798
+rotates = false
+
+[node name="SpawnerPoint_27" type="Node2D" parent="SpawnPath/@PathFollow2D@27371" index="0" unique_id=2140143166]
+
+[node name="@PathFollow2D@27373" type="PathFollow2D" parent="SpawnPath" index="28" unique_id=2063507038]
+position = Vector2(-1371.37, -597.2003)
+progress = 6241.7163
+rotates = false
+
+[node name="SpawnerPoint_28" type="Node2D" parent="SpawnPath/@PathFollow2D@27373" index="0" unique_id=839477404]
+
+[node name="@PathFollow2D@27375" type="PathFollow2D" parent="SpawnPath" index="29" unique_id=1629634240]
+position = Vector2(-1286.1912, -675.1049)
+progress = 6464.6343
+rotates = false
+
+[node name="SpawnerPoint_29" type="Node2D" parent="SpawnPath/@PathFollow2D@27375" index="0" unique_id=1829629568]
+
+[node name="@PathFollow2D@27377" type="PathFollow2D" parent="SpawnPath" index="30" unique_id=1342434742]
+position = Vector2(-1160.9205, -859.48083)
+progress = 6687.553
+rotates = false
+
+[node name="SpawnerPoint_30" type="Node2D" parent="SpawnPath/@PathFollow2D@27377" index="0" unique_id=1939474818]
+
+[node name="@PathFollow2D@27379" type="PathFollow2D" parent="SpawnPath" index="31" unique_id=518819631]
+position = Vector2(-1046.0823, -1050.4551)
+progress = 6910.4717
+rotates = false
+
+[node name="SpawnerPoint_31" type="Node2D" parent="SpawnPath/@PathFollow2D@27379" index="0" unique_id=638381646]
+
+[node name="@PathFollow2D@27381" type="PathFollow2D" parent="SpawnPath" index="32" unique_id=868257248]
+position = Vector2(-953.6183, -1101.242)
+progress = 7133.3896
+rotates = false
+
+[node name="SpawnerPoint_32" type="Node2D" parent="SpawnPath/@PathFollow2D@27381" index="0" unique_id=654041006]
+
+[node name="@PathFollow2D@27383" type="PathFollow2D" parent="SpawnPath" index="33" unique_id=23014943]
+position = Vector2(-766.6613, -1222.6185)
+progress = 7356.3086
+rotates = false
+
+[node name="SpawnerPoint_33" type="Node2D" parent="SpawnPath/@PathFollow2D@27383" index="0" unique_id=885168115]
+
+[node name="@PathFollow2D@27385" type="PathFollow2D" parent="SpawnPath" index="34" unique_id=1108573543]
+position = Vector2(-585.80096, -1352.8572)
+progress = 7579.227
+rotates = false
+
+[node name="SpawnerPoint_34" type="Node2D" parent="SpawnPath/@PathFollow2D@27385" index="0" unique_id=879426659]
+
+[node name="@PathFollow2D@27387" type="PathFollow2D" parent="SpawnPath" index="35" unique_id=1763377792]
+position = Vector2(-487.14697, -1378.1079)
+progress = 7802.145
+rotates = false
+
+[node name="SpawnerPoint_35" type="Node2D" parent="SpawnPath/@PathFollow2D@27387" index="0" unique_id=1276814397]
+
+[node name="@PathFollow2D@27389" type="PathFollow2D" parent="SpawnPath" index="36" unique_id=567067463]
+position = Vector2(-267.73273, -1417.3746)
+progress = 8025.064
+rotates = false
+
+[node name="SpawnerPoint_36" type="Node2D" parent="SpawnPath/@PathFollow2D@27389" index="0" unique_id=1509661208]
+
+[node name="@PathFollow2D@27391" type="PathFollow2D" parent="SpawnPath" index="37" unique_id=116238047]
+position = Vector2(-50.340042, -1466.5865)
+progress = 8247.982
+rotates = false
+
+[node name="SpawnerPoint_37" type="Node2D" parent="SpawnPath/@PathFollow2D@27391" index="0" unique_id=1757704397]
+
+[node name="@PathFollow2D@27393" type="PathFollow2D" parent="SpawnPath" index="38" unique_id=1853259689]
+position = Vector2(50.330654, -1466.5891)
+progress = 8470.9
+rotates = false
+
+[node name="SpawnerPoint_38" type="Node2D" parent="SpawnPath/@PathFollow2D@27393" index="0" unique_id=942012293]
+
+[node name="@PathFollow2D@27395" type="PathFollow2D" parent="SpawnPath" index="39" unique_id=1205060387]
+position = Vector2(267.72357, -1417.3767)
+progress = 8693.818
+rotates = false
+
+[node name="SpawnerPoint_39" type="Node2D" parent="SpawnPath/@PathFollow2D@27395" index="0" unique_id=124500132]
+
+[node name="@PathFollow2D@27397" type="PathFollow2D" parent="SpawnPath" index="40" unique_id=117961687]
+position = Vector2(487.13876, -1378.109)
+progress = 8916.737
+rotates = false
+
+[node name="SpawnerPoint_40" type="Node2D" parent="SpawnPath/@PathFollow2D@27397" index="0" unique_id=353365071]
+
+[node name="@PathFollow2D@27399" type="PathFollow2D" parent="SpawnPath" index="41" unique_id=277907689]
+position = Vector2(585.79596, -1352.8613)
+progress = 9139.656
+rotates = false
+
+[node name="SpawnerPoint_41" type="Node2D" parent="SpawnPath/@PathFollow2D@27399" index="0" unique_id=2102360120]
+
+[node name="@PathFollow2D@27401" type="PathFollow2D" parent="SpawnPath" index="42" unique_id=1783477822]
+position = Vector2(766.65857, -1222.6204)
+progress = 9362.574
+rotates = false
+
+[node name="SpawnerPoint_42" type="Node2D" parent="SpawnPath/@PathFollow2D@27401" index="0" unique_id=1415586595]
+
+[node name="@PathFollow2D@27403" type="PathFollow2D" parent="SpawnPath" index="43" unique_id=2111644773]
+position = Vector2(953.6146, -1101.2441)
+progress = 9585.493
+rotates = false
+
+[node name="SpawnerPoint_43" type="Node2D" parent="SpawnPath/@PathFollow2D@27403" index="0" unique_id=1017148560]
+
+[node name="@PathFollow2D@27405" type="PathFollow2D" parent="SpawnPath" index="44" unique_id=1383695954]
+position = Vector2(1046.0806, -1050.4583)
+progress = 9808.411
+rotates = false
+
+[node name="SpawnerPoint_44" type="Node2D" parent="SpawnPath/@PathFollow2D@27405" index="0" unique_id=2128311403]
+
+[node name="@PathFollow2D@27407" type="PathFollow2D" parent="SpawnPath" index="45" unique_id=49897154]
+position = Vector2(1160.9193, -859.48285)
+progress = 10031.329
+rotates = false
+
+[node name="SpawnerPoint_45" type="Node2D" parent="SpawnPath/@PathFollow2D@27407" index="0" unique_id=1765284902]
+
+[node name="@PathFollow2D@27409" type="PathFollow2D" parent="SpawnPath" index="46" unique_id=1400328436]
+position = Vector2(1286.1903, -675.10626)
+progress = 10254.248
+rotates = false
+
+[node name="SpawnerPoint_46" type="Node2D" parent="SpawnPath/@PathFollow2D@27409" index="0" unique_id=812500180]
+
+[node name="@PathFollow2D@27411" type="PathFollow2D" parent="SpawnPath" index="47" unique_id=15457559]
+position = Vector2(1371.373, -597.20074)
+progress = 10477.167
+rotates = false
+
+[node name="SpawnerPoint_47" type="Node2D" parent="SpawnPath/@PathFollow2D@27411" index="0" unique_id=1763652236]
+
+[node name="@PathFollow2D@27413" type="PathFollow2D" parent="SpawnPath" index="48" unique_id=281745587]
+position = Vector2(1396.4272, -377.20157)
+progress = 10700.085
+rotates = false
+
+[node name="SpawnerPoint_48" type="Node2D" parent="SpawnPath/@PathFollow2D@27413" index="0" unique_id=838456938]
+
+[node name="@PathFollow2D@27415" type="PathFollow2D" parent="SpawnPath" index="49" unique_id=898270070]
+position = Vector2(1440.4713, -158.68849)
+progress = 10923.004
+rotates = false
+
+[node name="SpawnerPoint_49" type="Node2D" parent="SpawnPath/@PathFollow2D@27415" index="0" unique_id=943975772]
+
+[editable path="CanvasLayer/PreparationFooter"]

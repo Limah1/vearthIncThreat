@@ -1,0 +1,88 @@
+[gd_scene format=3 uid="uid://bs7p86uipt36"]
+
+[ext_resource type="Theme" uid="uid://ch7ri7e7gvamm" path="res://ui_kit/orbital.tres" id="1"]
+[ext_resource type="Script" uid="uid://d8b1avyc6iwm" path="res://ui_kit/demo.gd" id="2"]
+[ext_resource type="PackedScene" path="res://ui_kit/pause_panel.tscn" id="3"]
+
+[node name="OrbitalDemo" type="Control" unique_id=1611776105]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1143696100]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.027, 0.055, 0.11, 1)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=1328047149]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Center" unique_id=1269675967]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="Center/Panel" unique_id=1156314387]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Panel/Content" unique_id=310782007]
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Orbital UI Kit"
+
+[node name="PauseButton" type="Button" parent="Center/Panel/Content" unique_id=374410755]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Primary"
+text = "Open pause menu"
+
+[node name="HoldButton" type="Button" parent="Center/Panel/Content" unique_id=416598511]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Alert"
+text = "Hold to confirm (1.5 s)"
+
+[node name="Separator" type="HSeparator" parent="Center/Panel/Content" unique_id=633023674]
+layout_mode = 2
+
+[node name="Volume" type="ProgressBar" parent="Center/Panel/Content" unique_id=134341514]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Sample volume from Options"
+theme_type_variation = &"Shield"
+max_value = 1.0
+value = 0.8
+
+[node name="OptionsSummary" type="Label" parent="Center/Panel/Content" unique_id=867785733]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Secondary"
+autowrap_mode = 3
+
+[node name="Status" type="Label" parent="Center/Panel/Content" unique_id=705543247]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Readout"
+text = "Ready"
+autowrap_mode = 3
+
+[node name="PausePanel" parent="." unique_id=1341819489 instance=ExtResource("3")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

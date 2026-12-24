@@ -1,6 +1,33 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://vg7ij1co6v8k"]
 
-[ext_resource type="PackedScene" path="res://src/ui/skill_tree.tscn" id="1_tree"]
+[ext_resource type="PackedScene" uid="uid://dd8d3a1r8q0o7" path="res://src/ui/skill_tree.tscn" id="1_tree"]
 
-[node name="MissionSelect" instance=ExtResource("1_tree")]
+[node name="MissionSelect" unique_id=1418071388 instance=ExtResource("1_tree")]
 start_in_mission_select = true
+use_campaign_terminal = true
+
+[node name="Background" parent="." index="0" unique_id=1620092915]
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GridContainer" parent="MarginContainer/VBoxContainer/ScrollContainer/Canvas" index="0" unique_id=2038303017]
+anchors_preset = 0
+
+[node name="Fleet" parent="LevelSelectionOverlay" parent_id_path=PackedInt32Array(1848593930) index="0"]
+anchors_preset = -1
+
+[node name="Wordmark" parent="LevelSelectionOverlay" parent_id_path=PackedInt32Array(1848593930) index="1"]
+anchors_preset = -1
+
+[node name="Subhead" parent="LevelSelectionOverlay" parent_id_path=PackedInt32Array(1848593930) index="2"]
+anchors_preset = -1
+anchor_bottom = 0.19
+
+[node name="Brief" parent="LevelSelectionOverlay" parent_id_path=PackedInt32Array(1848593930) index="3"]
+anchors_preset = -1
+
+[node name="LevelSelectionPanel" parent="." index="3" unique_id=1848593931]
+anchors_preset = -1
+
+[node name="TooltipPopup" parent="." index="4" unique_id=1351641327]
+layout_mode = 0

@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dhrp7kd01o5mq"]
 
-[ext_resource type="PackedScene" path="res://src/entities/barrier.tscn" id="base"]
-[ext_resource type="Script" path="res://src/prototypes/grid_combat/grid_defense_block.gd" id="script"]
+[ext_resource type="PackedScene" uid="uid://barrieractor" path="res://src/entities/barrier.tscn" id="base"]
+[ext_resource type="Script" uid="uid://bafmphjm5phc8" path="res://src/resources/barrier_config.gd" id="config"]
+[ext_resource type="Script" uid="uid://c420vxarlgp77" path="res://src/prototypes/grid_combat/grid_defense_block.gd" id="script"]
 [ext_resource type="PackedScene" path="res://src/prototypes/grid_combat/grid_defense_block_visual.tscn" id="visual"]
-[ext_resource type="Script" path="res://src/resources/barrier_config.gd" id="config"]
 
 [sub_resource type="Resource" id="BlockConfig"]
 script = ExtResource("config")
@@ -11,11 +11,10 @@ max_hp = 200.0
 size = Vector2(90, 290)
 depth = 18.0
 
-[node name="GridDefenseBlock" instance=ExtResource("base")]
+[node name="GridDefenseBlock" unique_id=1685950853 instance=ExtResource("base")]
 script = ExtResource("script")
 barrier_config = SubResource("BlockConfig")
 visual_reference_size = Vector2(90, 290)
-hull_tint = Color(0.29, 0.53, 0.78, 1)
-turret_scene = null
 visual_3d_scene = ExtResource("visual")
+turret_scene = null
 mount_slot_offsets = Array[Vector2]([])

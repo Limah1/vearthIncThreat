@@ -1,8 +1,8 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://0w2dr1ts05vn"]
 
-[ext_resource type="Texture2D" path="res://src/entities/visuals/ship_palette.svg" id="palette"]
+[ext_resource type="Texture2D" uid="uid://b534mq65nv5cb" path="res://src/entities/visuals/ship_palette.svg" id="palette"]
 
 [resource]
 shading_mode = 0
-texture_filter = 0
 albedo_texture = ExtResource("palette")
+texture_filter = 0

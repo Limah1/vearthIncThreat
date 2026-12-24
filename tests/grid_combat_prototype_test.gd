@@ -127,9 +127,10 @@ func _ready() -> void:
 		_expect(defense_block.hp == defense_block.max_hp, "Restoring a wreck must restore full HP.")
 
 	if is_instance_valid(ship):
+		_expect(ship.mount_spot_visuals.size() == 4, "Cruiser Ship must have four side mounts.")
 		_click_blaster_mount(prototype, ship, Vector3(15.0, 0.0, 0.0))
 		_expect(ship.turrets.size() == 1, "A click on the visible rim of a ship mount must attach a Defense Blaster.")
-		_expect(ship.has_available_mount(), "The second ship mount must remain available.")
+		_expect(ship.has_available_mount(), "Other cruiser mounts must remain available.")
 		if ship.turrets.size() == 1:
 			var turret := ship.turrets[0] as DefenseBlaster
 			var turret_click := InputEventMouseButton.new()
@@ -147,9 +148,30 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_expect(is_instance_valid(small), "Ship must restore as a distinct type.")
 	if is_instance_valid(small):
-		_expect(small.mount_spot_visuals.size() == 1, "Ship must have one visible socket.")
-		_click_blaster_mount(prototype, small, Vector3.ZERO)
-		_expect(small.turrets.size() == 1 and not small.has_available_mount(), "Ship must accept only one turret.")
+		_expect(small.mount_spot_visuals.size() == 2, "Ship must have two visible sockets.")
+		var port := small.get_mount_slot_offset(0)
+		var starboard := small.get_mount_slot_offset(1)
+		_expect(port.x < 0 and port.y < 0 and starboard.is_equal_approx(Vector2(-port.x, port.y)),
+			"Ship sockets must form a mirrored pair ahead of the center.")
+		var hover_controller := prototype.standard_preparation_controller
+		prototype.defense_turret_button.pressed.emit()
+		var inside := small.get_world_position_for_local_offset(port * 0.2)
+		var port_world := small.get_world_position_for_local_offset(port)
+		hover_controller._update_turret_preview(inside)
+		var ghost := hover_controller.preview_turret.global_position
+		_expect(Vector2(ghost.x, ghost.z).is_equal_approx(port_world), "Hovering inside the hull must snap to the nearest mount.")
+		_expect(not small.mount_spot_visuals[0].visible and small.mount_spot_visuals[1].visible,
+			"Only the marker beneath the preview should disappear.")
+		hover_controller._update_turret_preview(small.get_world_position_for_local_offset(starboard * 0.2))
+		_expect(small.mount_spot_visuals[0].visible and not small.mount_spot_visuals[1].visible,
+			"Crossing the hull must restore the previous marker.")
+		hover_controller.discard_pending_layout_changes()
+		_expect(small.mount_spot_visuals[0].visible and small.mount_spot_visuals[1].visible,
+			"Canceling the preview must restore both free markers.")
+		_click_blaster_mount(prototype, small, Vector3(inside.x - port_world.x, 0, inside.y - port_world.y))
+		_expect(small.turrets.size() == 1 and small.has_available_mount(), "One forward socket must remain free.")
+		_click_blaster_mount(prototype, small, Vector3.ZERO, 1)
+		_expect(small.turrets.size() == 2 and not small.has_available_mount(), "Two turrets must fill the Ship.")
 		prototype.standard_preparation_controller.commit_pending_layout_changes()
 	prototype.reset_prototype()
 	_test_ship_route_drag(prototype)
@@ -373,11 +395,11 @@ func _drag_route_side(prototype: GridCombatController, side_index: int, cells: i
 	prototype._input(mouse)
 
 
-func _click_blaster_mount(prototype: GridCombatController, actor: Barrier, offset: Vector3) -> void:
-	_expect(not actor.mount_spot_visuals.is_empty(), "The placed defense must show its mount.")
-	if actor.mount_spot_visuals.is_empty():
+func _click_blaster_mount(prototype: GridCombatController, actor: Barrier, offset: Vector3, slot: int = 0) -> void:
+	_expect(slot < actor.mount_spot_visuals.size(), "The placed defense must show its mount.")
+	if slot >= actor.mount_spot_visuals.size():
 		return
-	var spot := actor.mount_spot_visuals[0]
+	var spot := actor.mount_spot_visuals[slot]
 	_expect(spot.visible, "The empty mount must be visible in preparation.")
 	prototype.defense_turret_button.pressed.emit()
 	var click := InputEventMouseButton.new()

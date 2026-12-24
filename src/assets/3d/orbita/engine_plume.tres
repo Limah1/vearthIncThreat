@@ -1,0 +1,26 @@
+[gd_resource type="QuadMesh" format=3]
+
+[sub_resource type="Shader" id="Plume"]
+code = "shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never;
+varying vec2 plane;
+void vertex() {
+	plane = VERTEX.xz;
+}
+void fragment() {
+	vec2 pixel = floor(plane * 0.5) * 2.0 + 1.0;
+	float t = clamp(pixel.y / 28.0 + 0.5, 0.0, 1.0);
+	float flame = 1.0 - smoothstep(0.0, 8.5-6.0*t, abs(pixel.x));
+	float jet = (1.0-t) * flame;
+	ALBEDO = mix(vec3(0.015,0.25,1.0), vec3(0.32,1.0,1.0),jet);
+	ALPHA = jet * (0.90 + 0.1*sin(11.0*TIME - 9.0*t));
+}
+"
+
+[sub_resource type="ShaderMaterial" id="Burn"]
+shader = SubResource("Plume")
+
+[resource]
+material = SubResource("Burn")
+size = Vector2(18, 28)
+orientation = 1

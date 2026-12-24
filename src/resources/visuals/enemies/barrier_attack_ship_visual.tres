@@ -1,10 +1,8 @@
-[gd_resource type="Resource" script_class="VisualAsset3D" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="VisualAsset3D" format=3 uid="uid://d7jnw4agks1i"]
 
-[ext_resource type="Script" path="res://src/resources/visual_asset_3d.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://src/entities/visuals/enemy_spaceship_3d.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://b6ttseyh3jjvx" path="res://src/resources/visual_asset_3d.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c6p50gcrw4w8d" path="res://src/entities/visuals/enemy_spaceship_3d.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_script")
 scene = ExtResource("2_scene")
-supports_instance_color = true
-cast_shadow = false

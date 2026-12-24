@@ -70,6 +70,9 @@ func _ready() -> void:
 
 func on_pool_activate(spawn_pos_3d: Vector3, dir_3d: Vector3) -> void:
 	global_position = spawn_pos_3d
+	if _larva_model:
+		# Keep the tail pattern constant throughout this spawn, without advancing gameplay RNG.
+		_larva_model.set_instance_shader_parameter(&"tail_seed", float(hash(spawn_pos_3d) & 1023))
 	movement_direction = dir_3d.normalized()
 	killed_by_player = false
 	slowdown_timer = 0.0
@@ -258,7 +261,8 @@ func _manager_move(delta: float) -> void:
 			_clear_hit()
 		else:
 			_hit_remaining -= delta
-	_update_avoidance(delta)
+	if asteroid_type != "small":
+		_update_avoidance(delta)
 
 	var speed: float = current_move_speed
 	if slowdown_timer > 0.0:
@@ -266,7 +270,10 @@ func _manager_move(delta: float) -> void:
 		speed = current_move_speed * 0.8
 
 	# Move node
-	global_position += movement_direction * speed * delta
+	var destination := global_position + movement_direction * speed * delta
+	if asteroid_type == "small":
+		destination = _stop_at_blocking_defense(destination, delta)
+	global_position = destination
 
 	# Small directional enemies always face the planet. Other asteroids tumble.
 	var active_mesh: Node3D = null
@@ -285,19 +292,20 @@ func _manager_move(delta: float) -> void:
 			active_mesh.rotate_x(0.6 * delta)
 			active_mesh.rotate_z(0.3 * delta)
 
-	var collided_barrier: Node = GameManager.get_barrier_collision(global_position, radius)
-	if is_instance_valid(collided_barrier):
-		if collided_barrier != _barrier_contact:
-			DamageSystemScript.apply(
-				collided_barrier,
-				planet_damage,
-				DamageSystemScript.Team.ENEMY
-			)
-		_barrier_contact = collided_barrier
-		if _seconds_without_progress < AVOIDANCE_STALL_LIMIT:
-			_recover_avoidance_from_collision(collided_barrier)
-	else:
-		_barrier_contact = null
+	if asteroid_type != "small":
+		var collided_barrier: Node = GameManager.get_barrier_collision(global_position, radius)
+		if is_instance_valid(collided_barrier):
+			if collided_barrier != _barrier_contact:
+				DamageSystemScript.apply(
+					collided_barrier,
+					planet_damage,
+					DamageSystemScript.Team.ENEMY
+				)
+			_barrier_contact = collided_barrier
+			if _seconds_without_progress < AVOIDANCE_STALL_LIMIT:
+				_recover_avoidance_from_collision(collided_barrier)
+		else:
+			_barrier_contact = null
 
 	# Check for planet collision (planet is at center 0,0,0, radius ~ 45)
 	if global_position.length() < 45.0:
@@ -306,6 +314,24 @@ func _manager_move(delta: float) -> void:
 			DamageSystemScript.apply(planet, planet_damage, DamageSystemScript.Team.ENEMY)
 		_recycle_after_planet_impact()
 		return
+
+func _stop_at_blocking_defense(destination: Vector3, delta: float) -> Vector3:
+	var origin := Vector2(global_position.x, global_position.z)
+	var target := Vector2(destination.x, destination.z)
+	var first := 1.0
+	var blocker: Barrier
+	for node in GameManager.get_barriers():
+		var barrier := node as Barrier
+		if not is_instance_valid(barrier) or not barrier.active:
+			continue
+		var fraction := barrier.sweep_circle_fraction(origin, target, radius)
+		if fraction < first:
+			first = fraction
+			blocker = barrier
+	if is_instance_valid(blocker):
+		DamageSystemScript.apply(blocker, planet_damage * delta * (1.0 - first), DamageSystemScript.Team.ENEMY)
+	return global_position.lerp(destination, first)
+
 
 func _update_avoidance(delta: float) -> void:
 	if not avoidance_enabled:

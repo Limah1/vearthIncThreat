@@ -5,10 +5,10 @@ const GridAllyShipScene: PackedScene = preload("res://src/prototypes/grid_combat
 const ShipScene: PackedScene = preload("res://src/prototypes/grid_combat/ship.tscn")
 const GridDefenseBlockScene: PackedScene = preload("res://src/prototypes/grid_combat/grid_defense_block.tscn")
 const GridRingScene: PackedScene = preload("res://src/prototypes/grid_combat/grid_ring.tscn")
-const SHIP_ACTION_CYAN := Color("#36e8ee")
+const SHIP_ACTION_LINE := Color("#faf9f2")
 const ROUTE_COLOR := Color("#ffdf36")
 const SHIP_ROUTE_BLOCKED := Color("#ff4967")
-const SHIP_ACTION_INK := Color("#101926")
+const SHIP_ACTION_INK := Color("#080908")
 const ROUTE_HANDLE_RADIUS := 13.0
 const STEP := TAU / 36.0
 const REPEAT_DELAY := 0.32
@@ -38,6 +38,7 @@ signal layout_restored(restored_actor_count: int, restored_turret_count: int)
 @onready var standard_preparation_controller: PreparationController = $"../PreparationController"
 @onready var standard_preparation_footer: Control = $"../CanvasLayer/PreparationFooter"
 @onready var grid_ui: Control = $"../CanvasLayer/GridPrototypeUI"
+@onready var title: Label = $"../CanvasLayer/GridPrototypeUI/TopPanel/Margin/VBox/Title"
 @onready var status_label: Label = $"../CanvasLayer/GridPrototypeUI/TopPanel/Margin/VBox/StatusLabel"
 @onready var inventory_label: Label = $"../CanvasLayer/GridPrototypeUI/TopPanel/Margin/VBox/InventoryLabel"
 @onready var ship_button: Button = $"../CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons/ShipButton"
@@ -46,8 +47,8 @@ signal layout_restored(restored_actor_count: int, restored_turret_count: int)
 @onready var ring_button: Button = $"../CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons/RingButton"
 @onready var reset_button: Button = $"../CanvasLayer/GridPrototypeUI/Commands/ResetButton"
 @onready var start_button: Button = $"../CanvasLayer/GridPrototypeUI/Commands/StartButton"
-const MissionHold := preload("res://src/ui/mission_hold.gd")
-var start_hold: MissionHold
+const HoldToConfirm := preload("res://ui_kit/hold_to_confirm.gd")
+var start_hold: HoldToConfirm
 @onready var return_button: Button = $"../CanvasLayer/GridPrototypeUI/Commands/ReturnButton"
 @onready var defense_turret_button: Button = $"../CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons/DefenseTurretButton"
 @onready var laser_turret_button: Button = $"../CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons/LaserTurretButton"
@@ -161,14 +162,21 @@ func _ready() -> void:
 	var level_config := GameManager.get_selected_level_config()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+	preload("res://src/ui/terminal/vearth_theme.gd").apply(grid_ui)
+	title.text = "VEARTH OS  /  PREPARAÇÃO  /  MISSÃO %02d" % level_config.level_number
+	var title_plate := StyleBoxFlat.new()
+	title_plate.bg_color = SHIP_ACTION_LINE
+	title.add_theme_stylebox_override("normal", title_plate)
+	title.draw.connect(_draw_title_stripes)
 	_build_move_menu()
 	ship_button.pressed.connect(_begin_placement.bind(PlaceableType.SHIP))
 	ally_ship_button.pressed.connect(begin_ally_ship_placement)
 	defense_block_button.pressed.connect(begin_defense_block_placement)
 	ring_button.pressed.connect(_begin_placement.bind(PlaceableType.RING))
 	reset_button.pressed.connect(reset_prototype)
-	start_button.tooltip_text = "Hold for 1.5 s to start the wave."
-	start_hold = MissionHold.new(start_button, start_wave)
+	start_button.tooltip_text = "Segure por 1,5 s para iniciar a onda. Solte para cancelar."
+	start_hold = HoldToConfirm.new(start_button)
+	start_hold.confirmed.connect(start_wave)
 	return_button.visible = is_instance_valid(level_config) and level_config.level_number <= 0
 	return_button.pressed.connect(return_to_first_level)
 	defense_turret_button.pressed.connect(_begin_defense_turret_placement)
@@ -181,7 +189,7 @@ func _ready() -> void:
 	standard_preparation_controller.return_shortcut_pressed.connect(_return_turrets_with_undo)
 	standard_preparation_controller.turret_mounted.connect(_expire_turret_return_undo)
 	_undo_return_button = Button.new()
-	_undo_return_button.text = "Torres devolvidas · Desfazer"
+	_undo_return_button.text = "TORRES DEVOLVIDAS  /  DESFAZER"
 	_undo_return_button.hide()
 	_undo_return_button.pressed.connect(_undo_turret_return)
 	status_label.get_parent().add_child(_undo_return_button)
@@ -193,7 +201,7 @@ func _ready() -> void:
 	measure.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	measure.add_theme_font_size_override("font_size", 15)
 	measure.add_theme_constant_override("outline_size", 5)
-	measure.add_theme_color_override("font_outline_color", Color("#101926"))
+	measure.add_theme_color_override("font_outline_color", SHIP_ACTION_INK)
 	rotation_hints.add_child(measure)
 	ruler.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ruler.position = Vector2(72, 91)
@@ -203,10 +211,23 @@ func _ready() -> void:
 	call_deferred("_enable_standard_preparation_ui")
 	_sync_prototype_runtime_state()
 	call_deferred("_sync_prototype_runtime_state")
-	_set_status("Monte a defesa dentro do círculo. A/D gira em passos de 10°.")
+	if GameManager.current_state == GameManager.GameState.PREPARATION:
+		_on_game_state_changed(GameManager.GameState.PREPARATION)
+	_set_status("Posicione as defesas dentro do círculo. Use A/D para girar a peça.")
 	_update_ui()
 	call_deferred("_restore_saved_layout")
 
+
+func _draw_title_stripes() -> void:
+	# Leave room for the caption when the OS substitutes a wider font.
+	var text_width := title.get_theme_font("font").get_string_size(
+		title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, title.get_theme_font_size("font_size")).x
+	var edge := floorf((title.size.x - text_width) * 0.5) - 12.0
+	if edge <= 6.0:
+		return
+	for y in range(6, int(title.size.y) - 4, 4):
+		title.draw_line(Vector2(6, y), Vector2(edge, y), SHIP_ACTION_INK, 2)
+		title.draw_line(Vector2(title.size.x - edge, y), Vector2(title.size.x - 6, y), SHIP_ACTION_INK, 2)
 
 func _exit_tree() -> void:
 	if active and not wave_started:
@@ -757,24 +778,24 @@ func _draw_unit_ruler() -> void:
 	var delta_x := Vector3.RIGHT * board.config.cell_size * 0.5
 	var length := camera.unproject_position(point - delta_x).distance_to(camera.unproject_position(point + delta_x))
 	var edge := Vector2.RIGHT * length * 0.5
-	ruler.draw_line(-edge, edge, SHIP_ACTION_CYAN, 2.0)
+	ruler.draw_line(-edge, edge, SHIP_ACTION_LINE, 2.0)
 	for end: Vector2 in [-edge, edge]:
-		ruler.draw_line(end + Vector2.UP * 4, end + Vector2.DOWN * 4, SHIP_ACTION_CYAN, 2.0)
-	ruler.draw_string(ThemeDB.fallback_font, Vector2(-30, 17), "1 u", HORIZONTAL_ALIGNMENT_CENTER, 60, 13)
+		ruler.draw_line(end + Vector2.UP * 4, end + Vector2.DOWN * 4, SHIP_ACTION_LINE, 2.0)
+	ruler.draw_string(measure.get_theme_font("font"), Vector2(-30, 17), "1 u", HORIZONTAL_ALIGNMENT_CENTER, 60, 13)
 
 func _draw_rotation_arrows() -> void:
 	for start_angle: float in [0.0, PI]:
 		var end_angle := start_angle + PI * 0.72
-		arrows.draw_arc(Vector2.ZERO, 13.0, start_angle, end_angle, 16, SHIP_ACTION_CYAN, 2.5, true)
+		arrows.draw_arc(Vector2.ZERO, 13.0, start_angle, end_angle, 16, SHIP_ACTION_LINE, 2.5, true)
 		var tip := Vector2.from_angle(end_angle) * 13.0
 		var back := Vector2.from_angle(end_angle - PI * 0.5) * 6.0
 		var wing := Vector2.from_angle(end_angle) * 4.0
-		arrows.draw_line(tip, tip + back + wing, SHIP_ACTION_CYAN, 2.5, true)
-		arrows.draw_line(tip, tip + back - wing, SHIP_ACTION_CYAN, 2.5, true)
+		arrows.draw_line(tip, tip + back + wing, SHIP_ACTION_LINE, 2.5, true)
+		arrows.draw_line(tip, tip + back - wing, SHIP_ACTION_LINE, 2.5, true)
 
 func _is_pointer_over_ui(screen_position: Vector2) -> bool:
 	var top_panel := grid_ui.get_node("TopPanel") as Control
-	var footer := grid_ui.get_node("Footer") as Control
+	var footer := grid_ui.get_node("Footer") as ArsenalDrawer
 	var standard_panel := standard_preparation_footer.get_node_or_null("Panel") as Control
 	var over_standard_footer: bool = (
 		is_instance_valid(standard_panel)
@@ -786,6 +807,7 @@ func _is_pointer_over_ui(screen_position: Vector2) -> bool:
 		or (placement_mode == PlacementMode.IDLE and top_panel.get_global_rect().has_point(screen_position))
 		or (_undo_return_button.visible and _undo_return_button.get_global_rect().has_point(screen_position))
 		or footer.get_global_rect().has_point(screen_position)
+		or footer.covers_handle(screen_position)
 		or over_standard_footer
 	)
 
@@ -871,26 +893,26 @@ func _set_status(message: String) -> void:
 
 func _update_ui() -> void:
 	if inventory_label:
-		inventory_label.text = GameManager.get_selected_level_config().level_name
-		inventory_label.text += "   |   Área Ø %.1f u" % (2.0 * board.radius / board.config.cell_size)
+		inventory_label.text = GameManager.get_selected_level_config().level_name.to_upper()
+		inventory_label.text += "  |  ÁREA Ø %.1f u" % (2.0 * board.radius / board.config.cell_size)
 		if minimum_ally_ships_to_start > 0:
-			inventory_label.text += "   |   Instale %d naves para iniciar" % minimum_ally_ships_to_start
+			inventory_label.text += "  |  NAVES %02d  MÍN %02d" % [placed_ally_ships.size(), minimum_ally_ships_to_start]
 	if ship_button:
 		ship_button.visible = starting_ally_ships > 0
-		ship_button.text = "SHIP\n1.1 u   ×%d" % ally_ships_remaining
+		ship_button.text = "CAÇA\n1,1u ×%02d" % ally_ships_remaining
 		ship_button.disabled = ally_ships_remaining <= 0 or not active
 	if ally_ship_button:
 		ally_ship_button.visible = starting_ally_ships > 0
-		ally_ship_button.text = "CRUISER SHIP\n2.1 u   ×%d" % ally_ships_remaining
+		ally_ship_button.text = "CRUZADOR\n2,1u ×%02d" % ally_ships_remaining
 		ally_ship_button.disabled = ally_ships_remaining <= 0 or not active
 	if defense_block_button:
 		defense_block_button.visible = starting_defense_blocks > 0
-		defense_block_button.text = "BARRIER\n2.9 u   ×%d" % defense_blocks_remaining
+		defense_block_button.text = "BARREIRA\n2,9u ×%02d" % defense_blocks_remaining
 		defense_block_button.disabled = defense_blocks_remaining <= 0 or not active
 	if ring_button:
 		ring_button.visible = starting_rotating_barriers > 0
 		ring_button.disabled = rotating_barriers_remaining <= 0 or not active
-		ring_button.text = "RING\nØ 1.9 u   ×%d" % rotating_barriers_remaining
+		ring_button.text = "ANEL\nØ1,9u ×%02d" % rotating_barriers_remaining
 	if start_button:
 		start_button.disabled = not active or placed_ally_ships.size() < minimum_ally_ships_to_start
 	_update_turret_ui()
@@ -924,9 +946,9 @@ func _update_turret_ui() -> void:
 	defense_turret_button.visible = defense_unlocked
 	laser_turret_button.visible = laser_unlocked
 	turret_miner_button.visible = miner_unlocked
-	defense_turret_button.text = "BLASTER\n×%d" % defense_available
-	laser_turret_button.text = "LASER\n×%d" % laser_available
-	turret_miner_button.text = "MINES\n×%d" % miner_available
+	defense_turret_button.text = "CANHÃO\n×%02d" % defense_available
+	laser_turret_button.text = "LASER\n×%02d" % laser_available
+	turret_miner_button.text = "GRANADA\n×%02d" % miner_available
 	defense_turret_button.disabled = not active or not can_mount or not defense_unlocked or defense_available <= 0
 	laser_turret_button.disabled = not active or not can_mount or not laser_unlocked or laser_available <= 0
 	turret_miner_button.disabled = not active or not can_mount or not miner_unlocked or miner_available <= 0
@@ -1265,13 +1287,13 @@ func _build_move_menu() -> void:
 	grid_ui.add_child(route_overlay)
 	_placement_hint = Label.new()
 	_placement_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_placement_hint.add_theme_color_override("font_outline_color", Color("#101926"))
+	_placement_hint.add_theme_color_override("font_outline_color", SHIP_ACTION_INK)
 	_placement_hint.add_theme_constant_override("outline_size", 6)
 	_placement_hint.hide()
 	grid_ui.add_child(_placement_hint)
 	_patrol_preview_label = Label.new()
 	_patrol_preview_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_patrol_preview_label.add_theme_color_override("font_outline_color", Color("#101926"))
+	_patrol_preview_label.add_theme_color_override("font_outline_color", SHIP_ACTION_INK)
 	_patrol_preview_label.add_theme_constant_override("outline_size", 6)
 	_patrol_preview_label.hide()
 	grid_ui.add_child(_patrol_preview_label)
@@ -1285,7 +1307,7 @@ func _build_move_menu() -> void:
 
 	move_button = Button.new()
 	move_button.name = "MoveButton"
-	move_button.theme_type_variation = &"Compact"
+	move_button.custom_minimum_size = Vector2(100, 44)
 	move_button.text = "MOVER"
 	move_button.icon = preload("res://src/assets/UI/ship_move.png")
 	move_button.add_theme_constant_override("icon_max_width", 20)
@@ -1294,8 +1316,8 @@ func _build_move_menu() -> void:
 
 	patrol_button = Button.new()
 	patrol_button.name = "PatrolButton"
-	patrol_button.text = "ROTA"
-	patrol_button.theme_type_variation = &"Compact"
+	patrol_button.text = "PATRULHA"
+	patrol_button.custom_minimum_size = Vector2(136, 44)
 	patrol_button.toggle_mode = true
 	patrol_button.icon = preload("res://src/assets/UI/ship_patrol.png")
 	patrol_button.add_theme_constant_override("icon_max_width", 20)
@@ -1308,10 +1330,11 @@ func _build_move_menu() -> void:
 	ship_actions.add_child(patrol_modes)
 	move_options = ButtonGroup.new()
 	var labels: Array[String] = ["Estacionário", "Horário", "Anti-horário"]
-	var symbols: Array[String] = ["Ⅱ", "↻", "↺"]
+	var symbols: Array[String] = ["■", "↻", "↺"]
 	movement_buttons.resize(labels.size())
 	for mode in [ShipMovement.CLOCKWISE, ShipMovement.COUNTERCLOCKWISE, ShipMovement.STATIONARY]:
 		var option := Button.new()
+		option.custom_minimum_size = Vector2(44, 44)
 		option.text = symbols[mode]
 		option.tooltip_text = labels[mode]
 		option.add_theme_font_size_override("font_size", 20)
@@ -1323,7 +1346,8 @@ func _build_move_menu() -> void:
 
 	var confirm := Button.new()
 	confirm.text = "✓"
-	confirm.theme_type_variation = &"Primary"
+	confirm.theme_type_variation = &"VearthPrimary"
+	confirm.custom_minimum_size = Vector2(44, 44)
 	confirm.tooltip_text = "Confirmar patrulha"
 	confirm.add_theme_font_size_override("font_size", 20)
 	confirm.pressed.connect(_confirm_ship_movement)
@@ -1506,7 +1530,7 @@ func _draw_patrol_ghost() -> void:
 	for vertex: Vector2 in [Vector2(0, -0.58), Vector2(-0.5, 0.4), Vector2(0, 0.23), Vector2(0.5, 0.4)]:
 		var offset := (vertex * hull_size).rotated(-yaw)
 		points.append(camera.unproject_position(center + Vector3(offset.x, 0.0, offset.y)))
-	var color := SHIP_ROUTE_BLOCKED if _patrol_preview_blocked else SHIP_ACTION_CYAN
+	var color := SHIP_ROUTE_BLOCKED if _patrol_preview_blocked else SHIP_ACTION_LINE
 	color.a = 0.48
 	route_overlay.draw_colored_polygon(points, color)
 
@@ -1539,7 +1563,7 @@ func _draw_route_overlay() -> void:
 		var tip := center + outward * 4.0
 		var base := center - outward * 4.0
 		var wing := outward.orthogonal() * 5.0
-		var color := Color.WHITE if side_index == dragged_route_side else SHIP_ACTION_CYAN
+		var color := ROUTE_COLOR if side_index == dragged_route_side else SHIP_ACTION_LINE
 		route_overlay.draw_circle(center, ROUTE_HANDLE_RADIUS, SHIP_ACTION_INK, true, -1.0, true)
 		route_overlay.draw_circle(center, ROUTE_HANDLE_RADIUS, color, false, 2.0, true)
 		route_overlay.draw_polyline(PackedVector2Array([base + wing, tip, base - wing]), color, 2.0, true)

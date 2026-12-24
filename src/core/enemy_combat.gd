@@ -151,20 +151,20 @@ func _move_asteroid(slot: int, data: EnemyData, delta: float) -> void:
 		_contact_generation[slot] = enemy_world._generations[slot]
 	var origin := enemy_world.positions[slot]
 	var direction := (planet_position - origin).normalized()
-	var planar := Vector2(origin.x, origin.z)
-	# Local obstacle avoidance uses enclosing circles; contact uses swept OBBs.
-	for obstacle in _obstacles:
-		if obstacle.hp <= 0:
-			continue
-		var offset: Vector2 = planar - obstacle.center
-		var safe: float = obstacle.half_size.length() + data.radius + 8.0
-		if offset.length_squared() < (safe + 60.0) * (safe + 60.0) and offset.dot(Vector2(direction.x, direction.z)) < 0:
-			var radial := offset.normalized()
-			var side := 1.0 if slot % 2 == 0 else -1.0
-			var tangent := Vector2(-radial.y, radial.x) * side
-			var desired := (tangent + radial * maxf(0.0, (safe - offset.length()) / 20.0)).normalized()
-			direction = Vector3(desired.x, 0, desired.y)
-			break
+	if not data.ram_defenses:
+		var planar := Vector2(origin.x, origin.z)
+		for obstacle in _obstacles:
+			if obstacle.hp <= 0:
+				continue
+			var offset: Vector2 = planar - obstacle.center
+			var safe: float = obstacle.half_size.length() + data.radius + 8.0
+			if offset.length_squared() < (safe + 60.0) * (safe + 60.0) and offset.dot(Vector2(direction.x, direction.z)) < 0:
+				var radial := offset.normalized()
+				var side := 1.0 if slot % 2 == 0 else -1.0
+				var tangent := Vector2(-radial.y, radial.x) * side
+				var desired := (tangent + radial * maxf(0.0, (safe - offset.length()) / 20.0)).normalized()
+				direction = Vector3(desired.x, 0, desired.y)
+				break
 	var speed := data.movement_speed
 	if simulation_time - delta - enemy_world.hit_times[slot] < data.hit_slow_duration:
 		speed *= data.hit_speed_factor
@@ -172,10 +172,15 @@ func _move_asteroid(slot: int, data: EnemyData, delta: float) -> void:
 	var hit := first_obstacle_hit(origin, destination, data.radius)
 	if hit >= 0:
 		var obstacle: Dictionary = _obstacles[hit]
-		if _contact[slot] != int(obstacle.id):
-			_damage_obstacle(hit, data.damage)
+		if data.ram_defenses:
+			var fraction := obstacle_fraction(origin, destination, obstacle, data.radius)
+			destination = origin.lerp(destination, fraction)
+			_damage_obstacle(hit, data.damage * delta * (1.0 - fraction))
+		else:
+			if _contact[slot] != int(obstacle.id):
+				_damage_obstacle(hit, data.damage)
+			destination = origin
 		_contact[slot] = obstacle.id
-		destination = origin
 	else:
 		_contact[slot] = -1
 	enemy_world.velocities[slot] = direction * speed

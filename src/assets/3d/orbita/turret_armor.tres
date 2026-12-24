@@ -1,0 +1,32 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Texture2D" uid="uid://53rkfpkegupc" path="res://src/assets/3d/orbita/orbital_palette.svg" id="atlas"]
+
+[sub_resource type="Shader" id="Armor"]
+code = "shader_type spatial;
+render_mode unshaded;
+uniform sampler2D atlas : source_color, filter_nearest, repeat_disable;
+varying vec3 panel_pos;
+void vertex() {
+	panel_pos = VERTEX;
+}
+void fragment() {
+	vec3 cell = floor(panel_pos * 0.32);
+	float grain = fract(sin(dot(cell, vec3(17.37,89.1,43.72))) * 3457.6);
+	vec3 base = texture(atlas, UV).rgb;
+	float lighting = 0.56 + 0.44 * max(0.0, dot(NORMAL, normalize(vec3(-0.5,0.45,0.85))));
+	float wear = 1.0 - 0.16 * step(0.97, grain);
+	ALBEDO = base * lighting * wear;
+	// Keep the laser core and hot barrel tips readable on the shadowed side.
+	int swatch = int(floor(UV.x * 64.0));
+	if (swatch >= 24 && swatch <= 27) {
+		ALBEDO = mix(vec3(0.01, 0.42, 0.76), vec3(0.16, 0.98, 1.0), base.g);
+	} else if (swatch >= 52 && swatch <= 55) {
+		ALBEDO = vec3(1.0, 0.21, 0.015) * (0.52 + 0.48 * base.r);
+	}
+}
+"
+
+[resource]
+shader = SubResource("Armor")
+shader_parameter/atlas = ExtResource("atlas")

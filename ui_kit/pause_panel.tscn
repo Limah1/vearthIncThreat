@@ -1,0 +1,107 @@
+[gd_scene format=3 uid="uid://fx5ie3j70ur5"]
+
+[ext_resource type="Script" uid="uid://yp3vr4bsttdd" path="res://ui_kit/pause_panel.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://bakvcujpwpvl8" path="res://ui_kit/options_panel.tscn" id="2_options"]
+[ext_resource type="Texture2D" uid="uid://duvw82mka08kb" path="res://ui_kit/icons/pause.svg" id="3_pause"]
+[ext_resource type="Texture2D" uid="uid://dubbrpp2n7qql" path="res://ui_kit/icons/play.svg" id="4_play"]
+[ext_resource type="Texture2D" uid="uid://teq32niix5rk" path="res://ui_kit/icons/settings.svg" id="5_settings"]
+[ext_resource type="Texture2D" uid="uid://coweqlsnlp22u" path="res://ui_kit/icons/reset.svg" id="6_reset"]
+
+[node name="PausePanel" type="Control" unique_id=1762035491]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="." unique_id=180175880]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.005, 0.02, 0.065, 0.8)
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=66704027]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -305.0
+offset_top = -274.0
+offset_right = 305.0
+offset_bottom = 274.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="PanelContainer" unique_id=1378881305]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 30
+
+[node name="Menu" type="VBoxContainer" parent="PanelContainer/MarginContainer" unique_id=1515734373]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Badge" type="TextureRect" parent="PanelContainer/MarginContainer/Menu" unique_id=11452684]
+custom_minimum_size = Vector2(54, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("3_pause")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleLabel" type="Label" parent="PanelContainer/MarginContainer/Menu" unique_id=954517028]
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 38
+text = "GAME PAUSED"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="PanelContainer/MarginContainer/Menu" unique_id=2011580661]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ResumeButton" type="Button" parent="PanelContainer/MarginContainer/Menu" unique_id=1964621927]
+custom_minimum_size = Vector2(385, 65)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"Primary"
+text = "RESUME"
+icon = ExtResource("4_play")
+
+[node name="RestartButton" type="Button" parent="PanelContainer/MarginContainer/Menu" unique_id=857869652]
+custom_minimum_size = Vector2(385, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "RESTART"
+icon = ExtResource("6_reset")
+
+[node name="OptionsButton" type="Button" parent="PanelContainer/MarginContainer/Menu" unique_id=546098015]
+custom_minimum_size = Vector2(385, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "OPTIONS"
+icon = ExtResource("5_settings")
+
+[node name="QuitButton" type="Button" parent="PanelContainer/MarginContainer/Menu" unique_id=1236406638]
+custom_minimum_size = Vector2(385, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"Alert"
+text = "QUIT TO DESKTOP"
+
+[node name="OptionsPanel" parent="PanelContainer/MarginContainer" unique_id=1198332989 instance=ExtResource("2_options")]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 22

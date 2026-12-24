@@ -1,4 +1,6 @@
-[gd_scene load_steps=2 format=3]
-[ext_resource type="Script" path="res://tests/enemy_combat_test.gd" id="1"]
-[node name="EnemyCombatTest" type="Node"]
+[gd_scene format=3 uid="uid://cxt3koc87cmqw"]
+
+[ext_resource type="Script" uid="uid://dsr2i1t2bcaer" path="res://tests/enemy_combat_test.gd" id="1"]
+
+[node name="EnemyCombatTest" type="Node" unique_id=1838231792]
 script = ExtResource("1")

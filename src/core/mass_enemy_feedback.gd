@@ -125,7 +125,7 @@ func enemy_hit(at: Vector3, destroyed: bool) -> void:
 	if GameManager.current_state != GameManager.GameState.PLAYING:
 		return
 	if destroyed:
-		_push(Effect.DEBRIS, at, Color("ff7650"), 40.0, 0.31)
+		_push(Effect.DEBRIS, at, Color("ff79ba"), 42.0, 0.34)
 	else:
 		_push(Effect.HIT, at, Color("ffe0ad"), 10.0, 0.085)
 
@@ -136,7 +136,10 @@ func pulse(at: Vector3, color: Color, radius: float, duration: float) -> void:
 
 
 func mine_explosion(at: Vector3, radius: float) -> void:
-	pulse(at, Color("ff9a23"), radius, 0.24)
+	pulse(at, Color("ff7623"), radius, 0.32)
+	if GameManager.current_state == GameManager.GameState.PLAYING and not reduce_flashes:
+		_push(Effect.DEBRIS, at, Color("ffc346"), radius * 0.84, 0.38)
+		_push(Effect.HIT, at, Color("fff3ae"), radius * 0.38, 0.14)
 
 
 func confirm_mount(at: Vector3) -> void:

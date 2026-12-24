@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://tbbws8dj5qwl"]
 
-[ext_resource type="PackedScene" path="res://src/prototypes/grid_combat/grid_ally_ship.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://b18v4gi0p5t87" path="res://src/prototypes/grid_combat/grid_ally_ship.tscn" id="base"]
+[ext_resource type="Script" uid="uid://bafmphjm5phc8" path="res://src/resources/barrier_config.gd" id="config"]
 [ext_resource type="PackedScene" path="res://src/prototypes/grid_combat/ship_visual.tscn" id="visual"]
-[ext_resource type="Script" path="res://src/resources/barrier_config.gd" id="config"]
 
 [sub_resource type="Resource" id="ShipConfig"]
 script = ExtResource("config")
@@ -15,10 +15,10 @@ shading_mode = 0
 vertex_color_use_as_albedo = true
 vertex_color_is_srgb = true
 
-[node name="Ship" instance=ExtResource("base")]
-hull_paint = SubResource("Paint")
+[node name="Ship" unique_id=1469574089 instance=ExtResource("base")]
 barrier_config = SubResource("ShipConfig")
 visual_reference_size = Vector2(90, 110)
-turret_visual_scale = 1.0
+hull_paint = SubResource("Paint")
+turret_visual_scale = 0.64
 visual_3d_scene = ExtResource("visual")
-mount_slot_offsets = Array[Vector2]([Vector2(0, 6)])
+mount_slot_offsets = Array[Vector2]([Vector2(-28, -18), Vector2(28, -18)])

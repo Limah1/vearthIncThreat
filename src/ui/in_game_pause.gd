@@ -1,93 +1,99 @@
-# res://src/ui/in_game_pause.gd
 extends Control
 class_name InGamePause
 
-@onready var pause_panel: VBoxContainer = $PanelContainer/MarginContainer/PausePanel
-@onready var options_panel: VBoxContainer = $PanelContainer/MarginContainer/OptionsPanel
+const PausePanel = preload("res://ui_kit/pause_panel.gd")
+const VearthTheme := preload("res://src/ui/terminal/vearth_theme.gd")
 
-@onready var resume_button: Button = $PanelContainer/MarginContainer/PausePanel/ResumeButton
-@onready var reset_button: Button = $PanelContainer/MarginContainer/PausePanel/ResetButton
-@onready var options_button: Button = $PanelContainer/MarginContainer/PausePanel/OptionsButton
-@onready var quit_button: Button = $PanelContainer/MarginContainer/PausePanel/QuitButton
+@onready var pause_panel: PausePanel = $PausePanel
 
-@onready var volume_slider: HSlider = $PanelContainer/MarginContainer/OptionsPanel/VolumeSlider
-@onready var fullscreen_checkbox: CheckBox = $PanelContainer/MarginContainer/OptionsPanel/FullscreenCheckbox
-@onready var back_button: Button = $PanelContainer/MarginContainer/OptionsPanel/BackButton
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	visible = false
-	pause_panel.visible = true
-	options_panel.visible = false
-	
-	# Connect buttons
-	resume_button.pressed.connect(_resume_game)
-	reset_button.pressed.connect(GameManager.restart_current_level)
-	options_button.pressed.connect(_show_options)
-	quit_button.pressed.connect(_quit_game)
-	back_button.pressed.connect(_show_pause_menu)
-	
-	# Connect settings inputs
-	volume_slider.value_changed.connect(_on_volume_changed)
-	fullscreen_checkbox.toggled.connect(_on_fullscreen_toggled)
-	
-	# Initialize slider/checkbox states
-	var master_bus_idx = AudioServer.get_bus_index("Master")
-	if master_bus_idx != -1:
-		var current_vol_db = AudioServer.get_bus_volume_db(master_bus_idx)
-		volume_slider.set_value_no_signal(db_to_linear(current_vol_db))
-		$PanelContainer/MarginContainer/OptionsPanel/VolumeLabel.text = "Master volume   %d%%" % roundi(volume_slider.value * 100.0)
-		
-	var current_mode = DisplayServer.window_get_mode()
-	fullscreen_checkbox.set_pressed_no_signal(current_mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN or current_mode == DisplayServer.WINDOW_MODE_FULLSCREEN)
+	_configure_terminal()
+	pause_panel.resume_requested.connect(_resume_game)
+	pause_panel.restart_requested.connect(GameManager.restart_current_level)
+	pause_panel.quit_requested.connect(_quit_game)
+	pause_panel.options_opened.connect(_refresh_options)
+	pause_panel.options_panel.volume_changed.connect(_on_volume_changed)
+	pause_panel.options_panel.fullscreen_toggled.connect(_on_fullscreen_toggled)
+
+
+func _configure_terminal() -> void:
+	# Keep the standalone kit and its demo independent from the game theme.
+	VearthTheme.apply(pause_panel)
+	$PausePanel/Background.color = Color(0, 0, 0, 0.76)
+	var menu := pause_panel.menu
+	menu.get_node("Badge").hide()
+	menu.get_node("Spacer").hide()
+	menu.get_node("TitleLabel").hide()
+
+	for button in [pause_panel.resume_button, pause_panel.restart_button, pause_panel.options_button]:
+		button.icon = null
+		button.size_flags_horizontal = Control.SIZE_FILL
+	pause_panel.resume_button.text = "RETOMAR   [ESC]"
+	pause_panel.resume_button.theme_type_variation = &"VearthPrimary"
+	pause_panel.options_button.text = "OPÇÕES"
+	pause_panel.quit_button.text = "SAIR DO JOGO"
+	pause_panel.quit_button.size_flags_horizontal = Control.SIZE_FILL
+	pause_panel.quit_button.theme_type_variation = &"VearthWarning"
+
+	var options := pause_panel.options_panel
+	var options_title := options.get_node("OptionsTitle") as Label
+	options_title.text = "VEARTH OS  /  OPÇÕES"
+	VearthTheme.title_bar(options_title)
+	options.volume_text = "VOLUME GERAL"
+	options.get_node("VolumeSlider").accessibility_name = "Volume geral"
+	options.get_node("FullscreenCheckbox").text = "TELA CHEIA"
+	options.show_reduced_flashes = false
+	var back := options.get_node("BackButton") as Button
+	back.text = "VOLTAR   [ESC]"
+	back.theme_type_variation = &"VearthPrimary"
+	back.size_flags_horizontal = Control.SIZE_FILL
+
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and not event.echo:
 		if GameManager.current_state == GameManager.GameState.PLAYING:
 			get_viewport().set_input_as_handled()
-			if visible and options_panel.visible:
-				_show_pause_menu()
+			if visible and pause_panel.is_showing_options():
+				pause_panel.show_pause_menu()
 			elif visible:
 				_resume_game()
 			else:
 				_pause_game()
 
+
 func _pause_game() -> void:
-	visible = true
-	_show_pause_menu()
+	show()
+	pause_panel.show_pause_menu()
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
+
 func _resume_game() -> void:
-	visible = false
+	hide()
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
-func _show_options() -> void:
-	pause_panel.visible = false
-	options_panel.visible = true
-	volume_slider.grab_focus()
 
-func _show_pause_menu() -> void:
-	pause_panel.visible = true
-	options_panel.visible = false
-	resume_button.grab_focus()
+func _refresh_options() -> void:
+	var master_bus := AudioServer.get_bus_index("Master")
+	var volume := db_to_linear(AudioServer.get_bus_volume_db(master_bus)) if master_bus != -1 else 0.8
+	var mode := DisplayServer.window_get_mode()
+	var fullscreen := mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_FULLSCREEN
+	pause_panel.options_panel.set_values(volume, fullscreen)
 
-func _on_volume_changed(val: float) -> void:
-	$PanelContainer/MarginContainer/OptionsPanel/VolumeLabel.text = "Master volume   %d%%" % roundi(val * 100.0)
-	var master_bus_idx = AudioServer.get_bus_index("Master")
-	if master_bus_idx != -1:
-		if val <= 0.0001:
-			AudioServer.set_bus_volume_db(master_bus_idx, -80.0)
-		else:
-			AudioServer.set_bus_volume_db(master_bus_idx, linear_to_db(val))
 
-func _on_fullscreen_toggled(is_fullscreen: bool) -> void:
-	if is_fullscreen:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
-	else:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+func _on_volume_changed(value: float) -> void:
+	var master_bus := AudioServer.get_bus_index("Master")
+	if master_bus != -1:
+		AudioServer.set_bus_volume_db(master_bus, -80.0 if value <= 0.0001 else linear_to_db(value))
+
+
+func _on_fullscreen_toggled(fullscreen: bool) -> void:
+	var mode := DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
+	DisplayServer.window_set_mode(mode)
+
 
 func _quit_game() -> void:
 	GameManager.save_game()
-	get_tree().quit()
+	GameManager.request_shutdown()

@@ -46,6 +46,7 @@ float angle_delta(float a,float b) { return mod(b-a+PI,2.0*PI)-PI; }
 float rotate_towards(float a,float b,float amount) { return a+clamp(angle_delta(a,b),-amount,amount); }
 bool alive(uint slot) { return enemies[slot].meta.x!=0u && uintBitsToFloat(enemies[slot].vitals.x)>0.0; }
 bool obstacle_alive(uint i) { return obstacles[i].meta.x!=0u && uintBitsToFloat(obstacle_state[i].x)>0.0; }
+bool rams_defenses(Archetype data) { return (data.meta.y&8u)!=0u; }
 uint cells() { return p.grid_side*p.grid_side; }
 ivec2 cell(vec2 at) { return clamp(ivec2(floor(at/p.cell_size))+ivec2(p.grid_side/2u),ivec2(0),ivec2(p.grid_side-1u)); }
 int head(ivec2 at) { return grid[at.y*int(p.grid_side)+at.x]; }
@@ -174,7 +175,8 @@ void move_enemy(uint i) {
     vec2 origin=enemies[i].pose.xz;
     if(data.meta.x==0u) {
         vec2 direction=unit(p.planet.xz-origin);
-        for(uint o=0u;o<p.obstacle_count;o++)if(obstacle_alive(o)) {
+        bool ram=rams_defenses(data);
+        for(uint o=0u;!ram&&o<p.obstacle_count;o++)if(obstacle_alive(o)) {
             vec2 offset=origin-obstacles[o].rect.xy;
             float safe=length(obstacles[o].rect.zw)+data.body.z+8.0;
             if(dot(offset,offset)<(safe+60.0)*(safe+60.0)&&dot(offset,direction)<0.0) {
@@ -187,8 +189,14 @@ void move_enemy(uint i) {
         vec2 destination=origin+direction*speed*p.delta;
         float fraction; int hit=first_obstacle(origin,destination,data.body.z,fraction);
         if(hit>=0) {
-            if(enemies[i].vitals.y!=uint(hit)+1u)damage_obstacle(uint(hit),data.body.y);
-            enemies[i].vitals.y=uint(hit)+1u;destination=origin;
+            if(ram) {
+                destination=mix(origin,destination,fraction);
+                damage_obstacle(uint(hit),data.body.y*p.delta*(1.0-fraction));
+            } else {
+                if(enemies[i].vitals.y!=uint(hit)+1u)damage_obstacle(uint(hit),data.body.y);
+                destination=origin;
+            }
+            enemies[i].vitals.y=uint(hit)+1u;
         } else enemies[i].vitals.y=0u;
         enemies[i].pose.xz=destination;
         if((data.meta.y&4u)!=0u) {
@@ -236,7 +244,9 @@ void move_enemy(uint i) {
     enemies[i].meta.x=state;
 }
 bool anchored(uint i) {
-    return types[enemies[i].meta.y].meta.x!=0u && enemies[i].meta.x>=3u;
+    Archetype data=types[enemies[i].meta.y];
+    if(data.meta.x==0u)return rams_defenses(data)&&enemies[i].vitals.y!=0u;
+    return enemies[i].meta.x>=3u;
 }
 uint separation_hash(uint x) {
     x^=x>>16u;x*=0x7feb352du;x^=x>>15u;x*=0x846ca68bu;return x^(x>>16u);

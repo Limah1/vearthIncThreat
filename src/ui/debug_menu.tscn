@@ -1,10 +1,8 @@
-[gd_scene format=3 uid="uid://debug_menu_scene_1"]
+[gd_scene format=3 uid="uid://c13hv818412vq"]
 
-[ext_resource type="Script" path="res://src/ui/debug_menu.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/upgrades.svg" id="2_upgrades"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/reset.svg" id="3_reset"]
+[ext_resource type="Script" uid="uid://lx2uchr5l260" path="res://src/ui/debug_menu.gd" id="1_script"]
 
-[node name="DebugMenu" type="Control"]
+[node name="DebugMenu" type="Control" unique_id=684421492]
 process_mode = 3
 layout_mode = 3
 anchors_preset = 15
@@ -14,17 +12,18 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1514845341]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.005, 0.02, 0.065, 0.8)
+color = Color(0, 0, 0, 0.78)
 
-[node name="Panel" type="PanelContainer" parent="."]
+[node name="Panel" type="PanelContainer" parent="." unique_id=220608982]
 layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.14
 anchor_top = 0.08
 anchor_right = 0.86
@@ -32,193 +31,185 @@ anchor_bottom = 0.92
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Margin" type="MarginContainer" parent="Panel"]
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=934195462]
 layout_mode = 2
 theme_override_constants/margin_left = 24
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 20
 
-[node name="Columns" type="HBoxContainer" parent="Panel/Margin"]
+[node name="Columns" type="HBoxContainer" parent="Panel/Margin" unique_id=1306665342]
 layout_mode = 2
 theme_override_constants/separation = 26
 
-[node name="Settings" type="VBoxContainer" parent="Panel/Margin/Columns"]
+[node name="Settings" type="VBoxContainer" parent="Panel/Margin/Columns" unique_id=1368498052]
 custom_minimum_size = Vector2(440, 0)
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Title" type="Label" parent="Panel/Margin/Columns/Settings"]
+[node name="Title" type="Label" parent="Panel/Margin/Columns/Settings" unique_id=1605875440]
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "AJUSTES DO JOGO"
-theme_type_variation = &"Heading"
+text = "VEARTH OS  /  MANUTENÇÃO"
 
-[node name="Values" type="GridContainer" parent="Panel/Margin/Columns/Settings"]
+[node name="Values" type="GridContainer" parent="Panel/Margin/Columns/Settings" unique_id=827043342]
 layout_mode = 2
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 10
 columns = 2
 
-[node name="CreditsLabel" type="Label" parent="Panel/Margin/Columns/Settings/Values"]
+[node name="CreditsLabel" type="Label" parent="Panel/Margin/Columns/Settings/Values" unique_id=1477904255]
 layout_mode = 2
-text = "Créditos"
+text = "CRÉDITOS"
 
-[node name="Credits" type="SpinBox" parent="Panel/Margin/Columns/Settings/Values"]
+[node name="Credits" type="SpinBox" parent="Panel/Margin/Columns/Settings/Values" unique_id=405101506]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+accessibility_name = "Créditos"
 max_value = 1000000000.0
 allow_greater = true
-prefix = "$"
-accessibility_name = "Créditos"
+suffix = "CR"
 
-[node name="BarriersLabel" type="Label" parent="Panel/Margin/Columns/Settings/Values"]
+[node name="BarriersLabel" type="Label" parent="Panel/Margin/Columns/Settings/Values" unique_id=82463845]
 layout_mode = 2
-text = "Barreiras iniciais"
+text = "BARREIRAS INICIAIS"
 
-[node name="StartingBarriers" type="SpinBox" parent="Panel/Margin/Columns/Settings/Values"]
+[node name="StartingBarriers" type="SpinBox" parent="Panel/Margin/Columns/Settings/Values" unique_id=475068331]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-max_value = 64.0
 accessibility_name = "Barreiras iniciais"
+max_value = 64.0
 
-[node name="BlastersLabel" type="Label" parent="Panel/Margin/Columns/Settings/Values"]
+[node name="BlastersLabel" type="Label" parent="Panel/Margin/Columns/Settings/Values" unique_id=1482083700]
 layout_mode = 2
-text = "Blasters iniciais"
+text = "BLASTERS INICIAIS"
 
-[node name="StartingBlasters" type="SpinBox" parent="Panel/Margin/Columns/Settings/Values"]
+[node name="StartingBlasters" type="SpinBox" parent="Panel/Margin/Columns/Settings/Values" unique_id=1104107614]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-max_value = 64.0
 accessibility_name = "Blasters iniciais"
+max_value = 64.0
 
-[node name="CreditsButtons" type="HBoxContainer" parent="Panel/Margin/Columns/Settings"]
+[node name="CreditsButtons" type="HBoxContainer" parent="Panel/Margin/Columns/Settings" unique_id=194780856]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Add1kButton" type="Button" parent="Panel/Margin/Columns/Settings/CreditsButtons"]
+[node name="Add1kButton" type="Button" parent="Panel/Margin/Columns/Settings/CreditsButtons" unique_id=1267105178]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "+$1k"
+text = "+1K"
 
-[node name="Add10kButton" type="Button" parent="Panel/Margin/Columns/Settings/CreditsButtons"]
+[node name="Add10kButton" type="Button" parent="Panel/Margin/Columns/Settings/CreditsButtons" unique_id=1269450408]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "+$10k"
+text = "+10K"
 
-[node name="Add100kButton" type="Button" parent="Panel/Margin/Columns/Settings/CreditsButtons"]
+[node name="Add100kButton" type="Button" parent="Panel/Margin/Columns/Settings/CreditsButtons" unique_id=1851431362]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "+$100k"
+text = "+100K"
 
-[node name="ResetCreditsButton" type="Button" parent="Panel/Margin/Columns/Settings/CreditsButtons"]
+[node name="ResetCreditsButton" type="Button" parent="Panel/Margin/Columns/Settings/CreditsButtons" unique_id=789487411]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Zerar $"
-theme_type_variation = &"Alert"
+theme_type_variation = &"VearthWarning"
+text = "ZERAR CR"
 
-[node name="Separator" type="HSeparator" parent="Panel/Margin/Columns/Settings"]
+[node name="Separator" type="HSeparator" parent="Panel/Margin/Columns/Settings" unique_id=259925207]
 layout_mode = 2
 
-[node name="AreaSettings" type="HBoxContainer" parent="Panel/Margin/Columns/Settings"]
+[node name="AreaSettings" type="HBoxContainer" parent="Panel/Margin/Columns/Settings" unique_id=635682976]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="AreaLabel" type="Label" parent="Panel/Margin/Columns/Settings/AreaSettings"]
+[node name="AreaLabel" type="Label" parent="Panel/Margin/Columns/Settings/AreaSettings" unique_id=324944375]
 layout_mode = 2
-text = "Bônus de AREA por nível"
+text = "ÁREA EXTRA POR NÍVEL"
 
-[node name="AreaPercent" type="SpinBox" parent="Panel/Margin/Columns/Settings/AreaSettings"]
+[node name="AreaPercent" type="SpinBox" parent="Panel/Margin/Columns/Settings/AreaSettings" unique_id=852070468]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+accessibility_name = "Bônus de área por nível"
 max_value = 300.0
 step = 0.1
 suffix = "%"
-accessibility_name = "Bônus de AREA por nível"
 
-[node name="AreaStatus" type="Label" parent="Panel/Margin/Columns/Settings"]
+[node name="AreaStatus" type="Label" parent="Panel/Margin/Columns/Settings" unique_id=348517885]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"Secondary"
+theme_override_font_sizes/font_size = 17
 
-[node name="Spacer" type="Control" parent="Panel/Margin/Columns/Settings"]
+[node name="Spacer" type="Control" parent="Panel/Margin/Columns/Settings" unique_id=761858481]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="SkillTreeButton" type="Button" parent="Panel/Margin/Columns/Settings"]
+[node name="SkillTreeButton" type="Button" parent="Panel/Margin/Columns/Settings" unique_id=1337076033]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 text = "ABRIR ÁRVORE"
-icon = ExtResource("2_upgrades")
-expand_icon = true
 
-[node name="RestartButton" type="Button" parent="Panel/Margin/Columns/Settings"]
+[node name="RestartButton" type="Button" parent="Panel/Margin/Columns/Settings" unique_id=480065579]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
-text = "REINICIAR NÍVEL"
-icon = ExtResource("3_reset")
-expand_icon = true
 tooltip_text = "Aplica os ajustes e reinicia a missão atual."
-theme_type_variation = &"Primary"
+theme_type_variation = &"VearthPrimary"
+text = "REINICIAR NÍVEL"
 
-[node name="CloseButton" type="Button" parent="Panel/Margin/Columns/Settings"]
+[node name="CloseButton" type="Button" parent="Panel/Margin/Columns/Settings" unique_id=190524551]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
-text = "FECHAR [F12]"
+text = "FECHAR   [F12 / ESC]"
 
-[node name="Divider" type="VSeparator" parent="Panel/Margin/Columns"]
+[node name="Divider" type="VSeparator" parent="Panel/Margin/Columns" unique_id=319472981]
 layout_mode = 2
 
-[node name="Upgrades" type="VBoxContainer" parent="Panel/Margin/Columns"]
+[node name="Upgrades" type="VBoxContainer" parent="Panel/Margin/Columns" unique_id=1820014398]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 14
 
-[node name="Title" type="Label" parent="Panel/Margin/Columns/Upgrades"]
+[node name="Title" type="Label" parent="Panel/Margin/Columns/Upgrades" unique_id=1589283192]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "NÍVEIS DOS UPGRADES"
-theme_type_variation = &"Eyebrow"
+text = "NÍVEIS DOS MÓDULOS"
 
-[node name="Scroll" type="ScrollContainer" parent="Panel/Margin/Columns/Upgrades"]
+[node name="Scroll" type="ScrollContainer" parent="Panel/Margin/Columns/Upgrades" unique_id=589599734]
 layout_mode = 2
 size_flags_vertical = 3
 follow_focus = true
 horizontal_scroll_mode = 0
 
-[node name="UpgradesList" type="VBoxContainer" parent="Panel/Margin/Columns/Upgrades/Scroll"]
+[node name="UpgradesList" type="VBoxContainer" parent="Panel/Margin/Columns/Upgrades/Scroll" unique_id=1663263833]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="Actions" type="HBoxContainer" parent="Panel/Margin/Columns/Upgrades"]
+[node name="Actions" type="HBoxContainer" parent="Panel/Margin/Columns/Upgrades" unique_id=1225872112]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="MaxAllButton" type="Button" parent="Panel/Margin/Columns/Upgrades/Actions"]
+[node name="MaxAllButton" type="Button" parent="Panel/Margin/Columns/Upgrades/Actions" unique_id=411650470]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "MAXIMIZAR TODOS"
 
-[node name="ResetAllButton" type="Button" parent="Panel/Margin/Columns/Upgrades/Actions"]
+[node name="ResetAllButton" type="Button" parent="Panel/Margin/Columns/Upgrades/Actions" unique_id=1298140165]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"VearthWarning"
 text = "ZERAR TODOS"
-theme_type_variation = &"Alert"

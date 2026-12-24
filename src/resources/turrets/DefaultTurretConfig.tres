@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="TurretConfig" load_steps=3 format=3 uid="uid://11hrd87jgu58"]
+[gd_resource type="Resource" script_class="TurretConfig" format=3 uid="uid://11hrd87jgu58"]
 
 [ext_resource type="Script" uid="uid://c14qdfioipybm" path="res://src/resources/turret_config.gd" id="1_config"]
-[ext_resource type="Resource" path="res://src/resources/visuals/turrets/defense_blaster_visual.tres" id="2_visual"]
+[ext_resource type="Resource" uid="uid://ch5sb0vrm7q37" path="res://src/resources/visuals/turrets/defense_blaster_visual.tres" id="2_visual"]
 
 [resource]
 script = ExtResource("1_config")

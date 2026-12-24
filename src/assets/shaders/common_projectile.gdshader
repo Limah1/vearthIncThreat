@@ -26,8 +26,8 @@ void fragment() {
 			discard;
 		}
 		float strength = x >= -10.5 ? 1.0 : (x >= -18.5 ? 0.35 : 0.12);
-		ALBEDO = vec3(0.015, 0.86, 1.0) * strength;
-		EMISSION = vec3(0.015, 0.65, 1.0) * strength * strength;
+		ALBEDO = vec3(1.0, 0.19, 0.012) * strength;
+		EMISSION = vec3(1.0, 0.23, 0.035) * strength * strength;
 	} else {
 		ALBEDO = COLOR.rgb;
 	}

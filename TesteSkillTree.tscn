@@ -1,12 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://kjc1plhpbuhl"]
 
-[ext_resource type="Script" path="res://tests/manual_scene.gd" id="1_setup"]
-[ext_resource type="PackedScene" path="res://src/ui/skill_tree_test.tscn" id="2_tree"]
+[ext_resource type="Script" uid="uid://dppdujqkh4eh5" path="res://tests/manual_scene.gd" id="1_setup"]
+[ext_resource type="PackedScene" uid="uid://d4cdgqb3g1rlo" path="res://src/ui/skill_tree_test.tscn" id="2_tree"]
 
-[node name="TesteSkillTree" type="Node"]
+[node name="TesteSkillTree" type="Node" unique_id=589286980]
 script = ExtResource("1_setup")
 
-[node name="SkillTreeTest" parent="." instance=ExtResource("2_tree")]
-
-[editable path="SkillTreeTest"]
-[editable path="SkillTreeTest/SkillTree"]
+[node name="SkillTreeTest" parent="." unique_id=1376582942 instance=ExtResource("2_tree")]

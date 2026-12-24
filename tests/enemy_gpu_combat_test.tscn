@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dcsi2efff8s0"]
 
-[ext_resource type="Script" path="res://tests/enemy_gpu_combat_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://bbbxyw0ql2547" path="res://tests/enemy_gpu_combat_test.gd" id="1"]
 
-[node name="EnemyGPUCombatTest" type="Node"]
+[node name="EnemyGPUCombatTest" type="Node" unique_id=1454888180]
 script = ExtResource("1")

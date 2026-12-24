@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bcx0381m4p1va"]
 
-[ext_resource type="Script" path="res://tests/skill_tree_config_test.gd" id="1_test"]
+[ext_resource type="Script" uid="uid://dqffqnworfty0" path="res://tests/skill_tree_config_test.gd" id="1_test"]
 
-[node name="SkillTreeConfigTest" type="Node"]
+[node name="SkillTreeConfigTest" type="Node" unique_id=1694474507]
 script = ExtResource("1_test")

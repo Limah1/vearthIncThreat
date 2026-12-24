@@ -1,12 +1,12 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://bvyrlmle1w28g"]
 
-[ext_resource type="Script" path="res://src/entities/turret_miner.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bilnvn5flr2r3" path="res://src/entities/turret_miner.gd" id="1_script"]
 [ext_resource type="Resource" path="res://src/resources/turrets/MinerTurretConfig.tres" id="2_config"]
 
-[node name="TurretMiner" type="Node3D"]
+[node name="TurretMiner" type="Node3D" unique_id=229447791]
 script = ExtResource("1_script")
 turret_config = ExtResource("2_config")
 turret_type_id = "turret_miner"
-turret_display_name = "Turret Miner"
+turret_display_name = "Grenade Launcher"
 damage_upgrade_category = "MinerDamage"
 fire_rate_upgrade_category = ""

@@ -1,29 +1,39 @@
 [gd_scene format=3 uid="uid://barriervisual"]
 
-[ext_resource type="PackedScene" path="res://src/assets/3d/orbita/FortCorvette.gltf" id="ship"]
-[ext_resource type="Material" path="res://src/assets/3d/prefabs/turrets/free_socket.tres" id="slot_material"]
+[ext_resource type="Script" path="res://src/prototypes/grid_combat/ship_hull.gd" id="ship"]
+[ext_resource type="Material" uid="uid://dyqg5370tvi10" path="res://src/assets/3d/prefabs/turrets/free_socket.tres" id="slot_material"]
 
 [sub_resource type="QuadMesh" id="FreeSocket"]
 material = ExtResource("slot_material")
+size = Vector2(32, 32)
 orientation = 1
-size = Vector2(18, 18)
 
 [node name="BarrierVisual" type="Node3D" unique_id=1690885164]
 
 [node name="MountSpots" type="Node3D" parent="." unique_id=2039127943]
 
 [node name="MountSpot0" type="MeshInstance3D" parent="MountSpots" unique_id=1986608485]
-position = Vector3(0, 4.5, -21.714)
-scale = Vector3(2.45, 1, 2.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 4.5, -30)
 cast_shadow = 0
 mesh = SubResource("FreeSocket")
 
 [node name="MountSpot1" type="MeshInstance3D" parent="MountSpots" unique_id=777133770]
-position = Vector3(0, 4.5, 39.574)
-scale = Vector3(2.45, 1, 2.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 4.5, 30)
 cast_shadow = 0
 mesh = SubResource("FreeSocket")
 
-[node name="Model" type="Node3D" parent="."]
+[node name="MountSpot2" type="MeshInstance3D" parent="MountSpots" unique_id=777133771]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 4.5, -30)
+cast_shadow = 0
+mesh = SubResource("FreeSocket")
 
-[node name="Nave" parent="Model" instance=ExtResource("ship")]
+[node name="MountSpot3" type="MeshInstance3D" parent="MountSpots" unique_id=777133772]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 4.5, 30)
+cast_shadow = 0
+mesh = SubResource("FreeSocket")
+
+[node name="Model" type="Node3D" parent="." unique_id=697735147]
+
+[node name="Nave" type="MeshInstance3D" parent="Model" unique_id=2000735539]
+script = ExtResource("ship")
+corvette = true

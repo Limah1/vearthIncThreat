@@ -1,19 +1,18 @@
 [gd_scene format=3 uid="uid://dd8d3a1r8q0o7"]
 
 [ext_resource type="Script" uid="uid://bkovevnetfam0" path="res://src/ui/skill_tree.gd" id="1_tree"]
-[ext_resource type="Resource" path="res://src/resources/skill_trees/MainSkillTreeConfig.tres" id="20_tree_config"]
-
-[ext_resource type="Texture2D" path="res://src/ui/orbital/wordmark.svg" id="art_wordmark"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/fleet.png" id="art_fleet"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/play.svg" id="art_play"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/upgrades.svg" id="art_upgrades"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/settings.svg" id="art_settings"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/coin.svg" id="art_coin"]
-
-[ext_resource type="Shader" path="res://src/assets/shaders/space_background.gdshader" id="space"]
+[ext_resource type="Resource" uid="uid://ct4pxhbdkr3ik" path="res://src/resources/skill_trees/MainSkillTreeConfig.tres" id="20_tree_config"]
+[ext_resource type="PackedScene" path="res://ui_kit/options_panel.tscn" id="21_options_panel"]
+[ext_resource type="Texture2D" uid="uid://g4ahc1xcqu4n" path="res://src/ui/orbital/fleet.png" id="art_fleet"]
+[ext_resource type="Shader" path="res://src/ui/terminal/fleet.gdshader" id="fleet_display"]
+[ext_resource type="Texture2D" uid="uid://dniv4m0dlk6jc" path="res://src/ui/orbital/wordmark.svg" id="art_wordmark"]
+[ext_resource type="Shader" uid="uid://bflqeikjk7h5u" path="res://src/assets/shaders/space_background.gdshader" id="space"]
 
 [sub_resource type="ShaderMaterial" id="space_bg"]
 shader = ExtResource("space")
+
+[sub_resource type="ShaderMaterial" id="display"]
+shader = ExtResource("fleet_display")
 
 [node name="SkillTree" type="Control" unique_id=1201646280]
 layout_mode = 3
@@ -26,11 +25,13 @@ script = ExtResource("1_tree")
 skill_tree_config = ExtResource("20_tree_config")
 
 [node name="Background" type="ColorRect" parent="." unique_id=1620092915]
+material = SubResource("space_bg")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-material = SubResource("space_bg")
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=520256907]
@@ -60,11 +61,10 @@ alignment = 1
 
 [node name="BalanceLabel" type="Label" parent="MarginContainer/VBoxContainer/Header/RightContainer" unique_id=51991511]
 layout_mode = 2
+theme_type_variation = &"Credits"
 theme_override_font_sizes/font_size = 22
 text = "CREDITS: $0"
 horizontal_alignment = 2
-theme_type_variation = &"Credits"
-size_flags_vertical = 4
 
 [node name="OptionsButton" type="Button" parent="MarginContainer/VBoxContainer/Header/RightContainer" unique_id=1230495861]
 custom_minimum_size = Vector2(185, 58)
@@ -72,133 +72,77 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_override_font_sizes/font_size = 19
 text = "OPTIONS"
-icon = null
 
 [node name="NextZoneButton" type="Button" parent="MarginContainer/VBoxContainer/Header/RightContainer" unique_id=70993994]
 custom_minimum_size = Vector2(250, 58)
 layout_mode = 2
 size_flags_vertical = 4
+tooltip_text = "Choose a mission to deploy your fleet."
 theme_override_font_sizes/font_size = 19
 text = "SELECT MISSION"
-icon = null
-tooltip_text = "Choose a mission to deploy your fleet."
 
-[node name="TreeTools" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+[node name="TreeTools" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=1966450895]
 layout_mode = 2
 theme_override_constants/separation = 10
-alignment = 0
 
-[node name="Search" type="LineEdit" parent="MarginContainer/VBoxContainer/TreeTools"]
+[node name="Search" type="LineEdit" parent="MarginContainer/VBoxContainer/TreeTools" unique_id=1877652038]
 custom_minimum_size = Vector2(310, 44)
 layout_mode = 2
+theme_override_font_sizes/font_size = 18
 placeholder_text = "Search upgrades"
 clear_button_enabled = true
-theme_override_font_sizes/font_size = 18
 
-[node name="Count" type="Label" parent="MarginContainer/VBoxContainer/TreeTools"]
-layout_mode = 2
+[node name="Count" type="Label" parent="MarginContainer/VBoxContainer/TreeTools" unique_id=1248240731]
 custom_minimum_size = Vector2(32, 0)
-horizontal_alignment = 1
+layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.32, 1)
 theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
 
-[node name="ZoomOut" type="Button" parent="MarginContainer/VBoxContainer/TreeTools"]
+[node name="ZoomOut" type="Button" parent="MarginContainer/VBoxContainer/TreeTools" unique_id=757155201]
 custom_minimum_size = Vector2(48, 44)
 layout_mode = 2
-text = "−"
 tooltip_text = "Zoom out"
 theme_override_font_sizes/font_size = 24
+text = "−"
 
-[node name="Reset" type="Button" parent="MarginContainer/VBoxContainer/TreeTools"]
+[node name="Reset" type="Button" parent="MarginContainer/VBoxContainer/TreeTools" unique_id=705967850]
 custom_minimum_size = Vector2(84, 44)
 layout_mode = 2
-text = "100%"
 tooltip_text = "Reset zoom"
 theme_override_font_sizes/font_size = 18
+text = "100%"
 
-[node name="ZoomIn" type="Button" parent="MarginContainer/VBoxContainer/TreeTools"]
+[node name="ZoomIn" type="Button" parent="MarginContainer/VBoxContainer/TreeTools" unique_id=1130942331]
 custom_minimum_size = Vector2(48, 44)
 layout_mode = 2
-text = "+"
 tooltip_text = "Zoom in"
 theme_override_font_sizes/font_size = 24
+text = "+"
 
 [node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/VBoxContainer" unique_id=2050321563]
-clip_contents = true
 layout_mode = 2
 size_flags_vertical = 3
 follow_focus = true
-
 horizontal_scroll_mode = 3
 vertical_scroll_mode = 3
 
-[node name="Canvas" type="Control" parent="MarginContainer/VBoxContainer/ScrollContainer"]
+[node name="Canvas" type="Control" parent="MarginContainer/VBoxContainer/ScrollContainer" unique_id=2005920312]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
 [node name="GridContainer" type="Control" parent="MarginContainer/VBoxContainer/ScrollContainer/Canvas" unique_id=2038303017]
-layout_mode = 0
+anchors_preset = 0
 mouse_filter = 1
 
-[node name="OptionsPanel" type="VBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=1848593920]
+[node name="OptionsPanel" parent="MarginContainer/VBoxContainer" unique_id=1848593920 instance=ExtResource("21_options_panel")]
 visible = false
 layout_mode = 2
+size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_constants/separation = 20
-alignment = 1
-size_flags_horizontal = 4
-
-[node name="OptionsTitle" type="Label" parent="MarginContainer/VBoxContainer/OptionsPanel" unique_id=1848593921]
-layout_mode = 2
-theme_override_font_sizes/font_size = 38
-text = "OPTIONS"
-horizontal_alignment = 1
-theme_type_variation = &"Heading"
-
-[node name="Spacer" type="Control" parent="MarginContainer/VBoxContainer/OptionsPanel" unique_id=1848593922]
-custom_minimum_size = Vector2(0, 10)
-layout_mode = 2
-
-[node name="VolumeLabel" type="Label" parent="MarginContainer/VBoxContainer/OptionsPanel" unique_id=1848593923]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Master Volume"
-horizontal_alignment = 1
-theme_type_variation = &"Eyebrow"
-
-[node name="VolumeSlider" type="HSlider" parent="MarginContainer/VBoxContainer/OptionsPanel" unique_id=1848593924]
-custom_minimum_size = Vector2(460, 42)
-layout_mode = 2
-size_flags_horizontal = 4
-max_value = 1.0
-step = 0.05
-value = 0.8
-accessibility_name = "Master volume"
-
-[node name="FullscreenCheckbox" type="CheckBox" parent="MarginContainer/VBoxContainer/OptionsPanel" unique_id=1848593925]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 21
-text = "Fullscreen Mode"
-
-[node name="ReducedFlashesCheckbox" type="CheckBox" parent="MarginContainer/VBoxContainer/OptionsPanel"]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 21
-text = "Reduzir flashes"
-
-[node name="Spacer2" type="Control" parent="MarginContainer/VBoxContainer/OptionsPanel" unique_id=1848593926]
-custom_minimum_size = Vector2(0, 10)
-layout_mode = 2
-
-[node name="BackButton" type="Button" parent="MarginContainer/VBoxContainer/OptionsPanel" unique_id=1848593927]
-custom_minimum_size = Vector2(320, 56)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 19
-text = "BACK"
-theme_type_variation = &"Primary"
+show_reduced_flashes = true
+reduced_flashes_text = "Reduzir flashes"
 
 [node name="LevelSelectionOverlay" type="ColorRect" parent="." unique_id=1848593930]
 visible = false
@@ -209,55 +153,62 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
-color = Color(0.008, 0.026, 0.075, 0.60)
+color = Color(0.03, 0.035, 0.035, 0.94)
 
-[node name="Fleet" type="TextureRect" parent="LevelSelectionOverlay"]
+[node name="Fleet" type="TextureRect" parent="LevelSelectionOverlay" unique_id=215040829]
+material = SubResource("display")
 layout_mode = 1
+anchors_preset = -1
 anchor_right = 0.424
 anchor_bottom = 1.0
+mouse_filter = 2
 texture = ExtResource("art_fleet")
 expand_mode = 1
 stretch_mode = 6
-mouse_filter = 2
 
-[node name="Wordmark" type="TextureRect" parent="LevelSelectionOverlay"]
+[node name="Wordmark" type="TextureRect" parent="LevelSelectionOverlay" unique_id=1296747390]
+material = SubResource("display")
 layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.038
-anchor_right = 0.384
 anchor_top = 0.05
+anchor_right = 0.384
 anchor_bottom = 0.19
+mouse_filter = 2
 texture = ExtResource("art_wordmark")
 expand_mode = 1
 stretch_mode = 5
-mouse_filter = 2
 
-[node name="Subhead" type="Label" parent="LevelSelectionOverlay"]
+[node name="Subhead" type="Label" parent="LevelSelectionOverlay" unique_id=1712628216]
 layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.038
-anchor_right = 0.384
 anchor_top = 0.19
+anchor_right = 0.384
+anchor_bottom = 0.19
 theme_type_variation = &"Eyebrow"
 text = "I N C R E M E N T A L   T H R E A T"
 horizontal_alignment = 1
 
-[node name="Brief" type="Label" parent="LevelSelectionOverlay"]
+[node name="Brief" type="Label" parent="LevelSelectionOverlay" unique_id=1451655390]
 layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.023
-anchor_right = 0.401
 anchor_top = 0.836
+anchor_right = 0.401
 anchor_bottom = 0.964
 theme_type_variation = &"Readout"
 theme_override_font_sizes/font_size = 22
-autowrap_mode = 3
 vertical_alignment = 1
-mouse_filter = 2
+autowrap_mode = 3
 
 [node name="LevelSelectionPanel" type="PanelContainer" parent="." unique_id=1848593931]
 visible = false
 layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.434
-anchor_right = 0.98
 anchor_top = 0.035
+anchor_right = 0.98
 anchor_bottom = 0.965
 
 [node name="Margin" type="MarginContainer" parent="LevelSelectionPanel" unique_id=1848593932]
@@ -274,33 +225,32 @@ theme_override_constants/separation = 16
 [node name="Title" type="Label" parent="LevelSelectionPanel/Margin/VBox" unique_id=1848593934]
 layout_mode = 2
 theme_type_variation = &"Heading"
-text = "SELECT MISSION"
+text = "VEARTH OS   /   SELECIONAR MISSÃO"
 
-[node name="Progress" type="Label" parent="LevelSelectionPanel/Margin/VBox"]
+[node name="Progress" type="Label" parent="LevelSelectionPanel/Margin/VBox" unique_id=2043802448]
 layout_mode = 2
 theme_type_variation = &"Eyebrow"
 
-[node name="Campaign" type="ProgressBar" parent="LevelSelectionPanel/Margin/VBox"]
-layout_mode = 2
+[node name="Campaign" type="ProgressBar" parent="LevelSelectionPanel/Margin/VBox" unique_id=365133047]
 custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
 theme_type_variation = &"Shield"
 show_percentage = false
 
 [node name="Subtitle" type="Label" parent="LevelSelectionPanel/Margin/VBox" unique_id=1848593935]
 layout_mode = 2
 theme_type_variation = &"Secondary"
-text = "Destroy amber larvae to hit nearby enemies. Violet larvae have the most HP."
+text = "Destrua as larvas âmbar para atingir inimigos próximos. As violetas têm mais vida."
 autowrap_mode = 3
 
 [node name="LevelScroll" type="ScrollContainer" parent="LevelSelectionPanel/Margin/VBox" unique_id=1848593936]
 custom_minimum_size = Vector2(0, 320)
 layout_mode = 2
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
 follow_focus = true
+horizontal_scroll_mode = 0
 
 [node name="LevelList" type="VBoxContainer" parent="LevelSelectionPanel/Margin/VBox/LevelScroll" unique_id=1848593937]
-custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
@@ -310,18 +260,17 @@ custom_minimum_size = Vector2(310, 60)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 20
-text = "CANCEL"
-icon = ExtResource("art_upgrades")
+text = "VOLTAR ÀS MELHORIAS"
+theme_type_variation = &"VearthPrimary"
 
 [node name="TooltipPopup" type="PanelContainer" parent="." unique_id=1351641327]
 visible = false
-mouse_filter = 2
-custom_minimum_size = Vector2(340, 0)
 z_index = 6
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 0
+mouse_filter = 2
 
-
-
-[node name="Margin" type="MarginContainer" parent="TooltipPopup"]
+[node name="Margin" type="MarginContainer" parent="TooltipPopup" unique_id=1925219554]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 12
@@ -334,12 +283,12 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="TitleRow" type="HBoxContainer" parent="TooltipPopup/Margin/VBox"]
+[node name="TitleRow" type="HBoxContainer" parent="TooltipPopup/Margin/VBox" unique_id=1430636985]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="CounterBalance" type="Control" parent="TooltipPopup/Margin/VBox/TitleRow"]
+[node name="CounterBalance" type="Control" parent="TooltipPopup/Margin/VBox/TitleRow" unique_id=263027426]
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 mouse_filter = 2
@@ -348,12 +297,11 @@ mouse_filter = 2
 custom_minimum_size = Vector2(40, 24)
 layout_mode = 2
 size_flags_horizontal = 3
-horizontal_alignment = 1
 theme_override_colors/font_color = Color(0, 0.8, 1, 1)
 theme_override_font_sizes/font_size = 23
 text = "Upgrade Name"
+horizontal_alignment = 1
 autowrap_mode = 3
-mouse_filter = 2
 
 [node name="TooltipDetails" type="Label" parent="TooltipPopup/Margin/VBox/TitleRow" unique_id=232622226]
 custom_minimum_size = Vector2(50, 0)
@@ -363,9 +311,8 @@ theme_override_font_sizes/font_size = 18
 text = "0/3"
 horizontal_alignment = 2
 vertical_alignment = 1
-mouse_filter = 2
 
-[node name="CounterInset" type="Control" parent="TooltipPopup/Margin/VBox/TitleRow"]
+[node name="CounterInset" type="Control" parent="TooltipPopup/Margin/VBox/TitleRow" unique_id=1078432486]
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 mouse_filter = 2
@@ -377,4 +324,19 @@ theme_override_colors/font_color = Color(0.65, 0.7, 0.8, 1)
 theme_override_font_sizes/font_size = 18
 text = "Upgrade description goes here."
 autowrap_mode = 3
+
+[node name="TooltipValue" type="Label" parent="TooltipPopup/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="Divider" type="HSeparator" parent="TooltipPopup/Margin/VBox"]
+layout_mode = 2
 mouse_filter = 2
+
+[node name="TooltipPrice" type="Label" parent="TooltipPopup/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.8, 1, 1)
+theme_override_font_sizes/font_size = 23
+horizontal_alignment = 1

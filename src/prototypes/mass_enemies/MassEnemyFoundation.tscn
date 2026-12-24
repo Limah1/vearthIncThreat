@@ -1,20 +1,19 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://d4hnlqk7qgcp"]
 
-[ext_resource type="Script" path="res://src/prototypes/mass_enemies/mass_enemy_foundation.gd" id="1_demo"]
-[ext_resource type="Script" path="res://src/core/enemy_world.gd" id="2_world"]
-[ext_resource type="Script" path="res://src/core/mass_enemy_spawner.gd" id="3_spawner"]
-[ext_resource type="Resource" path="res://src/prototypes/mass_enemies/MassEnemyTestConfig.tres" id="4_config"]
+[ext_resource type="Script" uid="uid://v4gyirx7tf2l" path="res://src/prototypes/mass_enemies/mass_enemy_foundation.gd" id="1_demo"]
+[ext_resource type="Script" uid="uid://cic5fdkmy7y3i" path="res://src/core/enemy_world.gd" id="2_world"]
+[ext_resource type="Script" uid="uid://owwdyp7hmiar" path="res://src/core/mass_enemy_spawner.gd" id="3_spawner"]
+[ext_resource type="Resource" uid="uid://hrwqfxqpg3ff" path="res://src/prototypes/mass_enemies/MassEnemyTestConfig.tres" id="4_config"]
 
-[node name="MassEnemyFoundation" type="Node"]
+[node name="MassEnemyFoundation" type="Node" unique_id=1495488655]
 script = ExtResource("1_demo")
 
-[node name="SpawnPoints" type="Node2D" parent="."]
+[node name="SpawnPoints" type="Node2D" parent="." unique_id=1263210272]
 
-[node name="EnemyWorld" type="Node" parent="."]
+[node name="EnemyWorld" type="Node" parent="." unique_id=1498066213]
 script = ExtResource("2_world")
-capacity = 10000
 
-[node name="MassEnemySpawner" type="Node" parent="." node_paths=PackedStringArray("enemy_world", "spawn_root")]
+[node name="MassEnemySpawner" type="Node" parent="." unique_id=1689979865 node_paths=PackedStringArray("enemy_world", "spawn_root")]
 script = ExtResource("3_spawner")
 level_config = ExtResource("4_config")
 enemy_world = NodePath("../EnemyWorld")
@@ -23,13 +22,12 @@ auto_start = true
 respect_game_state = false
 random_seed = 101
 
-[node name="CanvasLayer" type="CanvasLayer" parent="."]
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=221654063]
 
-[node name="Status" type="Label" parent="CanvasLayer"]
+[node name="Status" type="Label" parent="CanvasLayer" unique_id=1158158044]
 offset_left = 32.0
 offset_top = 32.0
 offset_right = 32.0
 offset_bottom = 32.0
-theme_override_font_sizes/font_size = 20
 theme_type_variation = &"Readout"
-mouse_filter = 2
+theme_override_font_sizes/font_size = 20

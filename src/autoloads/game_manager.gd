@@ -101,7 +101,27 @@ var _avoidance_cells_by_obstacle: Dictionary = {}
 var _avoidance_query_stamps: Dictionary = {}
 var _avoidance_query_serial: int = 0
 
+var shutdown_requested := false
+
+func request_shutdown() -> void:
+	if shutdown_requested:
+		return
+	shutdown_requested = true
+	var tree := get_tree()
+	tree.paused = false
+	Engine.time_scale = 1.0
+	for terminal in tree.get_nodes_in_group("computer_terminals"):
+		var viewport := terminal.get_viewport()
+		if viewport is SubViewport and viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED:
+			continue
+		if terminal.is_visible_in_tree():
+			terminal.play_shutdown()
+			return
+	tree.quit()
+
 func _ready() -> void:
+	get_tree().auto_accept_quit = false
+	get_tree().root.close_requested.connect(request_shutdown)
 	# Listen to upgrade purchases to trigger camera fly transitions
 	UpgradeManager.upgrade_purchased.connect(_on_upgrade_purchased)
 	load_game()

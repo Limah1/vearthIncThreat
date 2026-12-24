@@ -13,7 +13,7 @@ void fragment() {
 	vec3 paint = texture(palette, vec2(UV.x, 0.5)).rgb;
 	// Only the lenses use the outer UV rows. The red shell stays steady.
 	if (abs(UV.y - 0.5) > 0.25) {
-		paint = paint * mix(0.26, 1.4, blink) + vec3(0.28, 0.055, 0.035) * blink;
+		paint = mix(vec3(0.82, 0.13, 0.01), vec3(1.6, 0.72, 0.055), blink);
 	}
 	ALBEDO = paint;
 }

@@ -15,3 +15,4 @@ max_level = 3
 rank_costs = PackedFloat32Array(90, 280, 650)
 value_increment = 1.0
 default_unlocked = true
+unlocks = Array[String]([])

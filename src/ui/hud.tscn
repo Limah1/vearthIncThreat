@@ -1,8 +1,11 @@
 [gd_scene format=3 uid="uid://btj50gcrw4w8a"]
 
-[ext_resource type="Script" path="res://src/ui/hud.gd" id="1_hud"]
+[ext_resource type="Script" uid="uid://bt74j000rokfr" path="res://src/ui/hud.gd" id="1_hud"]
 
-[node name="HUD" type="Control"]
+[sub_resource type="StyleBoxFlat" id="Readout"]
+bg_color = Color(0, 0, 0, 0.92)
+
+[node name="HUD" type="Control" unique_id=451565503]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,35 +15,19 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_hud")
 
-[node name="HealthBar" type="ProgressBar" parent="."]
+[node name="HealthBar" type="Control" parent="." unique_id=12237005]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -220.0
-offset_top = 20.0
+offset_top = 16.0
 offset_right = 220.0
-offset_bottom = 56.0
+offset_bottom = 116.0
 grow_horizontal = 2
 mouse_filter = 2
-value = 100.0
-show_percentage = false
 
-[node name="Label" type="Label" parent="HealthBar"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0.02, 0.08, 0.16, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 19
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="FPSLabel" type="Label" parent="."]
+[node name="FPSLabel" type="Label" parent="." unique_id=198482610]
 visible = false
 layout_mode = 1
 anchors_preset = 1
@@ -52,6 +39,7 @@ offset_right = -32.0
 offset_bottom = 56.0
 grow_horizontal = 0
 mouse_filter = 2
-theme_type_variation = &"Caption"
-horizontal_alignment = 2
+theme_override_styles/normal = SubResource("Readout")
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
 vertical_alignment = 1

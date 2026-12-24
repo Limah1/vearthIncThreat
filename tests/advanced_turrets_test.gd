@@ -164,29 +164,24 @@ func _test_2d_ally_ship_to_3d_mounts() -> void:
 	add_child(ship)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	_expect(ship.MAX_TURRETS == 2, "Basic Ally Ship must have exactly two turret mounts.")
-	_expect(ship.mount_spot_visuals.size() == 2, "The 2D Ally Ship must render two grey 3D mount circles.")
+	_expect(ship.mount_slot_offsets.size() == 4, "Ally Ship must have four turret mounts.")
+	_expect(ship.mount_spot_visuals.size() == 4, "All four Ally Ship slots must have 3D markers.")
 	_expect(ship.visual_3d.global_position.is_equal_approx(Vector3(100.0, 0.0, 200.0)), "The 3D ship must use the authored 2D X/Y position as X/Z.")
 	_expect(is_equal_approx(ship.visual_3d.global_rotation.y, -PI * 0.5), "The 3D ship yaw must follow the authored 2D rotation.")
-	var first_mount: Vector2 = ship.get_world_position_for_local_offset(ship.get_mount_slot_offset(0))
-	var second_mount: Vector2 = ship.get_world_position_for_local_offset(ship.get_mount_slot_offset(1))
-	var first_visual := ship.visual_3d.find_child("MountSpot0", true, false) as MeshInstance3D
-	var second_visual := ship.visual_3d.find_child("MountSpot1", true, false) as MeshInstance3D
-	_expect(first_visual and first_mount.is_equal_approx(Vector2(first_visual.global_position.x, first_visual.global_position.z)), "First mount gameplay position must follow the authored 3D visual.")
-	_expect(second_visual and second_mount.is_equal_approx(Vector2(second_visual.global_position.x, second_visual.global_position.z)), "Second mount gameplay position must follow the authored 3D visual.")
-	_expect(first_mount != second_mount, "Rotated 3D mounts must remain distinct in world space.")
 	_expect(ship.contains_collision(Vector3(130.0, 0.0, 200.0)), "Rotated ship collision must follow its long 3D axis.")
 	_expect(not ship.contains_collision(Vector3(100.0, 0.0, 230.0)), "Rotated ship collision must reject points beyond its short 3D axis.")
-	var first_turret := DEFENSE_BLASTER_SCENE.instantiate() as DefenseBlaster
-	var second_turret := DEFENSE_BLASTER_SCENE.instantiate() as DefenseBlaster
-	var rejected_turret := DEFENSE_BLASTER_SCENE.instantiate() as DefenseBlaster
-	add_child(first_turret)
-	add_child(second_turret)
-	add_child(rejected_turret)
-	_expect(ship.attach_turret(first_turret, first_mount), "First turret must snap to the first mount.")
-	_expect(ship.attach_turret(second_turret, second_mount), "Second turret must snap to the second mount.")
-	_expect(not ship.attach_turret(rejected_turret, first_mount), "A third turret must be rejected when both mounts are occupied.")
-	rejected_turret.queue_free()
+	var quadrants: Array[Vector2] = []
+	for index in ship.mount_spot_visuals.size():
+		var offset := ship.get_mount_slot_offset(index)
+		var point := ship.get_world_position_for_local_offset(offset)
+		var marker := ship.mount_spot_visuals[index].global_position
+		_expect(point.is_equal_approx(Vector2(marker.x, marker.z)), "Each rotated slot must match its marker.")
+		_expect(ship.contains_world_point(point), "The slot must remain clickable inside the hull footprint.")
+		_expect(offset.x != 0 and offset.y != 0 and not quadrants.has(offset.sign()), "Each quadrant must have one mount.")
+		quadrants.append(offset.sign())
+		_expect(ship.add_turret_at(point) != null, "Each side mount must accept a turret.")
+		_expect(ship.add_turret_at(point) == null, "An occupied mount must reject another turret.")
+	_expect(ship.turrets.size() == 4 and not ship.has_available_mount(), "Four turrets must fill the ship.")
 	ship.clear_turrets()
 	ship.queue_free()
 	await get_tree().process_frame

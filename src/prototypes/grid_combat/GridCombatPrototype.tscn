@@ -1,50 +1,43 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bvf2c0d6d02kg"]
 
-[ext_resource type="Texture2D" path="res://src/prototypes/grid_combat/ship.svg" id="art_small"]
-[ext_resource type="PackedScene" path="res://src/main/main.tscn" id="1_main"]
-[ext_resource type="Script" path="res://src/prototypes/grid_combat/grid_combat_controller.gd" id="2_controller"]
-[ext_resource type="Script" path="res://src/prototypes/grid_combat/grid_board.gd" id="3_board"]
+[ext_resource type="Script" path="res://src/prototypes/grid_combat/arsenal_drawer.gd" id="drawer"]
+
+[ext_resource type="PackedScene" uid="uid://btj50gcrw4w8b" path="res://src/main/main.tscn" id="1_main"]
+[ext_resource type="Script" uid="uid://ctgtecclqsp7n" path="res://src/prototypes/grid_combat/grid_combat_controller.gd" id="2_controller"]
+[ext_resource type="Script" uid="uid://010pyv2xua2d" path="res://src/prototypes/grid_combat/grid_board.gd" id="3_board"]
 [ext_resource type="Resource" path="res://src/prototypes/grid_combat/resources/GridPrototypeConfig.tres" id="4_config"]
+[ext_resource type="Texture2D" uid="uid://nw8j53ors3in" path="res://src/assets/UI/PreparationIcons/pulse_pair.svg" id="6_turret"]
+[ext_resource type="Texture2D" uid="uid://dwnvly12enxnc" path="res://src/ui/orbital/bastion.svg" id="art_bastion"]
+[ext_resource type="Texture2D" uid="uid://bak3fuvssk3bc" path="res://src/ui/orbital/orbit.svg" id="art_orbit"]
+[ext_resource type="Texture2D" uid="uid://dubbrpp2n7qql" path="res://ui_kit/icons/play.svg" id="art_play"]
+[ext_resource type="Texture2D" uid="uid://coweqlsnlp22u" path="res://ui_kit/icons/reset.svg" id="art_reset"]
+[ext_resource type="Texture2D" uid="uid://cta6qmckj6i45" path="res://src/ui/orbital/ship.svg" id="art_ship"]
+[ext_resource type="Texture2D" uid="uid://cwbb8ubn5rkht" path="res://src/prototypes/grid_combat/ship.svg" id="art_small"]
+[ext_resource type="Texture2D" uid="uid://bs0dpgme7egqw" path="res://src/assets/UI/PreparationIcons/amber_mine.svg" id="mine_icon"]
+[ext_resource type="Texture2D" uid="uid://i4asgss2c7d0" path="res://src/assets/UI/PreparationIcons/ruby_laser.svg" id="ruby_icon"]
 
-[ext_resource type="Texture2D" path="res://src/assets/UI/PreparationIcons/pulse_pair.svg" id="6_turret"]
-[ext_resource type="Texture2D" path="res://src/assets/UI/PreparationIcons/ruby_laser.svg" id="ruby_icon"]
-[ext_resource type="Texture2D" path="res://src/assets/UI/PreparationIcons/amber_mine.svg" id="mine_icon"]
+[sub_resource type="Curve2D" id="Curve2D_p6dg3"]
+_data = {
+"points": PackedVector2Array(0, 196.9828, 0, -196.9828, 1500, 0, -75.38206, 181.98837, 75.38206, -181.98837, 1385.8192, 574.0252, -139.28787, 139.28787, 139.28787, -139.28787, 1060.6602, 1060.6602, -181.98837, 75.38206, 181.98837, -75.38206, 574.02515, 1385.8192, -196.9828, -8.610392e-06, 196.9828, 8.610392e-06, -6.556708e-05, 1500, -181.98839, -75.38205, 181.98839, 75.38205, -574.0251, 1385.8193, -139.28787, -139.28787, 139.28787, 139.28787, -1060.6602, 1060.6602, -75.382065, -181.98837, 75.382065, 181.98837, -1385.8192, 574.0252, 1.7220784e-05, -196.9828, -1.7220784e-05, 196.9828, -1500, -0.00013113416, 75.38206, -181.98837, -75.38206, 181.98837, -1385.8192, -574.02515, 139.28786, -139.28789, -139.28786, 139.28789, -1060.6603, -1060.66, 181.98837, -75.38208, -181.98837, 75.38208, -574.0254, -1385.8192, 196.9828, 2.3489963e-06, -196.9828, -2.3489963e-06, 1.7887322e-05, -1500, 181.98836, 75.38209, -181.98836, -75.38209, 574.0254, -1385.8192, 139.2879, 139.28786, -139.2879, -139.28786, 1060.66, -1060.6603, 75.38206, 181.98839, -75.38206, -181.98839, 1385.8193, -574.02515, 0, 196.9828, 0, -196.9828, 1500, 0)
+}
+point_count = 17
 
-[ext_resource type="Texture2D" path="res://src/ui/orbital/ship.svg" id="art_ship"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/bastion.svg" id="art_bastion"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/orbit.svg" id="art_orbit"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/play.svg" id="art_play"]
-[ext_resource type="Texture2D" path="res://src/ui/orbital/reset.svg" id="art_reset"]
+[node name="GridCombatPrototype" unique_id=1119963775 instance=ExtResource("1_main")]
 
-[node name="GridCombatPrototype" instance=ExtResource("1_main")]
-
-[node name="PreparationController" parent="." index="13"]
+[node name="PreparationController" parent="." index="13" unique_id=2002718908]
 process_mode = 3
 
-[node name="Spawner" parent="." index="19"]
-start_blocked = true
-
-[node name="GridBoard" type="Node3D" parent="." index="20"]
-script = ExtResource("3_board")
-config = ExtResource("4_config")
-
-[node name="GridActors" type="Node3D" parent="." index="21"]
-
-[node name="AllyShips" type="Node2D" parent="." index="22"]
-
-[node name="GridCombatController" type="Node3D" parent="." index="23"]
-process_mode = 3
-script = ExtResource("2_controller")
-
-[node name="PreparationFooter" parent="CanvasLayer" index="1"]
+[node name="PreparationFooter" parent="CanvasLayer" parent_id_path=PackedInt32Array(1307307466) index="1" unique_id=2002718909]
 process_mode = 4
 visible = false
 
 [node name="Panel" parent="CanvasLayer/PreparationFooter" index="0"]
+offset_left = 100.0
 offset_top = -280.0
+offset_right = -100.0
 offset_bottom = -120.0
 
-[node name="GridPrototypeUI" type="Control" parent="CanvasLayer" index="6"]
+[node name="GridPrototypeUI" type="Control" parent="CanvasLayer" parent_id_path=PackedInt32Array(1307307466) index="6" unique_id=1598950619]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -53,213 +46,580 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="TopPanel" type="PanelContainer" parent="CanvasLayer/GridPrototypeUI" groups=["placement_panels"]]
+[node name="TopPanel" type="PanelContainer" parent="CanvasLayer/GridPrototypeUI" index="0" unique_id=1374347285 groups=["placement_panels"]]
 layout_mode = 1
+anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -430.0
-offset_right = 430.0
 offset_top = 18.0
+offset_right = 430.0
 grow_horizontal = 2
 
-[node name="Margin" type="MarginContainer" parent="CanvasLayer/GridPrototypeUI/TopPanel"]
+[node name="Margin" type="MarginContainer" parent="CanvasLayer/GridPrototypeUI/TopPanel" index="0" unique_id=1607703775]
 layout_mode = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 10
 
-[node name="VBox" type="VBoxContainer" parent="CanvasLayer/GridPrototypeUI/TopPanel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/GridPrototypeUI/TopPanel/Margin" index="0" unique_id=115033266]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="Title" type="Label" parent="CanvasLayer/GridPrototypeUI/TopPanel/Margin/VBox"]
+[node name="Title" type="Label" parent="CanvasLayer/GridPrototypeUI/TopPanel/Margin/VBox" index="0" unique_id=2085034935]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 28)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 17
+text = "VEARTH OS  /  PREPARAÇÃO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InventoryLabel" type="Label" parent="CanvasLayer/GridPrototypeUI/TopPanel/Margin/VBox" index="1" unique_id=2024902959]
+layout_mode = 2
+theme_override_font_sizes/font_size = 23
+text = "ÁREA DE DEFESA"
+horizontal_alignment = 1
+
+[node name="StatusLabel" type="Label" parent="CanvasLayer/GridPrototypeUI/TopPanel/Margin/VBox" index="2" unique_id=947378980]
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
-text = "MISSION PREPARATION"
-theme_type_variation = &"Eyebrow"
-horizontal_alignment = 1
-
-[node name="InventoryLabel" type="Label" parent="CanvasLayer/GridPrototypeUI/TopPanel/Margin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.82, 1, 1)
-theme_override_font_sizes/font_size = 26
-text = "SHIPS: 4    BARRIERS: 3"
-theme_type_variation = &"Heading"
-horizontal_alignment = 1
-
-[node name="StatusLabel" type="Label" parent="CanvasLayer/GridPrototypeUI/TopPanel/Margin/VBox"]
-layout_mode = 2
-autowrap_mode = 3
 text = "Escolha uma defesa e posicione dentro do círculo."
-theme_type_variation = &"Secondary"
 horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="Footer" type="PanelContainer" parent="CanvasLayer/GridPrototypeUI" groups=["placement_panels"]]
+[node name="Footer" type="PanelContainer" parent="CanvasLayer/GridPrototypeUI" index="1" unique_id=1900430653 groups=["placement_panels"]]
+script = ExtResource("drawer")
 layout_mode = 1
+anchors_preset = 7
 anchor_left = 0.5
-anchor_right = 0.5
 anchor_top = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -202.0
-offset_right = -202.0
 offset_top = -136.0
+offset_right = -202.0
 offset_bottom = -22.0
 grow_horizontal = 2
 grow_vertical = 0
 
-[node name="Margin" type="MarginContainer" parent="CanvasLayer/GridPrototypeUI/Footer"]
+[node name="Margin" type="MarginContainer" parent="CanvasLayer/GridPrototypeUI/Footer" index="0" unique_id=1818990662]
 layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 17
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 17
 
-[node name="Buttons" type="GridContainer" parent="CanvasLayer/GridPrototypeUI/Footer/Margin"]
+[node name="Buttons" type="GridContainer" parent="CanvasLayer/GridPrototypeUI/Footer/Margin" index="0" unique_id=1815636516]
 layout_mode = 2
-columns = 7
-theme_override_constants/v_separation = 6
 theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 6
+columns = 7
 
-[node name="ShipButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons"]
+[node name="ShipButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons" index="0" unique_id=963710862]
+custom_minimum_size = Vector2(160, 80)
+layout_mode = 2
+tooltip_text = "1 encaixe. Usa o mesmo estoque do cruzador."
+theme_override_constants/icon_max_width = 42
+theme_override_font_sizes/font_size = 18
+text = "CAÇA  ×0"
 icon = ExtResource("art_small")
-theme_override_constants/icon_max_width = 42
 alignment = 0
+
+[node name="AllyShipButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons" index="1" unique_id=659381803]
 custom_minimum_size = Vector2(160, 80)
 layout_mode = 2
+tooltip_text = "2 encaixes. Usa o mesmo estoque do caça."
+theme_override_constants/icon_max_width = 42
 theme_override_font_sizes/font_size = 18
-text = "SHIP  ×0"
-tooltip_text = "1 slot • Estoque compartilhado com Cruiser Ship"
-
-[node name="AllyShipButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons"]
+text = "CRUZADOR"
 icon = ExtResource("art_ship")
-theme_override_constants/icon_max_width = 42
 alignment = 0
-custom_minimum_size = Vector2(217, 80)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "CRUISER SHIP"
-tooltip_text = "2 slots • Estoque compartilhado com Ship"
 
-[node name="DefenseBlockButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons"]
+[node name="DefenseBlockButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons" index="2" unique_id=610937825]
+custom_minimum_size = Vector2(160, 80)
+layout_mode = 2
+theme_override_constants/icon_max_width = 42
+theme_override_font_sizes/font_size = 18
+text = "BARREIRA  ×0"
 icon = ExtResource("art_bastion")
-theme_override_constants/icon_max_width = 42
 alignment = 0
+
+[node name="RingButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons" index="3" unique_id=88824212]
 custom_minimum_size = Vector2(160, 80)
 layout_mode = 2
+theme_override_constants/icon_max_width = 42
 theme_override_font_sizes/font_size = 18
-text = "BARRIER  ×0"
-
-[node name="RingButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons"]
+text = "ANEL  ×0"
 icon = ExtResource("art_orbit")
-theme_override_constants/icon_max_width = 42
 alignment = 0
+
+[node name="DefenseTurretButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons" index="4" unique_id=480462167]
 custom_minimum_size = Vector2(160, 80)
 layout_mode = 2
+theme_override_constants/icon_max_width = 42
 theme_override_font_sizes/font_size = 18
-text = "RING  ×0"
-
-[node name="DefenseTurretButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons"]
+text = "CANHÃO  ×0"
 icon = ExtResource("6_turret")
-theme_override_constants/icon_max_width = 42
 alignment = 0
-custom_minimum_size = Vector2(160, 80)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "BLASTER  ×0"
 
-[node name="LaserTurretButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons"]
-icon = ExtResource("ruby_icon")
-theme_override_constants/icon_max_width = 42
-alignment = 0
+[node name="LaserTurretButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons" index="5" unique_id=450715802]
 custom_minimum_size = Vector2(160, 80)
 layout_mode = 2
+theme_override_constants/icon_max_width = 42
 theme_override_font_sizes/font_size = 18
 text = "LASER  ×0"
-
-[node name="TurretMinerButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons"]
-icon = ExtResource("mine_icon")
-theme_override_constants/icon_max_width = 42
+icon = ExtResource("ruby_icon")
 alignment = 0
+
+[node name="TurretMinerButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons" index="6" unique_id=34918999]
 custom_minimum_size = Vector2(160, 80)
 layout_mode = 2
+theme_override_constants/icon_max_width = 42
 theme_override_font_sizes/font_size = 18
-text = "MINES  ×0"
+text = "GRANADA  ×0"
+icon = ExtResource("mine_icon")
+alignment = 0
 
-[node name="Commands" type="HBoxContainer" parent="CanvasLayer/GridPrototypeUI" groups=["placement_panels"]]
+[node name="Commands" type="HBoxContainer" parent="CanvasLayer/GridPrototypeUI" index="2" unique_id=1782964174 groups=["placement_panels"]]
 layout_mode = 1
+anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-anchor_top = 1.0
-anchor_bottom = 1.0
 offset_left = -58.0
+offset_top = 39.0
 offset_right = -58.0
-offset_top = -119.0
-offset_bottom = -39.0
+offset_bottom = 119.0
 grow_horizontal = 0
-grow_vertical = 0
+grow_vertical = 1
 theme_override_constants/separation = 12
 
-[node name="ResetButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Commands"]
+[node name="ResetButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Commands" index="0" unique_id=1736407401]
 custom_minimum_size = Vector2(138, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "RESET"
+text = "LIMPAR"
 icon = ExtResource("art_reset")
 
-[node name="StartButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Commands"]
+[node name="StartButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Commands" index="1" unique_id=920425660]
 custom_minimum_size = Vector2(232, 80)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "START WAVE"
-theme_type_variation = &"Primary"
+theme_type_variation = &"VearthWarning"
+theme_override_font_sizes/font_size = 20
+text = "INICIAR ONDA\nSEGURE 1,5 s"
 icon = ExtResource("art_play")
 
-[node name="ReturnButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Commands"]
+[node name="ReturnButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Commands" index="2" unique_id=1239927979]
 custom_minimum_size = Vector2(92, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "LEVEL 1"
+text = "MISSÃO 1"
 
-[node name="RotationHints" type="Control" parent="CanvasLayer/GridPrototypeUI"]
-layout_mode = 0
+[node name="RotationHints" type="Control" parent="CanvasLayer/GridPrototypeUI" index="3" unique_id=1006065949]
 visible = false
+anchors_preset = 0
 mouse_filter = 2
 
-[node name="Arrows" type="Control" parent="CanvasLayer/GridPrototypeUI/RotationHints"]
-layout_mode = 0
+[node name="Arrows" type="Control" parent="CanvasLayer/GridPrototypeUI/RotationHints" index="0" unique_id=1307214951]
+anchors_preset = 0
 offset_left = 72.0
 offset_top = 28.0
 offset_right = 72.0
 offset_bottom = 28.0
 mouse_filter = 2
 
-[node name="LeftHint" type="PanelContainer" parent="CanvasLayer/GridPrototypeUI/RotationHints"]
+[node name="LeftHint" type="PanelContainer" parent="CanvasLayer/GridPrototypeUI/RotationHints" index="1" unique_id=817693312]
 custom_minimum_size = Vector2(48, 56)
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Label" type="Label" parent="CanvasLayer/GridPrototypeUI/RotationHints/LeftHint"]
+[node name="Label" type="Label" parent="CanvasLayer/GridPrototypeUI/RotationHints/LeftHint" index="0" unique_id=1777534088]
 layout_mode = 2
-theme_type_variation = &"Chip"
 theme_override_font_sizes/font_size = 24
 text = "A"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="RightHint" type="PanelContainer" parent="CanvasLayer/GridPrototypeUI/RotationHints"]
+[node name="RightHint" type="PanelContainer" parent="CanvasLayer/GridPrototypeUI/RotationHints" index="2" unique_id=1769063021]
 custom_minimum_size = Vector2(48, 56)
 layout_mode = 0
 offset_left = 96.0
 offset_right = 144.0
 mouse_filter = 2
 
-[node name="Label" type="Label" parent="CanvasLayer/GridPrototypeUI/RotationHints/RightHint"]
+[node name="Label" type="Label" parent="CanvasLayer/GridPrototypeUI/RotationHints/RightHint" index="0" unique_id=137407925]
 layout_mode = 2
-theme_type_variation = &"Chip"
 theme_override_font_sizes/font_size = 24
 text = "D"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Spawner" parent="." index="19" unique_id=999888777]
+start_blocked = true
+
+[node name="GridBoard" type="Node3D" parent="." index="20" unique_id=2142130956]
+script = ExtResource("3_board")
+config = ExtResource("4_config")
+
+[node name="GridActors" type="Node3D" parent="." index="21" unique_id=1254394772]
+
+[node name="AllyShips" type="Node2D" parent="." index="22" unique_id=873561100]
+
+[node name="GridCombatController" type="Node3D" parent="." index="23" unique_id=428152518]
+process_mode = 3
+script = ExtResource("2_controller")
+
+[node name="SpawnPath" parent="." index="24" unique_id=1710708627]
+curve = SubResource("Curve2D_p6dg3")
+
+[node name="@PathFollow2D@31098" type="PathFollow2D" parent="SpawnPath" index="0" unique_id=1723658437]
+position = Vector2(1500, 0)
+rotates = false
+
+[node name="SpawnerPoint_0" type="Node2D" parent="SpawnPath/@PathFollow2D@31098" index="0" unique_id=2057293818]
+
+[node name="@PathFollow2D@31100" type="PathFollow2D" parent="SpawnPath" index="1" unique_id=2117348848]
+position = Vector2(1440.4711, 158.68884)
+progress = 222.91843
+rotates = false
+
+[node name="SpawnerPoint_1" type="Node2D" parent="SpawnPath/@PathFollow2D@31100" index="0" unique_id=1018042850]
+
+[node name="@PathFollow2D@31102" type="PathFollow2D" parent="SpawnPath" index="2" unique_id=1915680798]
+position = Vector2(1396.427, 377.20154)
+progress = 445.83685
+rotates = false
+
+[node name="SpawnerPoint_2" type="Node2D" parent="SpawnPath/@PathFollow2D@31102" index="0" unique_id=703834344]
+
+[node name="@PathFollow2D@31104" type="PathFollow2D" parent="SpawnPath" index="3" unique_id=2033686274]
+position = Vector2(1371.3732, 597.2009)
+progress = 668.7553
+rotates = false
+
+[node name="SpawnerPoint_3" type="Node2D" parent="SpawnPath/@PathFollow2D@31104" index="0" unique_id=100329653]
+
+[node name="@PathFollow2D@31106" type="PathFollow2D" parent="SpawnPath" index="4" unique_id=1587112809]
+position = Vector2(1286.1887, 675.1083)
+progress = 891.6737
+rotates = false
+
+[node name="SpawnerPoint_4" type="Node2D" parent="SpawnPath/@PathFollow2D@31106" index="0" unique_id=1570113683]
+
+[node name="@PathFollow2D@31108" type="PathFollow2D" parent="SpawnPath" index="5" unique_id=186005958]
+position = Vector2(1160.9185, 859.484)
+progress = 1114.5922
+rotates = false
+
+[node name="SpawnerPoint_5" type="Node2D" parent="SpawnPath/@PathFollow2D@31108" index="0" unique_id=702563145]
+
+[node name="@PathFollow2D@31110" type="PathFollow2D" parent="SpawnPath" index="6" unique_id=359989197]
+position = Vector2(1046.0803, 1050.4586)
+progress = 1337.5106
+rotates = false
+
+[node name="SpawnerPoint_6" type="Node2D" parent="SpawnPath/@PathFollow2D@31110" index="0" unique_id=362416500]
+
+[node name="@PathFollow2D@31112" type="PathFollow2D" parent="SpawnPath" index="7" unique_id=640319080]
+position = Vector2(953.6148, 1101.2441)
+progress = 1560.4291
+rotates = false
+
+[node name="SpawnerPoint_7" type="Node2D" parent="SpawnPath/@PathFollow2D@31112" index="0" unique_id=751748640]
+
+[node name="@PathFollow2D@31114" type="PathFollow2D" parent="SpawnPath" index="8" unique_id=1924095631]
+position = Vector2(766.65753, 1222.6208)
+progress = 1783.3474
+rotates = false
+
+[node name="SpawnerPoint_8" type="Node2D" parent="SpawnPath/@PathFollow2D@31114" index="0" unique_id=1984171115]
+
+[node name="@PathFollow2D@31116" type="PathFollow2D" parent="SpawnPath" index="9" unique_id=404917774]
+position = Vector2(585.7972, 1352.86)
+progress = 2006.266
+rotates = false
+
+[node name="SpawnerPoint_9" type="Node2D" parent="SpawnPath/@PathFollow2D@31116" index="0" unique_id=844882402]
+
+[node name="@PathFollow2D@31118" type="PathFollow2D" parent="SpawnPath" index="10" unique_id=1748290357]
+position = Vector2(487.1408, 1378.1088)
+progress = 2229.1843
+rotates = false
+
+[node name="SpawnerPoint_10" type="Node2D" parent="SpawnPath/@PathFollow2D@31118" index="0" unique_id=618085941]
+
+[node name="@PathFollow2D@31120" type="PathFollow2D" parent="SpawnPath" index="11" unique_id=1953073952]
+position = Vector2(267.72513, 1417.3762)
+progress = 2452.1028
+rotates = false
+
+[node name="SpawnerPoint_11" type="Node2D" parent="SpawnPath/@PathFollow2D@31120" index="0" unique_id=1397260430]
+
+[node name="@PathFollow2D@31122" type="PathFollow2D" parent="SpawnPath" index="12" unique_id=733425053]
+position = Vector2(50.334576, 1466.5879)
+progress = 2675.0212
+rotates = false
+
+[node name="SpawnerPoint_12" type="Node2D" parent="SpawnPath/@PathFollow2D@31122" index="0" unique_id=589239365]
+
+[node name="@PathFollow2D@31124" type="PathFollow2D" parent="SpawnPath" index="13" unique_id=120296141]
+position = Vector2(-50.34006, 1466.5867)
+progress = 2897.9397
+rotates = false
+
+[node name="SpawnerPoint_13" type="Node2D" parent="SpawnPath/@PathFollow2D@31124" index="0" unique_id=775951195]
+
+[node name="@PathFollow2D@31126" type="PathFollow2D" parent="SpawnPath" index="14" unique_id=2024322757]
+position = Vector2(-267.73215, 1417.3749)
+progress = 3120.8582
+rotates = false
+
+[node name="SpawnerPoint_14" type="Node2D" parent="SpawnPath/@PathFollow2D@31126" index="0" unique_id=1959421164]
+
+[node name="@PathFollow2D@31128" type="PathFollow2D" parent="SpawnPath" index="15" unique_id=1366365900]
+position = Vector2(-487.14774, 1378.1079)
+progress = 3343.7766
+rotates = false
+
+[node name="SpawnerPoint_15" type="Node2D" parent="SpawnPath/@PathFollow2D@31128" index="0" unique_id=1771479630]
+
+[node name="@PathFollow2D@31130" type="PathFollow2D" parent="SpawnPath" index="16" unique_id=705144046]
+position = Vector2(-585.8019, 1352.8564)
+progress = 3566.6948
+rotates = false
+
+[node name="SpawnerPoint_16" type="Node2D" parent="SpawnPath/@PathFollow2D@31130" index="0" unique_id=863593950]
+
+[node name="@PathFollow2D@31132" type="PathFollow2D" parent="SpawnPath" index="17" unique_id=807198685]
+position = Vector2(-766.66364, 1222.6168)
+progress = 3789.6135
+rotates = false
+
+[node name="SpawnerPoint_17" type="Node2D" parent="SpawnPath/@PathFollow2D@31132" index="0" unique_id=1609090095]
+
+[node name="@PathFollow2D@31134" type="PathFollow2D" parent="SpawnPath" index="18" unique_id=999323864]
+position = Vector2(-953.6208, 1101.2406)
+progress = 4012.532
+rotates = false
+
+[node name="SpawnerPoint_18" type="Node2D" parent="SpawnPath/@PathFollow2D@31134" index="0" unique_id=307278008]
+
+[node name="@PathFollow2D@31136" type="PathFollow2D" parent="SpawnPath" index="19" unique_id=1287356793]
+position = Vector2(-1046.084, 1050.451)
+progress = 4235.45
+rotates = false
+
+[node name="SpawnerPoint_19" type="Node2D" parent="SpawnPath/@PathFollow2D@31136" index="0" unique_id=1100565749]
+
+[node name="@PathFollow2D@31138" type="PathFollow2D" parent="SpawnPath" index="20" unique_id=800092643]
+position = Vector2(-1160.9229, 859.47723)
+progress = 4458.3687
+rotates = false
+
+[node name="SpawnerPoint_20" type="Node2D" parent="SpawnPath/@PathFollow2D@31138" index="0" unique_id=502152128]
+
+[node name="@PathFollow2D@31140" type="PathFollow2D" parent="SpawnPath" index="21" unique_id=1761078586]
+position = Vector2(-1286.1915, 675.10425)
+progress = 4681.287
+rotates = false
+
+[node name="SpawnerPoint_21" type="Node2D" parent="SpawnPath/@PathFollow2D@31140" index="0" unique_id=934141640]
+
+[node name="@PathFollow2D@31142" type="PathFollow2D" parent="SpawnPath" index="22" unique_id=557335285]
+position = Vector2(-1371.3707, 597.2004)
+progress = 4904.2056
+rotates = false
+
+[node name="SpawnerPoint_22" type="Node2D" parent="SpawnPath/@PathFollow2D@31142" index="0" unique_id=41023691]
+
+[node name="@PathFollow2D@31144" type="PathFollow2D" parent="SpawnPath" index="23" unique_id=828032386]
+position = Vector2(-1396.4275, 377.1996)
+progress = 5127.124
+rotates = false
+
+[node name="SpawnerPoint_23" type="Node2D" parent="SpawnPath/@PathFollow2D@31144" index="0" unique_id=1534066929]
+
+[node name="@PathFollow2D@31146" type="PathFollow2D" parent="SpawnPath" index="24" unique_id=1279100288]
+position = Vector2(-1440.4713, 158.688)
+progress = 5350.0425
+rotates = false
+
+[node name="SpawnerPoint_24" type="Node2D" parent="SpawnPath/@PathFollow2D@31146" index="0" unique_id=1891608415]
+
+[node name="@PathFollow2D@31148" type="PathFollow2D" parent="SpawnPath" index="25" unique_id=1723758388]
+position = Vector2(-1500.0001, -0.00061926246)
+progress = 5572.961
+rotates = false
+
+[node name="SpawnerPoint_25" type="Node2D" parent="SpawnPath/@PathFollow2D@31148" index="0" unique_id=1542879163]
+
+[node name="@PathFollow2D@31150" type="PathFollow2D" parent="SpawnPath" index="26" unique_id=1349984205]
+position = Vector2(-1440.4714, -158.68726)
+progress = 5795.8794
+rotates = false
+
+[node name="SpawnerPoint_26" type="Node2D" parent="SpawnPath/@PathFollow2D@31150" index="0" unique_id=1392544415]
+
+[node name="@PathFollow2D@31152" type="PathFollow2D" parent="SpawnPath" index="27" unique_id=631302621]
+position = Vector2(-1396.4275, -377.1989)
+progress = 6018.798
+rotates = false
+
+[node name="SpawnerPoint_27" type="Node2D" parent="SpawnPath/@PathFollow2D@31152" index="0" unique_id=540833237]
+
+[node name="@PathFollow2D@31154" type="PathFollow2D" parent="SpawnPath" index="28" unique_id=568556282]
+position = Vector2(-1371.37, -597.2003)
+progress = 6241.7163
+rotates = false
+
+[node name="SpawnerPoint_28" type="Node2D" parent="SpawnPath/@PathFollow2D@31154" index="0" unique_id=1413566131]
+
+[node name="@PathFollow2D@31156" type="PathFollow2D" parent="SpawnPath" index="29" unique_id=1350692557]
+position = Vector2(-1286.1912, -675.1049)
+progress = 6464.6343
+rotates = false
+
+[node name="SpawnerPoint_29" type="Node2D" parent="SpawnPath/@PathFollow2D@31156" index="0" unique_id=1678646918]
+
+[node name="@PathFollow2D@31158" type="PathFollow2D" parent="SpawnPath" index="30" unique_id=1419164913]
+position = Vector2(-1160.9205, -859.48083)
+progress = 6687.553
+rotates = false
+
+[node name="SpawnerPoint_30" type="Node2D" parent="SpawnPath/@PathFollow2D@31158" index="0" unique_id=86978005]
+
+[node name="@PathFollow2D@31160" type="PathFollow2D" parent="SpawnPath" index="31" unique_id=325560915]
+position = Vector2(-1046.0823, -1050.4551)
+progress = 6910.4717
+rotates = false
+
+[node name="SpawnerPoint_31" type="Node2D" parent="SpawnPath/@PathFollow2D@31160" index="0" unique_id=339116093]
+
+[node name="@PathFollow2D@31162" type="PathFollow2D" parent="SpawnPath" index="32" unique_id=342678042]
+position = Vector2(-953.6183, -1101.242)
+progress = 7133.3896
+rotates = false
+
+[node name="SpawnerPoint_32" type="Node2D" parent="SpawnPath/@PathFollow2D@31162" index="0" unique_id=14448289]
+
+[node name="@PathFollow2D@31164" type="PathFollow2D" parent="SpawnPath" index="33" unique_id=212787949]
+position = Vector2(-766.6613, -1222.6185)
+progress = 7356.3086
+rotates = false
+
+[node name="SpawnerPoint_33" type="Node2D" parent="SpawnPath/@PathFollow2D@31164" index="0" unique_id=1921496083]
+
+[node name="@PathFollow2D@31166" type="PathFollow2D" parent="SpawnPath" index="34" unique_id=71402980]
+position = Vector2(-585.80096, -1352.8572)
+progress = 7579.227
+rotates = false
+
+[node name="SpawnerPoint_34" type="Node2D" parent="SpawnPath/@PathFollow2D@31166" index="0" unique_id=1502933890]
+
+[node name="@PathFollow2D@31168" type="PathFollow2D" parent="SpawnPath" index="35" unique_id=901970972]
+position = Vector2(-487.14697, -1378.1079)
+progress = 7802.145
+rotates = false
+
+[node name="SpawnerPoint_35" type="Node2D" parent="SpawnPath/@PathFollow2D@31168" index="0" unique_id=1501695536]
+
+[node name="@PathFollow2D@31170" type="PathFollow2D" parent="SpawnPath" index="36" unique_id=1938364053]
+position = Vector2(-267.73273, -1417.3746)
+progress = 8025.064
+rotates = false
+
+[node name="SpawnerPoint_36" type="Node2D" parent="SpawnPath/@PathFollow2D@31170" index="0" unique_id=622080547]
+
+[node name="@PathFollow2D@31172" type="PathFollow2D" parent="SpawnPath" index="37" unique_id=1587567458]
+position = Vector2(-50.340042, -1466.5865)
+progress = 8247.982
+rotates = false
+
+[node name="SpawnerPoint_37" type="Node2D" parent="SpawnPath/@PathFollow2D@31172" index="0" unique_id=1341429522]
+
+[node name="@PathFollow2D@31174" type="PathFollow2D" parent="SpawnPath" index="38" unique_id=1043388207]
+position = Vector2(50.330654, -1466.5891)
+progress = 8470.9
+rotates = false
+
+[node name="SpawnerPoint_38" type="Node2D" parent="SpawnPath/@PathFollow2D@31174" index="0" unique_id=1697954885]
+
+[node name="@PathFollow2D@31176" type="PathFollow2D" parent="SpawnPath" index="39" unique_id=931555998]
+position = Vector2(267.72357, -1417.3767)
+progress = 8693.818
+rotates = false
+
+[node name="SpawnerPoint_39" type="Node2D" parent="SpawnPath/@PathFollow2D@31176" index="0" unique_id=1295689327]
+
+[node name="@PathFollow2D@31178" type="PathFollow2D" parent="SpawnPath" index="40" unique_id=1267865722]
+position = Vector2(487.13876, -1378.109)
+progress = 8916.737
+rotates = false
+
+[node name="SpawnerPoint_40" type="Node2D" parent="SpawnPath/@PathFollow2D@31178" index="0" unique_id=2009976344]
+
+[node name="@PathFollow2D@31180" type="PathFollow2D" parent="SpawnPath" index="41" unique_id=221902808]
+position = Vector2(585.79596, -1352.8613)
+progress = 9139.656
+rotates = false
+
+[node name="SpawnerPoint_41" type="Node2D" parent="SpawnPath/@PathFollow2D@31180" index="0" unique_id=2103710718]
+
+[node name="@PathFollow2D@31182" type="PathFollow2D" parent="SpawnPath" index="42" unique_id=102514879]
+position = Vector2(766.65857, -1222.6204)
+progress = 9362.574
+rotates = false
+
+[node name="SpawnerPoint_42" type="Node2D" parent="SpawnPath/@PathFollow2D@31182" index="0" unique_id=1182564919]
+
+[node name="@PathFollow2D@31184" type="PathFollow2D" parent="SpawnPath" index="43" unique_id=748645954]
+position = Vector2(953.6146, -1101.2441)
+progress = 9585.493
+rotates = false
+
+[node name="SpawnerPoint_43" type="Node2D" parent="SpawnPath/@PathFollow2D@31184" index="0" unique_id=378955774]
+
+[node name="@PathFollow2D@31186" type="PathFollow2D" parent="SpawnPath" index="44" unique_id=1322690684]
+position = Vector2(1046.0806, -1050.4583)
+progress = 9808.411
+rotates = false
+
+[node name="SpawnerPoint_44" type="Node2D" parent="SpawnPath/@PathFollow2D@31186" index="0" unique_id=792322386]
+
+[node name="@PathFollow2D@31188" type="PathFollow2D" parent="SpawnPath" index="45" unique_id=944993897]
+position = Vector2(1160.9193, -859.48285)
+progress = 10031.329
+rotates = false
+
+[node name="SpawnerPoint_45" type="Node2D" parent="SpawnPath/@PathFollow2D@31188" index="0" unique_id=58527764]
+
+[node name="@PathFollow2D@31190" type="PathFollow2D" parent="SpawnPath" index="46" unique_id=198515904]
+position = Vector2(1286.1903, -675.10626)
+progress = 10254.248
+rotates = false
+
+[node name="SpawnerPoint_46" type="Node2D" parent="SpawnPath/@PathFollow2D@31190" index="0" unique_id=1744030657]
+
+[node name="@PathFollow2D@31192" type="PathFollow2D" parent="SpawnPath" index="47" unique_id=934346290]
+position = Vector2(1371.373, -597.20074)
+progress = 10477.167
+rotates = false
+
+[node name="SpawnerPoint_47" type="Node2D" parent="SpawnPath/@PathFollow2D@31192" index="0" unique_id=405670245]
+
+[node name="@PathFollow2D@31194" type="PathFollow2D" parent="SpawnPath" index="48" unique_id=1498590845]
+position = Vector2(1396.4272, -377.20157)
+progress = 10700.085
+rotates = false
+
+[node name="SpawnerPoint_48" type="Node2D" parent="SpawnPath/@PathFollow2D@31194" index="0" unique_id=1828410979]
+
+[node name="@PathFollow2D@31196" type="PathFollow2D" parent="SpawnPath" index="49" unique_id=852297826]
+position = Vector2(1440.4713, -158.68849)
+progress = 10923.004
+rotates = false
+
+[node name="SpawnerPoint_49" type="Node2D" parent="SpawnPath/@PathFollow2D@31196" index="0" unique_id=1847902473]
 
 [editable path="CanvasLayer/PreparationFooter"]

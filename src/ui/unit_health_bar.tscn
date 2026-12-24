@@ -1,47 +1,52 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://t7h11o8k3sc6"]
 
-[ext_resource type="Script" path="res://src/ui/unit_health_bar.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://b4347fe2t7fxy" path="res://src/ui/unit_health_bar.gd" id="1_script"]
 
 [sub_resource type="StandardMaterial3D" id="TrackMaterial"]
-shading_mode = 0
-no_depth_test = true
 render_priority = 1
 transparency = 1
-albedo_color = Color(0.018, 0.055, 0.129, 0.98)
-
-[sub_resource type="StandardMaterial3D" id="FillMaterial"]
-shading_mode = 0
 no_depth_test = true
-render_priority = 2
-transparency = 1
-albedo_color = Color(0.22, 0.94, 0.94, 1)
+shading_mode = 0
+albedo_color = Color(0.014, 0.014, 0.014, 0.98)
 
 [sub_resource type="QuadMesh" id="Track"]
-size = Vector2(72, 13)
 material = SubResource("TrackMaterial")
+size = Vector2(72, 13)
+
+[sub_resource type="StandardMaterial3D" id="FillMaterial"]
+render_priority = 2
+transparency = 1
+no_depth_test = true
+shading_mode = 0
+albedo_color = Color(0.94, 0.94, 0.94, 1)
 
 [sub_resource type="QuadMesh" id="Gauge"]
-size = Vector2(44, 7)
 material = SubResource("FillMaterial")
+size = Vector2(44, 7)
 
-[node name="LifeBar" type="Node3D"]
+[sub_resource type="SystemFont" id="Digits"]
+font_names = PackedStringArray("Consolas", "Liberation Mono", "DejaVu Sans Mono", "monospace")
+font_weight = 700
+
+[node name="LifeBar" type="Node3D" unique_id=503299268]
 script = ExtResource("1_script")
 
-[node name="Track" type="MeshInstance3D" parent="."]
+[node name="Track" type="MeshInstance3D" parent="." unique_id=1201769957]
+cast_shadow = 0
 mesh = SubResource("Track")
-cast_shadow = 0
 
-[node name="Fill" type="MeshInstance3D" parent="."]
-position = Vector3(-10, 0, 0.1)
+[node name="Fill" type="MeshInstance3D" parent="." unique_id=1191528392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 0.1)
+cast_shadow = 0
 mesh = SubResource("Gauge")
-cast_shadow = 0
 
-[node name="Amount" type="Label3D" parent="."]
-position = Vector3(22, 0, 0.2)
+[node name="Amount" type="Label3D" parent="." unique_id=571074960]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 0.2)
+pixel_size = 0.25
 no_depth_test = true
 render_priority = 3
-outline_size = 4
-outline_modulate = Color(0.02, 0.06, 0.12, 1)
-font_size = 38
-pixel_size = 0.25
+outline_modulate = Color(0, 0, 0, 1)
 text = "0"
+font = SubResource("Digits")
+font_size = 38
+outline_size = 4

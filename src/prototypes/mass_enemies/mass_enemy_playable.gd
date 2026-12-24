@@ -12,4 +12,10 @@ func _ready() -> void:
 	GameManager.eliminated_threats = 0
 	GameManager.current_level_completed = false
 	GameManager.change_state(GameManager.GameState.PREPARATION, false)
-	add_child(level_config.level_scene.instantiate())
+	var level := level_config.level_scene.instantiate()
+	if get_parent() == get_tree().root:
+		GameManager.progress_save_path = "user://mass_enemy_playable_progress.json"
+		GridLayoutStore.storage_path = "user://mass_enemy_playable_layouts.json"
+		var tree := level.get_node("CanvasLayer/SkillTree") as SkillTree
+		tree.use_playtest_terminal = true
+	add_child(level)

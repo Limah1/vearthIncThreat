@@ -1,12 +1,12 @@
-[gd_scene load_steps=3 format=3 uid="uid://c6p50gcrw4w80"]
+[gd_scene format=3 uid="uid://c6p50gcrw4w80"]
 
-[ext_resource type="Script" path="res://src/entities/instances/satellite_projectile_instance.gd" id="1_script"]
-[ext_resource type="BoxMesh" path="res://src/entities/visuals/common_projectile.tres" id="bolt"]
+[ext_resource type="Script" uid="uid://0eui1f1gksa2" path="res://src/entities/instances/satellite_projectile_instance.gd" id="1_script"]
+[ext_resource type="BoxMesh" uid="uid://d01d1rsai8p16" path="res://src/entities/visuals/common_projectile.tres" id="bolt"]
 
 [node name="SatelliteProjectile3D" type="Node3D" unique_id=1100189090]
 script = ExtResource("1_script")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=920704815]
-mesh = ExtResource("bolt")
-extra_cull_margin = 26.0
 cast_shadow = 0
+extra_cull_margin = 26.0
+mesh = ExtResource("bolt")

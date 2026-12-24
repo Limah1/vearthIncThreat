@@ -32,7 +32,8 @@ vec3 stars(vec2 pixel, float spacing, float radius) {
 }
 
 void fragment() {
-	vec2 p = UV - 0.5;
+	vec2 grid = vec2(540.0 * SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, 540.0);
+	vec2 p = floor(UV * grid) / grid - 0.5;
 	p.x *= SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
 	vec2 q = vec2(p.x + p.y * 0.45, p.y - p.x * 0.45);
 	float mist = cloud(q * vec2(3.5, 6.0) + vec2(8.7, 2.6));
@@ -40,11 +41,16 @@ void fragment() {
 	float band = abs(q.y + 0.16 * sin(q.x * 5.0) + 0.21 * mist - 0.10);
 	float veil = (1.0 - smoothstep(0.0, 0.44, band)) * (0.20 + 0.53 * mist + 0.27 * dust);
 	float edge = smoothstep(0.19, 0.84, length(p));
-	vec3 space = mix(vec3(0.03, 0.077, 0.163), vec3(0.009, 0.022, 0.068), edge);
-	space += mix(vec3(0.015, 0.18, 0.24), vec3(0.092, 0.069, 0.24), UV.x)
-		* veil * (0.32 + edge);
+	float grit = cloud(q*vec2(60.0,145.0) + dust);
+	float filaments = cloud(q * vec2(15.0,83.0) + 2.4*dust + mist);
+	float density = smoothstep(0.24,0.86,veil + 0.11*grit + 0.13*filaments);
+	density = floor(density * 31.0) / 31.0;
+	vec3 space = vec3(0.022,0.016,0.047);
+	space += mix(vec3(0.19,0.018,0.052),vec3(0.65,0.075,0.085),dust*grit)
+		* density * (0.21 + edge);
 	vec2 pixel = FRAGCOORD.xy;
 	space += (stars(pixel, 34.0, 0.88) * 0.7 + stars(pixel + 94.0, 105.0, 1.42))
 		* (0.56 + 0.4 * edge);
+	space += vec3(0.36,0.036,0.025)*density*density*filaments*edge;
 	COLOR = vec4(space, 1.0);
 }

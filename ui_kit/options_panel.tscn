@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://bakvcujpwpvl8"]
+
+[ext_resource type="Script" uid="uid://cp0m7kc0p1alt" path="res://ui_kit/options_panel.gd" id="1_options"]
+
+[node name="OptionsPanel" type="VBoxContainer" unique_id=1107813747]
+theme_override_constants/separation = 20
+alignment = 1
+script = ExtResource("1_options")
+
+[node name="OptionsTitle" type="Label" parent="." unique_id=1848593921]
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 38
+text = "OPTIONS"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="." unique_id=1848593922]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+
+[node name="VolumeLabel" type="Label" parent="." unique_id=1848593923]
+layout_mode = 2
+theme_type_variation = &"Eyebrow"
+theme_override_font_sizes/font_size = 20
+text = "Master Volume"
+horizontal_alignment = 1
+
+[node name="VolumeSlider" type="HSlider" parent="." unique_id=1848593924]
+custom_minimum_size = Vector2(460, 42)
+layout_mode = 2
+size_flags_horizontal = 4
+accessibility_name = "Master volume"
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="FullscreenCheckbox" type="CheckBox" parent="." unique_id=1848593925]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 21
+text = "Fullscreen Mode"
+
+[node name="ReducedFlashesCheckbox" type="CheckBox" parent="." unique_id=61552518]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 21
+text = "Reduce Flashes"
+
+[node name="Spacer2" type="Control" parent="." unique_id=1848593926]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="." unique_id=1848593927]
+custom_minimum_size = Vector2(320, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"Primary"
+theme_override_font_sizes/font_size = 19
+text = "BACK"

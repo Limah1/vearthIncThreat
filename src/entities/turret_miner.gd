@@ -9,6 +9,7 @@ const MINE_POOL_SIZE: int = 4
 const CONTACT_RADIUS_FACTOR := 1.10
 const MINE_MESH: Mesh = preload("res://src/assets/3d/orbita/OrbitalMine.obj")
 const MINE_PAINT: ShaderMaterial = preload("res://src/assets/3d/orbita/orbital_mine.tres")
+const GRENADE_TRAIL := preload("res://src/assets/3d/prefabs/turrets/grenade_trail.tres")
 const BLINK_HZ := 1.5
 
 static var _mesh_radius_xz: float = _get_mesh_radius_xz()
@@ -22,6 +23,7 @@ static var _mesh_radius_xz: float = _get_mesh_radius_xz()
 @export_range(0.0, 100.0, 0.5) var launch_arc_height: float = 10.0
 
 var effective_explosion_radius: float = 10.0
+var smoke_trails: Array[MeshInstance3D] = []
 var mine_visuals: Array[MeshInstance3D] = []
 var _launch_pose_time := 0.0
 var mine_states: Array[int] = []
@@ -93,6 +95,12 @@ func _create_mine_pool() -> void:
 		visual.visible = false
 		add_child(visual)
 		mine_visuals.append(visual)
+		var trail := MeshInstance3D.new()
+		trail.mesh = GRENADE_TRAIL
+		trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		trail.visible = false
+		add_child(trail)
+		smoke_trails.append(trail)
 		mine_states.append(MineState.AVAILABLE)
 		mine_timers.append(0.0)
 		mine_start_positions.append(Vector3.ZERO)
@@ -159,6 +167,15 @@ func _update_mines(delta: float) -> void:
 		position.y += sin(progress * PI) * launch_arc_height
 		var visual := mine_visuals[mine_index]
 		visual.global_position = position
+		var trail := smoke_trails[mine_index]
+		trail.visible = progress < 1.0
+		if trail.visible:
+			var path := destination - mine_start_positions[mine_index]
+			path.y = 0.0
+			var length := minf(path.length() * progress, 65.0)
+			trail.global_rotation = Vector3(0, atan2(path.x, path.z), 0)
+			trail.global_position = position - path.normalized() * length * 0.5
+			trail.scale = Vector3(19.0, 1.0, maxf(0.01, length))
 		# Orthographic projection hides altitude. Apparent size carries the arc.
 		if age < arming_time:
 			visual.scale = Vector3.ONE * mine_visual_radius * (1.0 + 0.25 * sin(progress * PI))
@@ -220,6 +237,7 @@ func _explode_mine(mine_index: int) -> void:
 func _recycle_mine(mine_index: int) -> void:
 	mine_states[mine_index] = MineState.AVAILABLE
 	mine_timers[mine_index] = 0.0
+	smoke_trails[mine_index].visible = false
 	mine_visuals[mine_index].visible = false
 	mine_visuals[mine_index].set_instance_shader_parameter(&"blink", 0.0)
 	mine_visuals[mine_index].scale = Vector3.ONE * mine_visual_radius

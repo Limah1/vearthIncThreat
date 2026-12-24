@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="UpgradeData" format=3]
+[gd_resource type="Resource" script_class="UpgradeData" format=3 uid="uid://o85ubtslxlm0"]
 
-[ext_resource type="Texture2D" path="res://src/assets/UI/PreparationIcons/escort.svg" id="1_icon"]
-[ext_resource type="Script" path="res://src/resources/upgrade_data.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://ti1pddrqe3iu" path="res://src/assets/UI/PreparationIcons/escort.svg" id="1_icon"]
+[ext_resource type="Script" uid="uid://bqxo10t8muw4q" path="res://src/resources/upgrade_data.gd" id="2_script"]
 
 [resource]
 script = ExtResource("2_script")
@@ -11,6 +11,6 @@ description = "Adds two vessels to the shared Ship and Cruiser Ship inventory."
 icon = ExtResource("1_icon")
 category = "AllyShipAmount"
 base_cost = 1200.0
-max_level = 1
 rank_costs = PackedFloat32Array(1200)
 value_increment = 2.0
+unlocks = Array[String]([])
