@@ -14,7 +14,7 @@ const STEP := TAU / 36.0
 const REPEAT_DELAY := 0.32
 const REPEAT_INTERVAL := 0.105
 const SNAP_RANGE := 0.55
-const SIZES := [Vector2(1.0, 2.1), Vector2(0.9, 2.9), Vector2(1.9, 1.9), Vector2(0.9, 1.1)]
+const SIZES := [Vector2(2, 3), Vector2(0.9, 2.9), Vector2(1.9, 1.9), Vector2(0.9, 1.1)]
 
 const ShipRoute = preload("res://src/prototypes/grid_combat/grid_ship_route.gd")
 const GridLayoutStoreScript = preload("res://src/core/grid_layout_store.gd")
@@ -411,12 +411,13 @@ func _begin_placement(placeable_type: PlaceableType) -> void:
 	placement_mode = PlacementMode.PLACING
 	standard_preparation_controller.play_interaction_sound(ConstructionAudio.Event.SELECT)
 	_update_rotation_hint_positions()
+	var armor := BarrierConfig.armor_label(structure.barrier_config.armor)
 	if placeable_type in SHIP_TYPES:
-		_set_status("A/D gira 10°. Segure para continuar girando. Clique para posicionar.")
+		_set_status("%s   |   A/D gira 10°. Segure para repetir. Clique para posicionar." % armor)
 	elif placeable_type == PlaceableType.RING:
-		_set_status("Barreira circular de 1,9 u de diâmetro. Clique para posicionar.")
+		_set_status("%s   |   Plataforma giratória de Ø 1,9 u. Clique para posicionar." % armor)
 	else:
-		_set_status("A/D gira. Dourado indica encaixe. Segure Shift para soltar. Clique para colocar ou botão direito para cancelar.")
+		_set_status("%s   |   A/D gira. Dourado indica encaixe. Shift solta. Clique direito cancela." % armor)
 	_update_ui()
 
 func reset_prototype() -> void:
@@ -903,7 +904,7 @@ func _update_ui() -> void:
 		ship_button.disabled = ally_ships_remaining <= 0 or not active
 	if ally_ship_button:
 		ally_ship_button.visible = starting_ally_ships > 0
-		ally_ship_button.text = "CRUZADOR\n2,1u ×%02d" % ally_ships_remaining
+		ally_ship_button.text = "CORVETA\n2×3  ×%02d" % ally_ships_remaining
 		ally_ship_button.disabled = ally_ships_remaining <= 0 or not active
 	if defense_block_button:
 		defense_block_button.visible = starting_defense_blocks > 0
@@ -1358,6 +1359,7 @@ func _build_move_menu() -> void:
 func _select_move_ship(ship: Barrier) -> void:
 	_close_move_menu()
 	selected_ship = ship
+	move_button.tooltip_text = "Mover   |   " + BarrierConfig.armor_label(ship.barrier_config.armor)
 	var is_ring: bool = type_by_actor.get(ship) == PlaceableType.RING
 	patrol_button.disabled = type_by_actor.get(ship) == PlaceableType.DEFENSE_BLOCK
 	if patrol_button.disabled:

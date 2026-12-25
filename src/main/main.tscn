@@ -31,11 +31,18 @@
 [ext_resource type="PackedScene" uid="uid://4mt2i3uekk74" path="res://src/ui/preparation_footer.tscn" id="39_preparation_footer"]
 [ext_resource type="Script" uid="uid://lwrvjco678bd" path="res://src/main/preparation_controller.gd" id="40_preparation_controller"]
 
+[ext_resource type="Shader" path="res://src/assets/shaders/gameplay_pixelation.gdshader" id="41_pixel"]
+
+[sub_resource type="ShaderMaterial" id="GameplayPixels"]
+shader = ExtResource("41_pixel")
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_space_bg"]
 shader = ExtResource("16_bg_shader")
+shader_parameter/space_events_enabled = true
 
 [sub_resource type="Environment" id="Environment_space"]
 background_mode = 3
+background_canvas_max_layer = -2
 ambient_light_source = 2
 ambient_light_color = Color(0.14902, 0.14902, 0.25098, 1)
 tonemap_mode = 2
@@ -514,3 +521,15 @@ progress = 10923.004
 rotates = false
 
 [node name="SpawnerPoint_49" type="Node2D" parent="SpawnPath/@PathFollow2D@31027" unique_id=141907761]
+
+[node name="GameplayPixels" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Pixelation" type="ColorRect" parent="GameplayPixels"]
+material = SubResource("GameplayPixels")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

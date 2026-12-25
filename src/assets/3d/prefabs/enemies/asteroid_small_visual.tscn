@@ -1,20 +1,19 @@
 [gd_scene format=3 uid="uid://dc3or4e1guebf"]
 
-[ext_resource type="Shader" uid="uid://bppy3r07aj7vq" path="res://src/assets/shaders/ivory_larva.gdshader" id="2_shader"]
-
-[sub_resource type="QuadMesh" id="Cell"]
-size = Vector2(68, 84)
-orientation = 1
-center_offset = Vector3(0, 0, -22)
+[ext_resource type="Shader" path="res://src/assets/shaders/retro_zerg.gdshader" id="2_shader"]
+[ext_resource type="Script" path="res://src/assets/3d/prefabs/enemies/zerg_visual.gd" id="3_visual"]
 
 [sub_resource type="ShaderMaterial" id="Material_larva"]
 render_priority = 0
 shader = ExtResource("2_shader")
+shader_parameter/in_game = true
+shader_parameter/edge_width = 0.55
 
 [node name="AsteroidSmallVisual" type="Node3D" unique_id=1159249327]
 
 [node name="Model" type="MeshInstance3D" parent="." unique_id=1020961177]
+transform = Transform3D(19, 0, 0, 0, 19, 0, 0, 0, 19, 0, 0, -9.5)
 material_override = SubResource("Material_larva")
 cast_shadow = 0
-extra_cull_margin = 4.0
-mesh = SubResource("Cell")
+extra_cull_margin = 0.35
+script = ExtResource("3_visual")

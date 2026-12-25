@@ -4,12 +4,13 @@ class_name AsteroidInstance
 
 const AvoidanceMathUtil = preload("res://src/core/avoidance_math.gd")
 const DamageSystemScript = preload("res://src/core/damage_system.gd")
+const ZergVisual := preload("res://src/assets/3d/prefabs/enemies/zerg_visual.gd")
 const AVOIDANCE_STALL_LIMIT := 4.0
 enum Larva { LIGHT, VOLATILE, HEAVY }
 const BURST_RADIUS := 130.0
 static var _burst_mesh: TorusMesh
 var larva_variant: Larva = Larva.LIGHT
-var _larva_model: MeshInstance3D
+var _larva_model: ZergVisual
 var _can_burst := false
 const HIT_MATERIAL := preload("res://src/assets/shaders/enemy_hit.tres")
 var _hit_remaining := 0.0
@@ -66,13 +67,13 @@ func _ready() -> void:
 	fbx_small = get_node_or_null("meteoro_small") as Node3D
 	if fbx_small:
 		fbx_small.visible = false
-		_larva_model = fbx_small.get_node_or_null("Model") as MeshInstance3D
+		_larva_model = fbx_small.get_node_or_null("Model") as ZergVisual
 
 func on_pool_activate(spawn_pos_3d: Vector3, dir_3d: Vector3) -> void:
 	global_position = spawn_pos_3d
-	if _larva_model:
+	if asteroid_type == "small" and _larva_model:
 		# Keep the tail pattern constant throughout this spawn, without advancing gameplay RNG.
-		_larva_model.set_instance_shader_parameter(&"tail_seed", float(hash(spawn_pos_3d) & 1023))
+		_larva_model.configure(larva_variant, hash(spawn_pos_3d) & 1023)
 	movement_direction = dir_3d.normalized()
 	killed_by_player = false
 	slowdown_timer = 0.0
@@ -166,8 +167,8 @@ func set_asteroid_type(type: String, hp_range: Vector2i = Vector2i.ZERO, swarm_v
 		radius *= body_scale
 		if fbx_small:
 			fbx_small.scale = Vector3.ONE * body_scale
-		if _larva_model:
-			_larva_model.set_instance_shader_parameter(&"swarm_variant", float(larva_variant))
+		if active and _larva_model:
+			_larva_model.configure(larva_variant, hash(global_position) & 1023)
 	if fbx_medium:
 		fbx_medium.visible = (type == "medium")
 	if fbx_large:

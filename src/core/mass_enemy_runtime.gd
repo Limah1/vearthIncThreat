@@ -97,7 +97,10 @@ func _sync_obstacles() -> void:
 			continue
 		var id := node.get_instance_id()
 		_obstacle_nodes[id] = node
-		obstacles.append({"id": id, "center": node.get_avoidance_center(), "half_size": half, "yaw": node.world_yaw, "hp": node.hp})
+		# The batch consumes raw damage. Barrier applies resistance once when
+		# the accumulated hits are delivered back to the scene.
+		var raw_hp: float = node.hp / node.barrier_config.damage_factor() if node.barrier_config else node.hp
+		obstacles.append({"id": id, "center": node.get_avoidance_center(), "half_size": half, "yaw": node.world_yaw, "hp": raw_hp})
 	combat.set_obstacles(obstacles)
 	var planet := GameManager.get_player_planet()
 	if is_instance_valid(planet):

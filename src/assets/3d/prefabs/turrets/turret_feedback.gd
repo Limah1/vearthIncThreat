@@ -22,6 +22,7 @@ var _glow: MeshInstance3D
 var _armor: Array[MeshInstance3D] = []
 var _armor_requirements: Array[int] = []
 var _mount_scale := 1.0
+var grid_visual := false
 
 
 var _laser_sounding := false
@@ -30,8 +31,9 @@ var _miner_preparing := false
 
 func _ready() -> void:
 	# Apply the shared atlas before the placement ghost captures the materials.
-	for part in find_children("*", "MeshInstance3D", true, false):
-		(part as MeshInstance3D).material_override = PAINT
+	if not grid_visual:
+		for part in find_children("*", "MeshInstance3D", true, false):
+			(part as MeshInstance3D).material_override = PAINT
 	_build_fittings()
 	_glow = MeshInstance3D.new()
 	_glow.name = "ShotGlow"
@@ -103,8 +105,10 @@ func set_mount_scale(factor: float) -> void:
 	if _left:
 		_left.scale.x = factor
 		_right.scale.x = factor
-		_left.position.x = -_pod_offset * factor
-		_right.position.x = _pod_offset * factor
+		# The new barrels recoil on the same axes used by next_origin().
+		var spacing := _pod_offset if grid_visual else _pod_offset * factor
+		_left.position.x = -spacing
+		_right.position.x = spacing
 	elif _drum:
 		_drum.scale.x = factor
 	else:

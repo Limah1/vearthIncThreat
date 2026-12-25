@@ -6,6 +6,7 @@
 
 [sub_resource type="Resource" id="ShipConfig"]
 script = ExtResource("config")
+armor = 1
 max_hp = 200.0
 size = Vector2(90, 110)
 depth = 8.0
@@ -21,4 +22,4 @@ visual_reference_size = Vector2(90, 110)
 hull_paint = SubResource("Paint")
 turret_visual_scale = 0.64
 visual_3d_scene = ExtResource("visual")
-mount_slot_offsets = Array[Vector2]([Vector2(-28, -18), Vector2(28, -18)])
+mount_slot_offsets = Array[Vector2]([Vector2(-28, 20), Vector2(28, 20)])

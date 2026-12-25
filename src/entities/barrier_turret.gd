@@ -2,6 +2,7 @@ extends Node3D
 class_name DefenseBlaster
 
 const TurretFeedback := preload("res://src/assets/3d/prefabs/turrets/turret_feedback.gd")
+const GridTurret := preload("res://src/prototypes/grid_combat/retro_turret.gd")
 const DEFAULT_CONFIG_PATH := "res://src/resources/turrets/DefaultTurretConfig.tres"
 
 @export var turret_config: TurretConfig
@@ -96,8 +97,10 @@ func _load_visual_asset() -> void:
 	if visual_root == null:
 		return
 	visual_root.name = "VisualAsset"
-	add_child(visual_root)
 	shot_feedback = visual_root as TurretFeedback
+	if shot_feedback:
+		shot_feedback.grid_visual = GridTurret.install(visual_root, turret_type_id)
+	add_child(visual_root)
 	_selection_meshes = visual_root.find_children("*", "MeshInstance3D", true, false)
 	aim_pivot = turret_config.visual_asset.resolve_aim_pivot(visual_root)
 	muzzle = turret_config.visual_asset.resolve_muzzle(visual_root)
@@ -255,6 +258,12 @@ func _apply_preview_visual() -> void:
 			var base_material := mesh.get_active_material(0) as StandardMaterial3D
 			if mesh.material_override == TurretFeedback.PAINT:
 				base_material = Barrier.HULL_PAINT
+			elif mesh.material_override == GridTurret.MATERIAL:
+				base_material = StandardMaterial3D.new()
+				base_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				base_material.vertex_color_use_as_albedo = true
+				base_material.vertex_color_is_srgb = true
+				base_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 			if base_material:
 				var ghost_material := base_material.duplicate() as StandardMaterial3D
 				ghost_material.albedo_color = Color(0.5, 0.5, 0.5, 0.55)

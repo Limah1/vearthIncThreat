@@ -13,12 +13,12 @@ orientation = 1
 [node name="MountSpots" type="Node3D" parent="." unique_id=1986144338]
 
 [node name="MountSpot0" type="MeshInstance3D" parent="MountSpots" unique_id=351063171]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 4.5, -18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 4.5, 20)
 cast_shadow = 0
 mesh = SubResource("Socket")
 
 [node name="MountSpot1" type="MeshInstance3D" parent="MountSpots" unique_id=351063172]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 4.5, -18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 4.5, 20)
 cast_shadow = 0
 mesh = SubResource("Socket")
 

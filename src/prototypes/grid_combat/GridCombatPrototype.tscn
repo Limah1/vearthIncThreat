@@ -120,7 +120,7 @@ columns = 7
 [node name="ShipButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons" index="0" unique_id=963710862]
 custom_minimum_size = Vector2(160, 80)
 layout_mode = 2
-tooltip_text = "1 encaixe. Usa o mesmo estoque do cruzador."
+tooltip_text = "Usa o mesmo estoque da corveta."
 theme_override_constants/icon_max_width = 42
 theme_override_font_sizes/font_size = 18
 text = "CAÇA  ×0"
@@ -130,10 +130,10 @@ alignment = 0
 [node name="AllyShipButton" type="Button" parent="CanvasLayer/GridPrototypeUI/Footer/Margin/Buttons" index="1" unique_id=659381803]
 custom_minimum_size = Vector2(160, 80)
 layout_mode = 2
-tooltip_text = "2 encaixes. Usa o mesmo estoque do caça."
+tooltip_text = "Corveta de 2 × 3 unidades com 4 encaixes. Usa o mesmo estoque do caça."
 theme_override_constants/icon_max_width = 42
 theme_override_font_sizes/font_size = 18
-text = "CRUZADOR"
+text = "CORVETA"
 icon = ExtResource("art_ship")
 alignment = 0
 

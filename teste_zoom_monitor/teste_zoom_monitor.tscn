@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://teste_zoom_monitor/teste_zoom_monitor.gd" id="1_teste"]
+[ext_resource type="PackedScene" path="res://src/ui/terminal/menu_sala.tscn" id="2_sala"]
+[ext_resource type="Script" path="res://teste_zoom_monitor/zoom_monitor.gd" id="3_zoom"]
+[ext_resource type="Script" path="res://teste_zoom_monitor/radar.gd" id="4_radar"]
+
+[node name="TesteZoomMonitor" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_teste")
+
+[node name="ZoomMonitor" type="SubViewportContainer" parent="." node_paths=PackedStringArray("cortina")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+script = ExtResource("3_zoom")
+cortina = NodePath("../Cortina")
+
+[node name="Visao" type="SubViewport" parent="ZoomMonitor"]
+handle_input_locally = false
+size = Vector2i(1920, 1080)
+render_target_update_mode = 4
+
+[node name="Sala" parent="ZoomMonitor/Visao" instance=ExtResource("2_sala")]
+script = null
+
+[node name="Radar" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_radar")
+
+[node name="Cortina" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[connection signal="enquadrado" from="ZoomMonitor" to="." method="_abrir_destino"]

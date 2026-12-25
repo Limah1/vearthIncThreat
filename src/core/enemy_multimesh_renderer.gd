@@ -6,7 +6,7 @@ class_name EnemyMultiMeshRenderer
 @export var use_gpu_transforms: bool = true
 @export var gpu_combat: EnemyGPUCombat
 var cpu_combat: EnemyCombat
-const LARVA_SHADER := preload("res://src/assets/shaders/ivory_larva.gdshader")
+const LARVA_SHADER := preload("res://src/assets/shaders/retro_zerg.gdshader")
 const HIT_OVERLAY := preload("res://src/assets/shaders/batched_enemy_hit.tres")
 @export var render_bounds := AABB(Vector3(-4096, -512, -4096), Vector3(8192, 1024, 8192))
 

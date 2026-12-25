@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_config")
+armor = 2
 max_hp = 200.0
-size = Vector2(100, 210)
+size = Vector2(200, 300)
 depth = 8.0

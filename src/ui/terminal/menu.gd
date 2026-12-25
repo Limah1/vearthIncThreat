@@ -7,6 +7,8 @@ signal exit_upgrades
 const UpgradeScreen := preload("res://src/ui/terminal/upgrades.gd")
 const Monitor := preload("res://src/ui/terminal/monitor.gd")
 const Console := preload("res://src/ui/terminal/console.gd")
+const MissionTransition := preload("res://src/ui/terminal/mission_transition.tscn")
+const MonitorZoom := preload("res://teste_zoom_monitor/zoom_monitor.gd")
 enum Page { HOME, MISSIONS, OPTIONS, EXIT_CONFIRM }
 const HOME := ["MISSÕES", "MELHORIAS", "OPÇÕES", "SAIR"]
 const HOLD_SECONDS := 1.5
@@ -236,9 +238,7 @@ func _input(event: InputEvent) -> void:
 		elif event.is_released() and event.device == hold_input.device and event.is_match(hold_input):
 			if hold_progress >= 1.0:
 				hold_input = null
-				deploying = true
-				_release_key()
-				GameManager.start_level.call_deferred(campaign[selection])
+				_deploy(campaign[selection])
 			else:
 				_cancel_hold()
 		elif hold_progress < 1.0 and hold_input is InputEventMouseButton and event is InputEventMouseMotion and not _over_confirm(event.position):
@@ -407,6 +407,26 @@ func _leave_mission() -> void:
 	else:
 		_close_upgrades()
 
+func _deploy(level: LevelConfig) -> void:
+	if deploying:
+		return
+	deploying = true
+	# Keep the hand on the key until the monitor has filled the screen.
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	if not image or image.is_empty():
+		GameManager.start_level.call_deferred(level)
+		return
+	var overlay := MissionTransition.instantiate() as CanvasLayer
+	var frame := overlay.get_node("Frame") as TextureRect
+	frame.texture = ImageTexture.create_from_image(image)
+	get_tree().root.add_child(overlay)
+	var zoom := overlay.get_node("Frame") as MonitorZoom
+	zoom.enquadrado.connect(GameManager.start_level.bind(level), CONNECT_ONE_SHOT)
+	zoom.iniciar(hardware.camera, hardware.glass, Console.SCREEN_SIZE,
+			GameManager.combat_feedback.reduce_flashes)
+
+
 func _start_next_wave() -> void:
 	var current := GameManager.get_selected_level_config()
 	if not is_instance_valid(current):
@@ -416,10 +436,10 @@ func _start_next_wave() -> void:
 	if GameManager.is_current_level_complete():
 		for level in LevelConfig.get_campaign_levels():
 			if level.level_number == current.level_number + 1 and GameManager.is_level_unlocked(level.level_number):
-				GameManager.start_level.call_deferred(level)
+				_deploy(level)
 				return
 		_close_upgrades()
 		_open(Page.MISSIONS)
 		return
-	GameManager.start_level.call_deferred(current)
+	_deploy(current)
 

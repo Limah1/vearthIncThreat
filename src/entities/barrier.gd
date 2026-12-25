@@ -452,10 +452,13 @@ func _apply_damage(amount: float) -> void:
 		return
 
 	var previous_hp := hp
+	# Swarms apply fractions of damage every frame. Never round per contact.
+	if barrier_config:
+		amount *= barrier_config.damage_factor()
 	hp = maxf(hp - amount, 0.0)
 	if hp <= 0.0:
 		_sync_placement_state()
-	if hp <= 0.0 or (previous_hp > max_hp * 0.5 and hp <= max_hp * 0.5):
+	if BarrierConfig.wear_stage(previous_hp / max_hp) != BarrierConfig.wear_stage(hp / max_hp):
 		_apply_preview_visual()
 	health_changed.emit(hp, max_hp)
 	GameManager.combat_feedback.pulse(get_world_position(), Color("ff7355"), 28.0, 0.22)
