@@ -113,8 +113,9 @@ func _on_combat_events(kills: int, _escaped: int, credits: float, planet_damage:
 		return
 	for id in obstacles:
 		var node: Node = _obstacle_nodes.get(id)
-		if is_instance_valid(node):
-			DamageSystem.apply(node, obstacles[id], DamageSystem.Team.ENEMY)
+		if is_instance_valid(node) and node is Barrier:
+			var hits: PackedVector2Array = combat.delivered_obstacle_hits.get(id, PackedVector2Array())
+			node.receive_damage(obstacles[id], DamageSystem.Team.ENEMY, hits)
 	if planet_damage > 0 and (level_config == null or not level_config.mass_planet_invulnerable):
 		var planet := GameManager.get_player_planet()
 		if planet is PlayerPlanet:

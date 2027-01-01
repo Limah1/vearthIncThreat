@@ -40,6 +40,8 @@ var _planet_impact_position := Vector3.INF
 ## Position available to combat_events listeners during synchronous delivery.
 var delivered_planet_impact_position := Vector3.INF
 var _obstacle_damage: Dictionary = {}
+var _obstacle_hits: Dictionary = {}
+var delivered_obstacle_hits: Dictionary = {}
 
 var shot_positions := PackedVector3Array()
 var shot_directions := PackedVector3Array()
@@ -103,6 +105,8 @@ func reset_combat() -> void:
 	_planet_impact_position = Vector3.INF
 	delivered_planet_impact_position = Vector3.INF
 	_obstacle_damage.clear()
+	_obstacle_hits.clear()
+	delivered_obstacle_hits.clear()
 	_contact.fill(-1)
 	_heads.clear()
 	_grid_dirty = true
@@ -169,24 +173,39 @@ func _move_asteroid(slot: int, data: EnemyData, delta: float) -> void:
 	if simulation_time - delta - enemy_world.hit_times[slot] < data.hit_slow_duration:
 		speed *= data.hit_speed_factor
 	var destination := origin + direction * speed * delta
-	var hit := first_obstacle_hit(origin, destination, data.radius)
+	var probe := destination
+	var period := EnemyData.ram_period(slot)
+	if data.ram_defenses and _contact[slot] != -1:
+		probe += direction * EnemyData.ram_offset(enemy_world.attack_timers[slot] / period, data.radius)
+	var hit := first_obstacle_hit(origin, probe, data.radius)
+	if hit >= 0 and probe != destination and _contact[slot] != int(_obstacles[hit].id):
+		probe = destination
+		hit = first_obstacle_hit(origin, probe, data.radius)
 	if hit >= 0:
 		var obstacle: Dictionary = _obstacles[hit]
 		if data.ram_defenses:
-			var fraction := obstacle_fraction(origin, destination, obstacle, data.radius)
-			destination = origin.lerp(destination, fraction)
-			_damage_obstacle(hit, data.damage * delta * (1.0 - fraction))
+			var fraction := obstacle_fraction(origin, probe, obstacle, data.radius)
+			var elapsed := enemy_world.attack_timers[slot] + delta
+			if _contact[slot] != int(obstacle.id):
+				elapsed = delta * (1.0 - fraction)
+			if elapsed >= period:
+				var cycles := floorf(elapsed / period)
+				elapsed -= cycles * period
+				_damage_obstacle(hit, data.damage * period * cycles, origin.lerp(probe, fraction))
+			enemy_world.attack_timers[slot] = elapsed
+			destination = origin.lerp(probe, fraction) - direction * EnemyData.ram_offset(elapsed / period, data.radius)
 		else:
 			if _contact[slot] != int(obstacle.id):
-				_damage_obstacle(hit, data.damage)
+				_damage_obstacle(hit, data.damage, origin.lerp(destination, obstacle_fraction(origin, destination, obstacle, data.radius)))
 			destination = origin
 		_contact[slot] = obstacle.id
 	else:
 		_contact[slot] = -1
-	enemy_world.velocities[slot] = direction * speed
+		enemy_world.attack_timers[slot] = 0.0
+	enemy_world.velocities[slot] = (destination - origin) / delta if data.ram_defenses else direction * speed
 	enemy_world.positions[slot] = destination
 	if data.face_planet:
-		var facing := destination - origin
+		var facing := direction if data.ram_defenses else destination - origin
 		if facing.length_squared() > 0.000001:
 			enemy_world.headings[slot] = atan2(facing.x, facing.z)
 	else:
@@ -440,8 +459,9 @@ func _update_projectiles(delta: float) -> void:
 		else:
 			var obstacle_index := first_obstacle_hit(origin, destination, 3.0)
 			var planet_hit := segment_circle_fraction(origin, destination, planet_position, planet_radius + 3.0)
-			if obstacle_index >= 0 and (planet_hit < 0 or obstacle_fraction(origin, destination, _obstacles[obstacle_index], 3.0) <= planet_hit):
-				_damage_obstacle(obstacle_index, shot_damage[i])
+			var fraction := obstacle_fraction(origin, destination, _obstacles[obstacle_index], 3.0) if obstacle_index >= 0 else -1.0
+			if obstacle_index >= 0 and (planet_hit < 0 or fraction <= planet_hit):
+				_damage_obstacle(obstacle_index, shot_damage[i], origin.lerp(destination, fraction))
 				hit = true
 			elif planet_hit >= 0:
 				_record_planet_damage(shot_damage[i], origin.lerp(destination, planet_hit))
@@ -518,10 +538,19 @@ func _handle(slot: int) -> int:
 	return (enemy_world._generations[slot] << 32) | slot
 
 
-func _damage_obstacle(index: int, damage: float) -> void:
+func _damage_obstacle(index: int, damage: float, point: Vector3) -> void:
 	var obstacle: Dictionary = _obstacles[index]
+	var local_hit := (Vector2(point.x, point.z) - Vector2(obstacle.center)).rotated(obstacle.yaw)
+	_record_obstacle_hit(obstacle.id, local_hit)
 	obstacle.hp = maxf(0.0, obstacle.hp - damage)
 	_obstacle_damage[obstacle.id] = float(_obstacle_damage.get(obstacle.id, 0.0)) + damage
+
+
+func _record_obstacle_hit(id: int, point: Vector2) -> void:
+	var hits: PackedVector2Array = _obstacle_hits.get(id, PackedVector2Array())
+	if hits.size() < EnemyGPUBackend.MAX_HULL_HITS:
+		hits.append(point)
+		_obstacle_hits[id] = hits
 
 
 func _record_planet_damage(amount: float, impact_position: Vector3) -> void:
@@ -555,5 +584,8 @@ func flush_combat_events() -> void:
 	_strongest_planet_impact_damage = 0.0
 	_planet_impact_position = Vector3.INF
 	_obstacle_damage = {}
+	delivered_obstacle_hits = _obstacle_hits
+	_obstacle_hits = {}
 	combat_events.emit(kills, escaped, credits, planet_damage, obstacle_damage)
+	delivered_obstacle_hits = {}
 	delivered_planet_impact_position = Vector3.INF

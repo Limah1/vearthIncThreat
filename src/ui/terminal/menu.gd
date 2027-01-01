@@ -83,7 +83,7 @@ func _refresh() -> void:
 				monitor.hint = "NENHUMA MISSÃO DISPONÍVEL"
 			else:
 				var config := campaign[selection]
-				monitor.hint = "%d ALVOS   %d–%d HP   %d S" % [config.get_total_configured_enemies(),config.enemy_hp_range.x,config.enemy_hp_range.y,roundi(config.wave_duration_seconds)]
+				monitor.hint = "%d ALVOS   %d–%d HP" % [config.get_total_configured_enemies(),config.enemy_hp_range.x,config.enemy_hp_range.y]
 				monitor.info = "SEGURE CONFIRMAR 1,5 S  /  ESC VOLTA" if GameManager.is_level_unlocked(config.level_number) else "CONCLUA A MISSÃO %02d PARA LIBERAR" % (config.level_number - 1)
 		Page.EXIT_CONFIRM:
 			monitor.title = ""

@@ -374,9 +374,6 @@ func _populate_level_list() -> void:
 		var stats := PackedStringArray(["%d %s" % [config.get_total_configured_enemies(), config.get_actor_display_name()]])
 		if config.enemy_hp_range != Vector2i.ZERO:
 			stats.append("%d–%d HP" % [config.enemy_hp_range.x, config.enemy_hp_range.y])
-		var duration := roundi(config.wave_duration_seconds)
-		if duration > 0:
-			stats.append("~%d:%02d" % [floori(duration / 60.0), duration % 60])
 		stats.append("Bonus +%d%%" % roundi(config.victory_bonus_rate * 100.0) if config.victory_bonus_rate >= 0 else "Bonus +$%d" % config.victory_bonus)
 		if config.wave_credit_budget > 0:
 			stats.append("$%d base" % config.wave_credit_budget)

@@ -27,8 +27,23 @@ enum BehaviorType {
 ## Keeps the visual forward axis aimed at the planet instead of tumbling.
 @export var face_planet: bool = false
 @export var planet_contact_includes_radius: bool = true
-## Moves directly into defenses and applies damage per second while blocked.
+## Repeatedly lunges at blocking defenses. Damage is the average per second.
 @export var ram_defenses: bool = false
+
+
+# Keep the timing and curve in sync with enemy_sim.glsl.
+static func ram_period(seed_id: int) -> float:
+	return 0.78 + float((seed_id % 17) * 7 % 17) * 0.012
+
+
+static func ram_offset(phase: float, body_radius: float) -> float:
+	# Hold contact, bounce off the hull, draw back, then accelerate into it.
+	if phase < 0.18:
+		return body_radius * 0.26 * smoothstep(0.05, 0.18, phase)
+	if phase < 0.72:
+		return body_radius * lerpf(0.26, 1.0, smoothstep(0.18, 0.72, phase))
+	var charge := (phase - 0.72) / 0.28
+	return body_radius * (1.0 - charge * charge)
 
 @export_group("Visual")
 ## Preferred shared visual contract. Enemy visuals are extracted into MultiMeshes.

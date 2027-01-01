@@ -234,6 +234,11 @@ func _consume_reports() -> void:
 			_obstacle_ack[i] = accumulated
 			if damage > 0:
 				var id := _obstacle_ids[i]
+				var base := EnemyGPUBackend.IMPACT_OFFSET + i * EnemyGPUBackend.IMPACT_STRIDE
+				var hit_count := mini(bytes.decode_u32(base), EnemyGPUBackend.MAX_HULL_HITS)
+				for n in range(hit_count):
+					var at := base + 4 + n * 8
+					_record_obstacle_hit(id, Vector2(bytes.decode_float(at), bytes.decode_float(at + 4)))
 				_obstacle_damage[id] = float(_obstacle_damage.get(id, 0)) + damage
 				# Keep the sandbox snapshot in sync. Production replaces it from scene HP.
 				for obstacle in _obstacles:

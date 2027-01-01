@@ -54,6 +54,7 @@ var _avoidance_obstacle: Node = null
 var _avoidance_side: float = 0.0
 var _avoidance_query_timer: float = 0.0
 var _barrier_contact: Node = null
+var _ram_elapsed := 0.0
 var _closest_planet_distance := INF
 var _seconds_without_progress := 0.0
 
@@ -84,6 +85,7 @@ func on_pool_activate(spawn_pos_3d: Vector3, dir_3d: Vector3) -> void:
 		float(get_instance_id() % 17) / 17.0
 	) * avoidance_query_interval
 	_barrier_contact = null
+	_ram_elapsed = 0.0
 	_closest_planet_distance = spawn_pos_3d.length()
 	_seconds_without_progress = 0.0
 	active = true
@@ -297,11 +299,10 @@ func _manager_move(delta: float) -> void:
 		var collided_barrier: Node = GameManager.get_barrier_collision(global_position, radius)
 		if is_instance_valid(collided_barrier):
 			if collided_barrier != _barrier_contact:
-				DamageSystemScript.apply(
-					collided_barrier,
-					planet_damage,
-					DamageSystemScript.Team.ENEMY
-				)
+				if collided_barrier is Barrier:
+					collided_barrier.receive_hit_at(planet_damage, DamageSystemScript.Team.ENEMY, global_position)
+				else:
+					DamageSystemScript.apply(collided_barrier, planet_damage, DamageSystemScript.Team.ENEMY)
 			_barrier_contact = collided_barrier
 			if _seconds_without_progress < AVOIDANCE_STALL_LIMIT:
 				_recover_avoidance_from_collision(collided_barrier)
@@ -317,8 +318,11 @@ func _manager_move(delta: float) -> void:
 		return
 
 func _stop_at_blocking_defense(destination: Vector3, delta: float) -> Vector3:
+	var period := EnemyData.ram_period(get_instance_id())
+	# Probe back to the hull during recoil. If it leaves, resume from here.
+	var probe := destination + movement_direction * EnemyData.ram_offset(_ram_elapsed / period, radius)
 	var origin := Vector2(global_position.x, global_position.z)
-	var target := Vector2(destination.x, destination.z)
+	var target := Vector2(probe.x, probe.z)
 	var first := 1.0
 	var blocker: Barrier
 	for node in GameManager.get_barriers():
@@ -329,9 +333,21 @@ func _stop_at_blocking_defense(destination: Vector3, delta: float) -> Vector3:
 		if fraction < first:
 			first = fraction
 			blocker = barrier
-	if is_instance_valid(blocker):
-		DamageSystemScript.apply(blocker, planet_damage * delta * (1.0 - first), DamageSystemScript.Team.ENEMY)
-	return global_position.lerp(destination, first)
+	# A different hull inside the extended probe is not yet a real contact.
+	if not is_instance_valid(blocker) or (blocker != _barrier_contact and first * global_position.distance_to(probe) > global_position.distance_to(destination)):
+		_barrier_contact = null
+		_ram_elapsed = 0.0
+		return destination
+	if blocker != _barrier_contact:
+		_barrier_contact = blocker
+		_ram_elapsed = delta * (1.0 - first)
+	else:
+		_ram_elapsed += delta
+	if _ram_elapsed >= period:
+		var cycles := floorf(_ram_elapsed / period)
+		_ram_elapsed -= cycles * period
+		blocker.receive_hit_at(planet_damage * period * cycles, DamageSystemScript.Team.ENEMY, global_position.lerp(probe, first))
+	return global_position.lerp(probe, first) - movement_direction * EnemyData.ram_offset(_ram_elapsed / period, radius)
 
 
 func _update_avoidance(delta: float) -> void:

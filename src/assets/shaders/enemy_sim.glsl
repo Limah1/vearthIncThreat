@@ -13,7 +13,7 @@ struct QueryResult { uvec4 meta; vec4 pose; };
 layout(set=0,binding=0,std430) buffer Enemies { Enemy enemies[]; };
 layout(set=0,binding=1,std430) readonly buffer Archetypes { Archetype types[]; };
 layout(set=0,binding=2,std430) readonly buffer Obstacles { Obstacle obstacles[]; };
-layout(set=0,binding=3,std430) buffer ObstacleState { uvec2 obstacle_state[]; };
+layout(set=0,binding=3,std430) buffer ObstacleState { uvec4 obstacle_state[]; };
 layout(set=0,binding=4,std430) buffer Shots { Shot shots[]; };
 layout(set=0,binding=5,std430) buffer Grid { int grid[]; };
 layout(set=0,binding=6,std430) readonly buffer Commands { Command commands[]; };
@@ -38,6 +38,9 @@ const uint QUERY_OFFSET = 4u + OBSTACLE_MAX;
 const uint EVENT_OFFSET = QUERY_OFFSET + QUERY_MAX * 8u;
 const uint FEEDBACK_MAX = 128u;
 const uint FEEDBACK_OFFSET = EVENT_OFFSET + EVENT_MAX * 8u;
+const uint IMPACT_OFFSET = FEEDBACK_OFFSET + 4u + FEEDBACK_MAX * 8u;
+const uint MAX_HULL_HITS = 8u;
+const uint IMPACT_STRIDE = 1u + MAX_HULL_HITS * 2u;
 const uint SHOT_HITS = 16u;
 const float PI = 3.14159265358979323846;
 
@@ -99,7 +102,16 @@ void damage_enemy(uint slot,float damage) {
         if(previous==expected)return; expected=previous;
     }
 }
-void damage_obstacle(uint i,float damage) {
+void damage_obstacle(uint i,float damage,vec2 point) {
+    // Keep contacts in hull space while the asynchronous report is in flight.
+    uint index=atomicAdd(obstacle_state[i].z,1u);
+    if(index<MAX_HULL_HITS) {
+        float c=cos(obstacles[i].stats.x),s=sin(obstacles[i].stats.x);
+        vec2 local_hit=mat2(c,s,-s,c)*(point-obstacles[i].rect.xy);
+        uint start=IMPACT_OFFSET+i*IMPACT_STRIDE+1u+index*2u;
+        report[start]=floatBitsToUint(local_hit.x);
+        report[start+1u]=floatBitsToUint(local_hit.y);
+    }
     uint expected=atomicAdd(obstacle_state[i].x,0u);
     for(;;) {
         float hp=uintBitsToFloat(expected); if(hp<=0.0)return;
@@ -169,6 +181,13 @@ void allocation_commands() {
         }
     }
 }
+// Same recoil and accelerating charge as EnemyData.ram_offset.
+float ram_offset(float phase,float radius) {
+    if(phase<0.18)return radius*0.26*smoothstep(0.05,0.18,phase);
+    if(phase<0.72)return radius*mix(0.26,1.0,smoothstep(0.18,0.72,phase));
+    float charge=(phase-0.72)/0.28;
+    return radius*(1.0-charge*charge);
+}
 void move_enemy(uint i) {
     if(!alive(i))return;
     Archetype data=types[enemies[i].meta.y];
@@ -187,23 +206,39 @@ void move_enemy(uint i) {
         float speed=data.body.w;
         if(p.time-p.delta-uintBitsToFloat(feedback[i].x)<uintBitsToFloat(data.meta.z))speed*=uintBitsToFloat(data.meta.w);
         vec2 destination=origin+direction*speed*p.delta;
-        float fraction; int hit=first_obstacle(origin,destination,data.body.z,fraction);
+        float period=0.78+float((i%17u)*7u%17u)*0.012;
+        vec2 probe=destination;
+        if(ram&&enemies[i].vitals.y!=0u)
+            probe+=direction*ram_offset(enemies[i].motion.x/period,data.body.z);
+        float fraction; int hit=first_obstacle(origin,probe,data.body.z,fraction);
+        if(ram&&hit>=0&&enemies[i].vitals.y!=uint(hit)+1u&&fraction*length(probe-origin)>speed*p.delta)
+            hit=-1;
         if(hit>=0) {
             if(ram) {
-                destination=mix(origin,destination,fraction);
-                damage_obstacle(uint(hit),data.body.y*p.delta*(1.0-fraction));
+                float elapsed=enemies[i].motion.x+p.delta;
+                if(enemies[i].vitals.y!=uint(hit)+1u)elapsed=p.delta*(1.0-fraction);
+                if(elapsed>=period) {
+                    float cycles=floor(elapsed/period);
+                    elapsed-=cycles*period;
+                    damage_obstacle(uint(hit),data.body.y*period*cycles,mix(origin,probe,fraction));
+                }
+                enemies[i].motion.x=elapsed;
+                destination=mix(origin,probe,fraction)-direction*ram_offset(elapsed/period,data.body.z);
             } else {
-                if(enemies[i].vitals.y!=uint(hit)+1u)damage_obstacle(uint(hit),data.body.y);
+                if(enemies[i].vitals.y!=uint(hit)+1u)damage_obstacle(uint(hit),data.body.y,mix(origin,destination,fraction));
                 destination=origin;
             }
             enemies[i].vitals.y=uint(hit)+1u;
-        } else enemies[i].vitals.y=0u;
+        } else {
+            enemies[i].vitals.y=0u;
+            enemies[i].motion.x=0.0;
+        }
         enemies[i].pose.xz=destination;
         if((data.meta.y&4u)!=0u) {
-            vec2 facing=destination-origin;
+            vec2 facing=ram?direction:destination-origin;
             if(dot(facing,facing)>0.000001)enemies[i].pose.w=atan(facing.x,facing.y);
         } else enemies[i].pose.w+=data.attack.w*p.delta;
-        enemies[i].motion.yz=direction*speed;
+        enemies[i].motion.yz=ram?(destination-origin)/max(p.delta,0.000001):direction*speed;
         float impact_radius=p.planet.w+((data.meta.y&2u)!=0u?0.0:data.body.z);
         if(circle_hit(origin,destination,p.planet.xz,impact_radius)>=0.0) {
             enemies[i].meta.x=0u;enemies[i].vitals.z=2u;damage_planet(data.body.y);
@@ -338,7 +373,7 @@ void move_shot(uint i) {
     } else {
         float fraction;int obstacle=first_obstacle(origin,destination,radius,fraction);
         float planet=circle_hit(origin,destination,p.planet.xz,p.planet.w+radius);
-        if(obstacle>=0&&(planet<0.0||fraction<=planet)) {damage_obstacle(uint(obstacle),shots[i].stats.y);hit=true;}
+        if(obstacle>=0&&(planet<0.0||fraction<=planet)) {damage_obstacle(uint(obstacle),shots[i].stats.y,mix(origin,destination,fraction));hit=true;}
         else if(planet>=0.0) {damage_planet(shots[i].stats.y);hit=true;}
     }
     shots[i].stats.z-=p.delta;
@@ -390,7 +425,10 @@ void main() {
     } else if(p.pass_id==7u) {if(i<p.query_count)target_query(i);}
     else if(p.pass_id==8u) {
         if(i==0u) {report[1]=control[0];report[2]=control[1];report[3]=control[3];}
-        if(i<OBSTACLE_MAX)report[4u+i]=obstacle_state[i].y;
+        if(i<OBSTACLE_MAX) {
+            report[4u+i]=obstacle_state[i].y;
+            report[IMPACT_OFFSET+i*IMPACT_STRIDE]=atomicExchange(obstacle_state[i].z,0u);
+        }
         if(i<p.query_count) {
             uint start=QUERY_OFFSET+i*8u;
             for(uint n=0u;n<4u;n++) {report[start+n]=results[i].meta[n];report[start+4u+n]=floatBitsToUint(results[i].pose[n]);}

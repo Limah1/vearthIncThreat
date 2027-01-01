@@ -16,7 +16,10 @@ const GRID_SIDE := 128
 const QUERY_OFFSET := (4 + MAX_OBSTACLES) * 4
 const EVENT_OFFSET := QUERY_OFFSET + MAX_QUERIES * 32
 const FEEDBACK_OFFSET := EVENT_OFFSET + MAX_EVENTS * 32
-const REPORT_BYTES := FEEDBACK_OFFSET + 16 + MAX_FEEDBACK * 32
+const IMPACT_OFFSET := FEEDBACK_OFFSET + 16 + MAX_FEEDBACK * 32
+const MAX_HULL_HITS := 8
+const IMPACT_STRIDE := 4 + MAX_HULL_HITS * 8
+const REPORT_BYTES := IMPACT_OFFSET + MAX_OBSTACLES * IMPACT_STRIDE
 var _rd: RenderingDevice
 var _shader: RID
 var _pipeline: RID
@@ -59,7 +62,7 @@ func _initialize(capacity: int, shot_capacity: int) -> bool:
 	if not _pipeline.is_valid() or not _render_pipeline.is_valid():
 		_fail("GPU enemy pipeline creation failed.")
 		return false
-	var sizes := [_capacity * 64, MAX_ARCHETYPES * 48, MAX_OBSTACLES * 48, MAX_OBSTACLES * 8,
+	var sizes := [_capacity * 64, MAX_ARCHETYPES * 48, MAX_OBSTACLES * 48, MAX_OBSTACLES * 16,
 		_shot_capacity * 48, (GRID_SIDE * GRID_SIDE + _capacity) * 4, MAX_COMMANDS * 64,
 		MAX_QUERIES * 48, MAX_QUERIES * 32, (16 + _shot_capacity) * 4, REPORT_BYTES,
 		_capacity * 8, _shot_capacity * MAX_PROJECTILE_HITS * 8, _capacity * 8]
@@ -92,7 +95,7 @@ func reset(epoch: int) -> void:
 	if _buffers.is_empty():
 		return
 	for index in [0, 3, 4, 8, 9, 10, 11, 12]:
-		var size: int = [_capacity * 64, 0, 0, MAX_OBSTACLES * 8, _shot_capacity * 48, 0, 0, 0,
+		var size: int = [_capacity * 64, 0, 0, MAX_OBSTACLES * 16, _shot_capacity * 48, 0, 0, 0,
 			MAX_QUERIES * 32, (16 + _shot_capacity) * 4, REPORT_BYTES, _capacity * 8, _shot_capacity * MAX_PROJECTILE_HITS * 8][index]
 		_rd.buffer_clear(_buffers[index], 0, size)
 	var control := PackedInt32Array()
@@ -150,7 +153,8 @@ func advance(packet: Dictionary) -> void:
 	_rd.compute_list_end()
 	_tick += 1
 	if not _readback_inflight and (_tick % int(packet.report_interval) == 0 or bool(packet.force_report)):
-		_rd.buffer_clear(_buffers[10], 0, REPORT_BYTES)
+		# The simulation already wrote hull contacts into the report tail.
+		_rd.buffer_clear(_buffers[10], 0, IMPACT_OFFSET)
 		push.encode_u32(0, 8)
 		_dispatch(_pipeline, _uniforms, push, maxi(_capacity, MAX_QUERIES))
 		_readback_inflight = true

@@ -437,17 +437,31 @@ func _set_unlocked(value: bool) -> void:
 	_sync_placement_state()
 	health_changed.emit(hp, max_hp)
 
-func receive_damage(amount: float, source_team: int) -> bool:
+func receive_damage(amount: float, source_team: int, local_hits: PackedVector2Array = PackedVector2Array()) -> bool:
 	if source_team != DamageSystemScript.Team.ENEMY:
 		return false
-	_apply_damage(amount)
+	_apply_damage(amount, local_hits)
 	return true
+
+func receive_hit_at(amount: float, source_team: int, point: Vector3) -> bool:
+	var local_hit := (Vector2(point.x, point.z) - global_position).rotated(world_yaw)
+	return receive_damage(amount, source_team, PackedVector2Array([local_hit]))
+
+func _hull_contact(point: Vector2) -> Vector2:
+	var half_size := barrier_config.size * 0.5
+	var closest := point.clamp(-half_size, half_size)
+	# A moving hull can already overlap the attacker at the start of the step.
+	if closest == point:
+		var gap := half_size - point.abs()
+		var axis := 0 if gap.x < gap.y else 1
+		closest[axis] = half_size[axis] if point[axis] >= 0.0 else -half_size[axis]
+	return closest
 
 func take_damage(amount: float) -> void:
 	# Compatibility for older enemy sources.
 	receive_damage(amount, DamageSystemScript.Team.ENEMY)
 
-func _apply_damage(amount: float) -> void:
+func _apply_damage(amount: float, local_hits: PackedVector2Array) -> void:
 	if not active or amount <= 0.0:
 		return
 
@@ -461,7 +475,12 @@ func _apply_damage(amount: float) -> void:
 	if BarrierConfig.wear_stage(previous_hp / max_hp) != BarrierConfig.wear_stage(hp / max_hp):
 		_apply_preview_visual()
 	health_changed.emit(hp, max_hp)
-	GameManager.combat_feedback.pulse(get_world_position(), Color("ff7355"), 28.0, 0.22)
+	if local_hits.is_empty() or not barrier_config:
+		GameManager.combat_feedback.pulse(get_world_position(), Color("ff7355"), 28.0, 0.22)
+		return
+	for point in local_hits:
+		var contact := global_position + _hull_contact(point).rotated(-world_yaw)
+		GameManager.combat_feedback.pulse(Vector3(contact.x, world_plane_y, contact.y), Color("ff7355"), 28.0, 0.22)
 
 func restore_defense() -> void:
 	if not unlocked or not placed:
@@ -517,7 +536,7 @@ func try_handle_collision(
 ) -> bool:
 	if not contains_collision(hit_position, impact_radius):
 		return false
-	DamageSystemScript.apply(self, damage, damage_team)
+	receive_hit_at(damage, damage_team, hit_position)
 	return true
 
 func get_world_position() -> Vector3:

@@ -18,6 +18,10 @@ func _apply_config() -> void:
 func get_avoidance_radius() -> float:
 	return barrier_config.size.x * 0.5 if barrier_config else 0.0
 
+func _hull_contact(point: Vector2) -> Vector2:
+	var radial := Vector2.RIGHT if point.is_zero_approx() else point.normalized()
+	return radial * get_avoidance_radius()
+
 func contains_world_point(world_point: Vector2, padding: float = 0.0) -> bool:
 	var radius := get_avoidance_radius() + padding
 	return global_position.distance_squared_to(world_point) <= radius * radius
